@@ -1,14 +1,15 @@
 {
   "name": "luraph-v15-fast",
-  "version": "1.1.0",
-  "description": "Offline Luraph v14/v15/v15.1 analysis CLI and HTTP service",
+  "version": "1.2.0",
+  "description": "Offline Luraph v14/v15/v15.1 analysis CLI, HTTP service and Discord bot",
   "main": "src/node/cli.js",
   "bin": {
     "deob": "./src/node/cli.js"
   },
   "scripts": {
-    "start": "node src/node/cli.js",
+    "start": "node server.js",
     "serve": "node server.js",
+    "bot": "node bot.js",
     "build:luau": "python3 tools/build_luau.py --portable --jobs 4",
     "build:native": "cargo build --locked --release --manifest-path src/native/Cargo.toml",
     "test": "node --test src/tests/node.test.js && node tools/run_python_tests.js",
@@ -17,7 +18,16 @@
   "engines": {
     "node": ">=18"
   },
-  "keywords": ["luraph", "deobfuscator", "roblox", "luau"],
+  "keywords": [
+    "luraph",
+    "deobfuscator",
+    "roblox",
+    "luau",
+    "discord-bot"
+  ],
   "license": "MIT",
-  "type": "commonjs"
+  "type": "commonjs",
+  "dependencies": {
+    "discord.js": "^14.28.1"
+  }
 }

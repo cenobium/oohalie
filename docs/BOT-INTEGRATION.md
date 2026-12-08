@@ -1,5 +1,53 @@
 # Integrate the CLI with a bot
 
+## Discord bot (included)
+
+`bot.js` is a ready Discord client. It runs the same job pipeline as the HTTP
+service (`src/lib/job.js`), so a single container can serve both.
+
+```sh
+npm install                 # discord.js, already in package.json
+DISCORD_TOKEN=... node bot.js
+# or let server.js start it in-process:
+DISCORD_TOKEN=... DEOB_API_KEY=... node server.js
+```
+
+Commands, registered on startup:
+
+| Command | Options | Result |
+|---|---|---|
+| `/deob` | `file` (attachment), `mode` (`auto`/`trace`) | summary embed + `<name>.deobf.luau` attachment |
+| `/detect` | `file` (attachment) | obfuscator, exact version, confidence, size |
+
+Posting a `.lua`/`.luau` attachment in a channel the bot can read also triggers
+a job. No privileged intent is required: attachments arrive with the message
+object, so `MessageContent` is never requested — only `Guilds` and
+`GuildMessages`.
+
+Setup:
+
+1. https://discord.com/developers/applications → New Application → Bot →
+   Reset Token, copy it into `DISCORD_TOKEN`.
+2. Invite the bot with both scopes:
+   `https://discord.com/api/oauth2/authorize?client_id=<APP_ID>&scope=bot%20applications.commands&permissions=3072`
+   (3072 = Send Messages + Attach Files + Embed Links).
+3. Set `DISCORD_GUILD_ID` to register commands in one guild for instant
+   availability; leave it unset to register globally (up to an hour to appear).
+
+Bot variables: `DISCORD_TOKEN`, `DISCORD_GUILD_ID`, `DEOB_MAX_UPLOAD_MB`
+(default 8), `DEOB_BOT_CONCURRENCY` (default 2), `DEOB_BOT_COOLDOWN_MS`
+(default 8000), `DEOB_EMBED_BOT` (default 1; set 0 to keep `server.js`
+HTTP-only).
+
+### Two-process setup
+
+A small bot worker plus a bigger web service: run `node bot.js` on the worker
+with `DEOB_API_URL` pointing at the service and `DEOB_API_KEY` matching it. The
+bot then uploads attachments over HTTP instead of running the pipeline itself,
+which keeps the worker small.
+
+## Integrate the CLI without the bot
+
 Build the Rust CLI with Cargo (`src/native/target/release/luraph-deob`, or `.exe` on Windows). Point `DEOB_ROOT` at the repository root containing `src/runtime/`, `src/resources/protocol.json`, `src/python/engine/`, and `src/python/bridge.py`. Keep the Rust graph library beside the executable. Luau tools live under `src/bin/<os>-<arch>/`; complex inputs use Python or PyPy, including when the bot itself uses another language.
 
 ## Run one job

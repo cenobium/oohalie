@@ -22,12 +22,11 @@
 
 const http = require('http');
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
-const { spawn } = require('child_process');
 
 const detectModule = require('./src/node/detect');
+const { runJob, classify } = require('./src/lib/job');
 
 // Minimal .env loader: no dependency, and it never overwrites a variable that
 // is already set, so Render's injected values always win. This is what makes
@@ -43,7 +42,6 @@ function loadDotEnv(file) {
 }
 loadDotEnv(path.join(__dirname, '.env'));
 
-const CLI = path.join(__dirname, 'src', 'node', 'cli.js');
 const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || '0.0.0.0';
 const API_KEY = process.env.DEOB_API_KEY || '';
@@ -51,10 +49,15 @@ const CONCURRENCY = Math.max(1, Number(process.env.DEOB_CONCURRENCY || 2));
 const QUEUE_MAX = Math.max(0, Number(process.env.DEOB_QUEUE_MAX || 32));
 const MAX_BYTES = Math.max(1024, Number(process.env.DEOB_MAX_BYTES || 8 * 1024 * 1024));
 const JOB_TIMEOUT_MS = Math.max(10000, Number(process.env.DEOB_JOB_TIMEOUT_MS || 360000));
+const BOT_ENABLED = Boolean(process.env.DISCORD_TOKEN) && process.env.DEOB_EMBED_BOT !== '0';
 
 // ---------------------------------------------------------------------------
 // capability probe (also the /health payload)
 // ---------------------------------------------------------------------------
+
+function startBot() {
+  return require('./bot').start();
+}
 
 function probeEngines() {
   const out = { luau: null, luauAst: null, python: null, nativeCli: null };
@@ -108,81 +111,7 @@ function enqueue(run) {
 }
 
 // ---------------------------------------------------------------------------
-// job execution
-// ---------------------------------------------------------------------------
-
-// `--no-devirt` and the generic path both skip writeTrace()'s header, so the
-// mode and the detection have to be part of the decision — text alone would
-// report every requested trace as a successful lift.
-function classify(text, hint = {}) {
-  if (text.startsWith('-- Devirtualization unavailable. Runtime trace follows.')) return 'trace';
-  if (hint.mode === 'trace' || hint.obfuscator === 'generic') return 'trace';
-  if (text.startsWith('-- Intermediate lift; constant rounds remained when it was saved.')) return 'partial';
-  if (text.includes('error("devirt:')) return 'partial';
-  return 'lifted';
-}
-
-const STATS_RE = /(\d+)\s+functions,\s+(\d+)\s+unlifted blocks,\s+(\d+)\s+unstructured jumps/;
-
-function runCli(sourceBuffer, options) {
-  const hint = { mode: options.mode, obfuscator: options.obfuscator };
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'deob_http_'));
-  const input = path.join(dir, 'input.lua');
-  const output = path.join(dir, 'output.luau');
-  fs.writeFileSync(input, sourceBuffer);
-
-  const args = [CLI, input, '-o', output,
-    '--timeout', String(options.timeout),
-    '--budget', String(options.budget)];
-  if (options.mode === 'trace') args.push('--no-devirt');
-  if (options.best) args.push('--best');
-
-  return new Promise((resolve) => {
-    const started = Date.now();
-    const child = spawn(process.execPath, args, { stdio: ['ignore', 'pipe', 'pipe'] });
-    const chunks = [];
-    let killed = false;
-    const timer = setTimeout(() => {
-      killed = true;
-      try { child.kill('SIGKILL'); } catch { /* already gone */ }
-    }, JOB_TIMEOUT_MS);
-
-    child.stdout.on('data', b => chunks.push(b));
-    child.stderr.on('data', b => chunks.push(b));
-    child.on('error', err => chunks.push(Buffer.from(String(err.message))));
-    child.on('close', (code) => {
-      clearTimeout(timer);
-      const diagnostics = Buffer.concat(chunks).toString('utf8');
-      let text = null;
-      try { text = fs.readFileSync(output, 'utf8'); } catch { /* not written */ }
-      fs.rmSync(dir, { recursive: true, force: true });
-
-      if (killed) {
-        return resolve({ ok: false, status: 'timeout', diagnostics, durationMs: Date.now() - started });
-      }
-      if (code !== 0 || text === null) {
-        return resolve({ ok: false, status: 'failed', exitCode: code, diagnostics, durationMs: Date.now() - started });
-      }
-      const stats = STATS_RE.exec(diagnostics);
-      resolve({
-        ok: true,
-        status: classify(text, hint),
-        exitCode: code,
-        output: text,
-        stats: stats ? {
-          functions: Number(stats[1]),
-          unliftedBlocks: Number(stats[2]),
-          unstructuredJumps: Number(stats[3]),
-        } : null,
-        diagnostics,
-        durationMs: Date.now() - started,
-      });
-    });
-  });
-}
-
-// ---------------------------------------------------------------------------
-// HTTP plumbing
+// HTTP plumbing (job execution lives in src/lib/job.js, shared with bot.js)
 // ---------------------------------------------------------------------------
 
 function readBody(req, limit) {
@@ -332,7 +261,7 @@ async function handle(req, res) {
 
   let result;
   try {
-    result = await enqueue(() => runCli(parsed.source, { ...parsed, obfuscator: identification.obfuscator }));
+    result = await enqueue(() => runJob(parsed.source, { ...parsed, obfuscator: identification.obfuscator }));
   } catch (err) {
     const headers = {};
     if (err.retryAfter) headers['retry-after'] = String(err.retryAfter);
@@ -367,7 +296,20 @@ if (require.main === module) {
     if (process.env.RENDER_EXTERNAL_URL) {
       process.stdout.write(`  public: ${process.env.RENDER_EXTERNAL_URL}/health\n`);
     }
+
+    // One service can host both: the bot runs in this process and shares the
+    // job queue. Set DEOB_EMBED_BOT=0 to keep it HTTP-only, or run `node bot.js`
+    // as a separate Render worker with DEOB_API_URL pointed back here.
+    if (BOT_ENABLED) {
+      try {
+        startBot();
+      } catch (err) {
+        process.stderr.write(`  bot:    failed to start (${err.message})\n`);
+      }
+    } else {
+      process.stdout.write(`  bot:    disabled (${process.env.DISCORD_TOKEN ? 'DEOB_EMBED_BOT=0' : 'DISCORD_TOKEN not set'})\n`);
+    }
   });
 }
 
-module.exports = { server, classify, unpackRequest, runCli };
+module.exports = { server, classify, unpackRequest, runJob };

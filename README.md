@@ -95,6 +95,21 @@ Set `PYTHON_BIN` if Python is not discoverable automatically. For example, on ma
 PYTHON_BIN="$(command -v python3)" node src/node/cli.js path/to/input.lua
 ```
 
+## Discord bot
+
+`bot.js` ships with the repo and runs the same pipeline in-process.
+
+```sh
+npm install
+DISCORD_TOKEN=... DISCORD_GUILD_ID=... node bot.js
+```
+
+`/deob file:<attachment>` returns a summary embed plus the recovered `.luau` as
+a file attachment; `/detect file:<attachment>` identifies the obfuscator and
+version. Dropping a `.lua`/`.luau` attachment in a channel also works. No
+privileged intent is needed. `server.js` starts the bot too when
+`DISCORD_TOKEN` is set, so one Render service covers both.
+
 ## Run it as a service
 
 `server.js` exposes `/health`, `/detect` and `/deob` over HTTP for a bot, with

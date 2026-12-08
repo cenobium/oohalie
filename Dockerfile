@@ -1,7 +1,7 @@
-# Luraph v15.1 deobfuscation service.
+# Luraph v15.1 deobfuscation service + Discord bot.
 #
 # Debian base because the pipeline needs three things at runtime:
-#   node    - the CLI, harness driver and this HTTP service
+#   node    - the CLI, harness driver, HTTP service and the bot
 #   python3 - the symbolic lifter (src/python/engine) for full lifts
 #   luau    - built from source below, patched (see tools/build_luau.py)
 #
@@ -21,7 +21,10 @@ RUN apt-get update \
 
 WORKDIR /app
 
-# No runtime npm dependencies; copy the sources straight in.
+# discord.js is the only runtime dependency; installed from the lockfile.
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev --no-audit --no-fund
+
 COPY . .
 
 # Patched Luau 0.739 -> src/bin/linux-x86_64/{luau,luau-ast}
@@ -35,4 +38,6 @@ EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
     CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||3000)+'/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 
+# HTTP service; the bot starts in the same process when DISCORD_TOKEN is set.
+# For a separate worker instead: `node bot.js` with DEOB_API_URL/DEOB_API_KEY.
 CMD ["node", "server.js"]
