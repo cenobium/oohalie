@@ -27,6 +27,13 @@ from ir import (IRStmt, Assign, CallStmt, SetList, GenIter, Outcome, Next, Ret, 
                 ForPrep, Close, Opaque, Vec, Missing, fmt_expr, fmt_any, fmt_tail, fmt_multi, fmt_const,
                 fmt_stmt, fmt_node)
 
+# Request paths ("pid,table,slot@operand") whose lazy constant the harness
+# decoded to nil. A nil answer is a real value -- the VM's decoder returned
+# nothing for that operand -- but dump overrides drop nils, so without this
+# memo the slot stays MISSING and a branch on it ends the block. Process-wide:
+# one process lifts one program, and the pids are stable across its rounds.
+NIL_CONSTS = set()
+
 class PatchLog(dict):
     """A patch dict that remembers the keys written since the last `take()`
     (live requests send only what changed)."""
@@ -150,6 +157,9 @@ class Dump:
             self.fetcher = None
             return None
 
+        for path, v in d.get("values") or []:
+            if v is None:
+                NIL_CONSTS.add(path)
         new = {tid: t for tid, t in (d.get("tables") or {}).items() if int(tid) not in self.tables}
         self._load_tables(new)
         for tid, t in new.items():
@@ -1586,6 +1596,8 @@ class ProtoLifter:
                         self.requests.add(rq)
 
                         self.dump.miss("override failed" if rq in self.dump.overrides else "override requested")
+                        if rq in NIL_CONSTS:
+                            return None     # the decoder's answer is nil
                         return Missing(key)
             if v is None and obj.tid in self.dump.lazy and obj is not self.vmobj and isinstance(key, (int, bytes)):
                 path = self.dump.paths().get(obj.tid)
@@ -1612,6 +1624,8 @@ class ProtoLifter:
                     got = self.dump.fetch(rq)
                     if got is not None:
                         return got
+                    if rq in NIL_CONSTS:
+                        return None     # the decoder's answer is nil
                     self.requests.add(rq)
                 if not self.making:
                     self.dump.miss("plain, path" if path is not None else "plain, no path")
@@ -1748,6 +1762,16 @@ class ProtoLifter:
                 raise Unsupported("symbolic key store into a concrete VM table")
             if id(obj) in self.proto_arrays:
                 if is_sym(v):
+                    if self.ov_base is not None and obj.tid is not None:
+                        # The value is computed from VM registers, so it is not
+                        # known statically (a data array the handler rebuilds at
+                        # run time). Record it in the overlay and walk on: the
+                        # slot only stops the walk if it is later read as an
+                        # instruction, and aborting here lost the rest of the
+                        # block for a store that may never be read back.
+                        self.write_ov((id(obj), S.norm_key(key)), v, obj.get(key))
+                        self.mutated = True
+                        return
                     self.out.clear()
                     raise Unsupported("symbolic value store into proto array")
                 self.mutated = True

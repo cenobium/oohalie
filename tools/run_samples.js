@@ -28,6 +28,7 @@ const EXPECTED_FUNCTIONS = {
   '390ea6acb88b8f9f': 1,
   'cf96f658de290478': 2,
   'e20f3887d419069f': 3,
+  'stage_late_1_plain': 35,
 };
 
 function run(args) {
