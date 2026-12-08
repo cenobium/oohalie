@@ -9,9 +9,9 @@ local function fn(arg, arg2, arg3, arg4)
 	bit32.bxor(bit32.bxor(arg4, 0), 3073886940)
 	local n5 = 846399189
 	n4 = (n4 + (arg2 and 1 or 0)) % 2147483647
-	local v = table.pack(bit32.band(n5, 4294967295))
-	local v2 = table.pack(bit32.band(v[1], 65535))
-	bit32.bxor(bit32.band(v2[1] * 50323 + bit32.lshift(bit32.band(v2[1] * 0 + bit32.rshift(v[1], 16) * 50323, 65535), 16), 4294967295), 993724058)
+	local v = bit32.band(n5, 4294967295)
+	local v2 = bit32.band(v, 65535)
+	bit32.bxor(bit32.band(v2 * 50323 + bit32.lshift(bit32.band(v2 * 0 + bit32.rshift(v, 16) * 50323, 65535), 16), 4294967295), 993724058)
 	return arg2
 end
 

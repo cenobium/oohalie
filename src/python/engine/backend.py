@@ -28,6 +28,9 @@ def lower(entry_key, order, D, link, prefix, upnames, closure):
     entry = ST.thread_empty(entry, blocks)
     CG.simplify_blocks(blocks, D)
     own = set(VR.rename(entry, blocks, prefix, set()).values())
+    # after renaming, one-value `table.pack` lists are plain values: collapse
+    # them so the prints read `v35` instead of `table.pack(v35)[1]`
+    CG.collapse_scalar_packs(blocks)
     names = {("up", i): nm for i, nm in (upnames or {}).items()}
 
     def conv(x):
@@ -74,6 +77,8 @@ def polish(text):
     with a warning if it fails."""
     import codegen
     text = text.replace(codegen.LONG_NL, "\n")     
+    text = codegen.collapse_packs(text)
+    text = codegen.drop_dead_bit32(text)
     if not os.environ.get("DEVIRT_NO_NAMES"):
         import names
         try:

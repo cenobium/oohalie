@@ -155,205 +155,6 @@ do
 		until not (n5 <= v34)
 
 		local n6 = nil + arg
-		local v35 = table.pack(bit32.band(bit32.rshift(n6, 29), 7))
-		local v36 = table.pack(bit32.band(bit32.bxor(n6, v35[1]), 536870911))
-		local v37 = table.pack(bit32.bxor(490645020, v36[1]))
-		local v38 = table.pack(bit32.lshift(v37[1], 13))
-		local v39 = table.pack(bit32.band(bit32.bxor(v37[1], v38[1]), 536870911))
-		local v40 = table.pack(bit32.rshift(v39[1], 13))
-		local v41 = table.pack(bit32.bxor(v39[1], v40[1]))
-		local v42 = table.pack(bit32.lshift(v41[1], 14))
-		local v43 = table.pack(bit32.band(bit32.bxor(v41[1], v42[1]), 536870911))
-		local v44 = table.pack(bit32.band(bit32.rshift(v43[1], 0), 127))
-		bit32.bxor(82, v44[1])
-		local v45 = table.pack(bit32.band(bit32.rshift(v43[1], 7), 127))
-		bit32.bxor(26, v45[1])
-		local v46 = table.pack(bit32.band(bit32.rshift(v43[1], 14), 127))
-		bit32.bxor(1110, v46[1])
-		local v47 = table.pack(bit32.band(bit32.rshift(v43[1], 21), 127))
-		bit32.bxor(75, v47[1])
-		local v48 = table.pack(bit32.lshift(v43[1], 13))
-		local v49 = table.pack(bit32.band(bit32.bxor(v43[1], v48[1]), 536870911))
-		local v50 = table.pack(bit32.rshift(v49[1], 13))
-		local v51 = table.pack(bit32.bxor(v49[1], v50[1]))
-		local v52 = table.pack(bit32.lshift(v51[1], 14))
-		local v53 = table.pack(bit32.band(bit32.bxor(v51[1], v52[1]), 536870911))
-		local v54 = table.pack(bit32.band(bit32.rshift(v53[1], 0), 127))
-		bit32.bxor(928, v54[1])
-		local v55 = table.pack(bit32.band(bit32.rshift(v53[1], 7), 127))
-		bit32.bxor(61, v55[1])
-		local v56 = table.pack(bit32.band(bit32.rshift(v53[1], 14), 127))
-		bit32.bxor(110, v56[1])
-		local v57 = table.pack(bit32.band(bit32.rshift(v53[1], 21), 127))
-		bit32.bxor(79, v57[1])
-		local v58 = table.pack(bit32.lshift(v53[1], 13))
-		local v59 = table.pack(bit32.band(bit32.bxor(v53[1], v58[1]), 536870911))
-		local v60 = table.pack(bit32.rshift(v59[1], 13))
-		local v61 = table.pack(bit32.bxor(v59[1], v60[1]))
-		local v62 = table.pack(bit32.lshift(v61[1], 14))
-		local v63 = table.pack(bit32.band(bit32.bxor(v61[1], v62[1]), 536870911))
-		local v64 = table.pack(bit32.band(bit32.rshift(v63[1], 0), 127))
-		bit32.bxor(85, v64[1])
-		local v65 = table.pack(bit32.band(bit32.rshift(v63[1], 7), 127))
-		bit32.bxor(29, v65[1])
-		local v66 = table.pack(bit32.band(bit32.rshift(v63[1], 14), 127))
-		bit32.bxor(1980, v66[1])
-		local v67 = table.pack(bit32.band(bit32.rshift(v63[1], 21), 127))
-		bit32.bxor(120, v67[1])
-		local v68 = table.pack(bit32.lshift(v63[1], 13))
-		local v69 = table.pack(bit32.band(bit32.bxor(v63[1], v68[1]), 536870911))
-		local v70 = table.pack(bit32.rshift(v69[1], 13))
-		local v71 = table.pack(bit32.bxor(v69[1], v70[1]))
-		local v72 = table.pack(bit32.lshift(v71[1], 14))
-		local v73 = table.pack(bit32.band(bit32.bxor(v71[1], v72[1]), 536870911))
-		local v74 = table.pack(bit32.band(bit32.rshift(v73[1], 0), 127))
-		bit32.bxor(966, v74[1])
-		local v75 = table.pack(bit32.band(bit32.rshift(v73[1], 7), 127))
-		bit32.bxor(27, v75[1])
-		local v76 = table.pack(bit32.band(bit32.rshift(v73[1], 14), 127))
-		bit32.bxor(123, v76[1])
-		local v77 = table.pack(bit32.band(bit32.rshift(v73[1], 21), 127))
-		bit32.bxor(25, v77[1])
-		local v78 = table.pack(bit32.lshift(v73[1], 13))
-		local v79 = table.pack(bit32.band(bit32.bxor(v73[1], v78[1]), 536870911))
-		local v80 = table.pack(bit32.rshift(v79[1], 13))
-		local v81 = table.pack(bit32.bxor(v79[1], v80[1]))
-		local v82 = table.pack(bit32.lshift(v81[1], 14))
-		local v83 = table.pack(bit32.band(bit32.bxor(v81[1], v82[1]), 536870911))
-		local v84 = table.pack(bit32.band(bit32.rshift(v83[1], 0), 127))
-		bit32.bxor(981, v84[1])
-		local v85 = table.pack(bit32.band(bit32.rshift(v83[1], 7), 127))
-		bit32.bxor(59, v85[1])
-		local v86 = table.pack(bit32.band(bit32.rshift(v83[1], 14), 127))
-		bit32.bxor(113, v86[1])
-		local v87 = table.pack(bit32.band(bit32.rshift(v83[1], 21), 127))
-		bit32.bxor(250, v87[1])
-		local v88 = table.pack(bit32.lshift(v83[1], 13))
-		local v89 = table.pack(bit32.band(bit32.bxor(v83[1], v88[1]), 536870911))
-		local v90 = table.pack(bit32.rshift(v89[1], 13))
-		local v91 = table.pack(bit32.bxor(v89[1], v90[1]))
-		local v92 = table.pack(bit32.lshift(v91[1], 14))
-		local v93 = table.pack(bit32.band(bit32.bxor(v91[1], v92[1]), 536870911))
-		local v94 = table.pack(bit32.band(bit32.rshift(v93[1], 0), 127))
-		bit32.bxor(1130, v94[1])
-		local v95 = table.pack(bit32.band(bit32.rshift(v93[1], 7), 127))
-		bit32.bxor(73, v95[1])
-		local v96 = table.pack(bit32.band(bit32.rshift(v93[1], 14), 127))
-		bit32.bxor(122, v96[1])
-		local v97 = table.pack(bit32.band(bit32.rshift(v93[1], 21), 127))
-		bit32.bxor(116, v97[1])
-		local v98 = table.pack(bit32.lshift(v93[1], 13))
-		local v99 = table.pack(bit32.band(bit32.bxor(v93[1], v98[1]), 536870911))
-		local v100 = table.pack(bit32.rshift(v99[1], 13))
-		local v101 = table.pack(bit32.bxor(v99[1], v100[1]))
-		local v102 = table.pack(bit32.lshift(v101[1], 14))
-		local v103 = table.pack(bit32.band(bit32.bxor(v101[1], v102[1]), 536870911))
-		local v104 = table.pack(bit32.band(bit32.rshift(v103[1], 0), 127))
-		bit32.bxor(82, v104[1])
-		local v105 = table.pack(bit32.band(bit32.rshift(v103[1], 7), 127))
-		bit32.bxor(103, v105[1])
-		local v106 = table.pack(bit32.band(bit32.rshift(v103[1], 14), 127))
-		bit32.bxor(6, v106[1])
-		local v107 = table.pack(bit32.band(bit32.rshift(v103[1], 21), 127))
-		bit32.bxor(156, v107[1])
-		local v108 = table.pack(bit32.lshift(v103[1], 13))
-		local v109 = table.pack(bit32.band(bit32.bxor(v103[1], v108[1]), 536870911))
-		local v110 = table.pack(bit32.rshift(v109[1], 13))
-		local v111 = table.pack(bit32.bxor(v109[1], v110[1]))
-		local v112 = table.pack(bit32.lshift(v111[1], 14))
-		local v113 = table.pack(bit32.band(bit32.bxor(v111[1], v112[1]), 536870911))
-		local v114 = table.pack(bit32.band(bit32.rshift(v113[1], 0), 127))
-		bit32.bxor(7, v114[1])
-		local v115 = table.pack(bit32.band(bit32.rshift(v113[1], 7), 127))
-		bit32.bxor(28, v115[1])
-		local v116 = table.pack(bit32.band(bit32.rshift(v113[1], 14), 127))
-		bit32.bxor(27, v116[1])
-		local v117 = table.pack(bit32.band(bit32.rshift(v113[1], 21), 127))
-		bit32.bxor(52, v117[1])
-		local v118 = table.pack(bit32.lshift(v113[1], 13))
-		local v119 = table.pack(bit32.band(bit32.bxor(v113[1], v118[1]), 536870911))
-		local v120 = table.pack(bit32.rshift(v119[1], 13))
-		local v121 = table.pack(bit32.bxor(v119[1], v120[1]))
-		local v122 = table.pack(bit32.lshift(v121[1], 14))
-		local v123 = table.pack(bit32.band(bit32.bxor(v121[1], v122[1]), 536870911))
-		local v124 = table.pack(bit32.band(bit32.rshift(v123[1], 0), 127))
-		bit32.bxor(80, v124[1])
-		local v125 = table.pack(bit32.band(bit32.rshift(v123[1], 7), 127))
-		bit32.bxor(66, v125[1])
-		local v126 = table.pack(bit32.band(bit32.rshift(v123[1], 14), 127))
-		bit32.bxor(100, v126[1])
-		local v127 = table.pack(bit32.band(bit32.rshift(v123[1], 21), 127))
-		bit32.bxor(120, v127[1])
-		local v128 = table.pack(bit32.lshift(v123[1], 13))
-		local v129 = table.pack(bit32.band(bit32.bxor(v123[1], v128[1]), 536870911))
-		local v130 = table.pack(bit32.rshift(v129[1], 13))
-		local v131 = table.pack(bit32.bxor(v129[1], v130[1]))
-		local v132 = table.pack(bit32.lshift(v131[1], 14))
-		local v133 = table.pack(bit32.band(bit32.bxor(v131[1], v132[1]), 536870911))
-		local v134 = table.pack(bit32.band(bit32.rshift(v133[1], 0), 127))
-		bit32.bxor(73, v134[1])
-		local v135 = table.pack(bit32.band(bit32.rshift(v133[1], 7), 127))
-		bit32.bxor(26, v135[1])
-		local v136 = table.pack(bit32.band(bit32.rshift(v133[1], 14), 127))
-		bit32.bxor(12, v136[1])
-		local v137 = table.pack(bit32.band(bit32.rshift(v133[1], 21), 127))
-		bit32.bxor(240, v137[1])
-		local v138 = table.pack(bit32.lshift(v133[1], 13))
-		local v139 = table.pack(bit32.band(bit32.bxor(v133[1], v138[1]), 536870911))
-		local v140 = table.pack(bit32.rshift(v139[1], 13))
-		local v141 = table.pack(bit32.bxor(v139[1], v140[1]))
-		local v142 = table.pack(bit32.lshift(v141[1], 14))
-		local v143 = table.pack(bit32.band(bit32.bxor(v141[1], v142[1]), 536870911))
-		local v144 = table.pack(bit32.band(bit32.rshift(v143[1], 0), 127))
-		bit32.bxor(1032, v144[1])
-		local v145 = table.pack(bit32.band(bit32.rshift(v143[1], 7), 127))
-		bit32.bxor(479579996, v145[1])
-		local v146 = table.pack(bit32.band(bit32.rshift(v143[1], 14), 127))
-		bit32.bxor(115, v146[1])
-		local v147 = table.pack(bit32.band(bit32.rshift(v143[1], 21), 127))
-		bit32.bxor(193, v147[1])
-		local v148 = table.pack(bit32.lshift(v143[1], 13))
-		local v149 = table.pack(bit32.band(bit32.bxor(v143[1], v148[1]), 536870911))
-		local v150 = table.pack(bit32.rshift(v149[1], 13))
-		local v151 = table.pack(bit32.bxor(v149[1], v150[1]))
-		local v152 = table.pack(bit32.lshift(v151[1], 14))
-		local v153 = table.pack(bit32.band(bit32.bxor(v151[1], v152[1]), 536870911))
-		local v154 = table.pack(bit32.band(bit32.rshift(v153[1], 0), 127))
-		bit32.bxor(1773, v154[1])
-		local v155 = table.pack(bit32.band(bit32.rshift(v153[1], 7), 127))
-		bit32.bxor(35, v155[1])
-		local v156 = table.pack(bit32.band(bit32.rshift(v153[1], 14), 127))
-		bit32.bxor(15, v156[1])
-		local v157 = table.pack(bit32.band(bit32.rshift(v153[1], 21), 127))
-		bit32.bxor(180, v157[1])
-		local v158 = table.pack(bit32.lshift(v153[1], 13))
-		local v159 = table.pack(bit32.band(bit32.bxor(v153[1], v158[1]), 536870911))
-		local v160 = table.pack(bit32.rshift(v159[1], 13))
-		local v161 = table.pack(bit32.bxor(v159[1], v160[1]))
-		local v162 = table.pack(bit32.lshift(v161[1], 14))
-		local v163 = table.pack(bit32.band(bit32.bxor(v161[1], v162[1]), 536870911))
-		local v164 = table.pack(bit32.band(bit32.rshift(v163[1], 0), 127))
-		bit32.bxor(43, v164[1])
-		local v165 = table.pack(bit32.band(bit32.rshift(v163[1], 7), 127))
-		bit32.bxor(84, v165[1])
-		local v166 = table.pack(bit32.band(bit32.rshift(v163[1], 14), 127))
-		bit32.bxor(1117, v166[1])
-		local v167 = table.pack(bit32.band(bit32.rshift(v163[1], 21), 127))
-		bit32.bxor(31, v167[1])
-		local v168 = table.pack(bit32.lshift(v163[1], 13))
-		local v169 = table.pack(bit32.band(bit32.bxor(v163[1], v168[1]), 536870911))
-		local v170 = table.pack(bit32.rshift(v169[1], 13))
-		local v171 = table.pack(bit32.bxor(v169[1], v170[1]))
-		local v172 = table.pack(bit32.lshift(v171[1], 14))
-		local v173 = table.pack(bit32.band(bit32.bxor(v171[1], v172[1]), 536870911))
-		local v174 = table.pack(bit32.band(bit32.rshift(v173[1], 0), 127))
-		bit32.bxor(939, v174[1])
-		local v175 = table.pack(bit32.band(bit32.rshift(v173[1], 7), 127))
-		bit32.bxor(85, v175[1])
-		local v176 = table.pack(bit32.band(bit32.rshift(v173[1], 14), 127))
-		bit32.bxor(94, v176[1])
-		local v177 = table.pack(bit32.band(bit32.rshift(v173[1], 21), 127))
-		bit32.bxor(20, v177[1])
 		return (nil)(table.unpack(nil, 1, (nil).n))
 	end
 
@@ -665,9 +466,9 @@ do
 			end
 		end
 
-		local v33 = table.pack(D_1())
+		local v33 = D_1()
 
-		if v33[1] then
+		if v33 then
 			repeat
 				fn5(177626117, 4)
 				n = 267679836
@@ -1425,13 +1226,13 @@ do
 	local v48 = v47
 end
 
-local v47 = table.pack(bit32.band(n5, 4294967295))
-local v48 = table.pack(bit32.band(v47[1], 65535))
+local v47 = bit32.band(n5, 4294967295)
+local v48 = bit32.band(v47, 65535)
 local n8
-local v49 = bit32.band(51986 * v48[1] + bit32.lshift(bit32.band(51986 * bit32.rshift(v47[1], 16) + 52577 * v48[1], 65535), 16), 4294967295)
-local v50 = table.pack(bit32.band(bit32.bnot(n5), 4294967295))
-local v51 = table.pack(bit32.band(v50[1], 65535))
-n8 = 3461721022 + v49 + bit32.band(51986 * v51[1] + bit32.lshift(bit32.band(51986 * bit32.rshift(v50[1], 16) + 52577 * v51[1], 65535), 16), 4294967295)
+local v49 = bit32.band(51986 * v48 + bit32.lshift(bit32.band(51986 * bit32.rshift(v47, 16) + 52577 * v48, 65535), 16), 4294967295)
+local v50 = bit32.band(bit32.bnot(n5), 4294967295)
+local v51 = bit32.band(v50, 65535)
+n8 = 3461721022 + v49 + bit32.band(51986 * v51 + bit32.lshift(bit32.band(51986 * bit32.rshift(v50, 16) + 52577 * v51, 65535), 16), 4294967295)
 local v52 = tbl3[18]
 fn4(v52, v32 + 126811422)
 local v53 = tbl4[26]
@@ -1447,16 +1248,20 @@ local v54 = tbl4[34]
 fn4(v54, 126811430)
 local v55 = tbl4[45]
 fn4(v55, n7 + 126811571)
-local v56 = tbl4[8]
-local v57 = bit32.bxor(n8, 125640074)
-fn4(v56, v57)
+
+do
+	local v56 = tbl4[8]
+	local v57 = bit32.bxor(n8, 125640074)
+	fn4(v56, v57)
+end
+
 fn4(tbl3[7], 126811430)
 fn4(tbl4[19], n7 - 4168155725)
 
 do
-	local v58 = tbl4[13]
-	local v59 = bit32.bxor(n8, 125640074)
-	fn4(v58, v59)
+	local v56 = tbl4[13]
+	local v57 = bit32.bxor(n8, 125640074)
+	fn4(v56, v57)
 end
 
 fn4(tbl4[38], v32 + 126811422)
@@ -1464,80 +1269,80 @@ fn4(tbl4[37], 126811430)
 local n9
 
 do
-	local v58 = tbl4[11]
+	local v56 = tbl4[11]
 	n9 = n7 // v33
-	local v59 = bit32.bxor(n8, 125640074)
-	fn4(v58, v59)
+	local v57 = bit32.bxor(n8, 125640074)
+	fn4(v56, v57)
 end
 
 fn4(tbl3[10], v32 - 4168155874)
 fn4(tbl3[8], n9 - 4192016794)
 
 do
-	local v58 = tbl4[21]
-	local v59 = bit32.bxor(n8, 125640074)
-	fn4(v58, v59)
+	local v56 = tbl4[21]
+	local v57 = bit32.bxor(n8, 125640074)
+	fn4(v56, v57)
 end
 
 fn4(tbl4[23], 126811430)
 fn4(tbl3[24], n9 + 102950502)
 
 do
-	local v58 = tbl3[19]
-	local v59 = bit32.bxor(n8, 125640074)
-	fn4(v58, v59)
+	local v56 = tbl3[19]
+	local v57 = bit32.bxor(n8, 125640074)
+	fn4(v56, v57)
 end
 
 fn4(tbl4[29], 126811430)
 fn4(tbl4[33], n9 - 4192016794)
 
 do
-	local v58 = tbl3[13]
-	local v59 = bit32.bxor(n8, 125640074)
-	fn4(v58, v59)
+	local v56 = tbl3[13]
+	local v57 = bit32.bxor(n8, 125640074)
+	fn4(v56, v57)
 	fn4(tbl4[24], v32 + 126811422)
 	fn4(tbl3[15], 126811430)
-	local v60 = tbl4[44]
-	local v61 = bit32.bxor(n8, 125640074)
-	fn4(v60, v61)
-	local v62 = v58
+	local v58 = tbl4[44]
+	local v59 = bit32.bxor(n8, 125640074)
+	fn4(v58, v59)
+	local v60 = v56
 end
 
 fn4(tbl4[41], -4168155866)
 fn4(tbl4[5], 126811430)
 
 do
-	local v58 = tbl4[30]
-	local v59 = bit32.bxor(n8, 125640074)
-	fn4(v58, v59)
+	local v56 = tbl4[30]
+	local v57 = bit32.bxor(n8, 125640074)
+	fn4(v56, v57)
 end
 
 fn4(tbl4[46], -4168155866)
 fn4(tbl3[14], n9 - 4192016794)
-local v58 = bit32.bxor(n8, 236)
+local v56 = bit32.bxor(n8, 236)
 
 do
-	local v59 = tbl3[16]
-	local v60 = bit32.bxor(v58, 125640038)
-	fn4(v59, v60)
+	local v57 = tbl3[16]
+	local v58 = bit32.bxor(v56, 125640038)
+	fn4(v57, v58)
 end
 
 fn4(tbl4[15], 126811430)
 fn4(tbl3[17], n9 - 4192016794)
 
 do
-	local v59 = tbl3[23]
-	local v60 = bit32.bxor(v58, 125640038)
-	fn4(v59, v60)
+	local v57 = tbl3[23]
+	local v58 = bit32.bxor(v56, 125640038)
+	fn4(v57, v58)
 end
 
 fn4(tbl3[2], 126811430)
 fn4(tbl4[16], 126811430)
 
 do
-	local v59 = tbl4[42]
-	local v60 = bit32.bxor(v58, 125640038)
-	fn4(v59, v60)
+	local v57 = tbl4[42]
+	local v58 = bit32.bxor(v56, 125640038)
+	fn4(v57, v58)
 end
 
 local n10 = n9 - v34
@@ -1545,23 +1350,23 @@ fn4(tbl4[36], 126811430)
 fn4(tbl3[9], n10 + 102950645)
 
 do
-	local v59 = tbl4[40]
-	local v60 = bit32.bxor(v58, 125640038)
-	fn4(v59, v60)
+	local v57 = tbl4[40]
+	local v58 = bit32.bxor(v56, 125640038)
+	fn4(v57, v58)
 end
 
 fn4(tbl4[32], 126811430)
 fn4(tbl4[14], 126811430)
 fn4(tbl4[22], 126811430)
 fn4(tbl4[31], 126811430)
-local v59
-local v60 = tbl4[12]
-v59 = bit32.bor(154, v35)
-fn4(v60, 126811430)
+local v57
+local v58 = tbl4[12]
+v57 = bit32.bor(154, v35)
+fn4(v58, 126811430)
 fn12(new4, "new")
 fn13(new4, nil)
 local ScreenGui = new("ScreenGui")
-local v61
+local v59
 
 do
 	local Frame = new("Frame")
@@ -1570,29 +1375,29 @@ do
 	Frame.Parent = ScreenGui
 	local Path2D = new("Path2D")
 	Path2D.Parent = Frame
-	v61 = Path2D
+	v59 = Path2D
 end
 
 do
-	local setControlPoints = v61.SetControlPoints
+	local setControlPoints = v59.SetControlPoints
 	local tbl5 = {}
-	local v62 = new4(udim2(0.5, 4, 0.5, -1), udim2(0, 0, 0, 0), udim2(0, -8, 0, -6))
-	local v63 = new4(udim2(0, -1, 0.5, -8), udim2(0, 0, 0, 0), udim2(0, 0, 0, 0))
-	local v64 = udim2(0.5, 9, 0, 4)
-	local v65 = udim2(0, 0, 0, 0)
-	tbl5[1] = v62
-	tbl5[2] = v63
+	local v60 = new4(udim2(0.5, 4, 0.5, -1), udim2(0, 0, 0, 0), udim2(0, -8, 0, -6))
+	local v61 = new4(udim2(0, -1, 0.5, -8), udim2(0, 0, 0, 0), udim2(0, 0, 0, 0))
+	local v62 = udim2(0.5, 9, 0, 4)
+	local v63 = udim2(0, 0, 0, 0)
+	tbl5[1] = v60
+	tbl5[2] = v61
 
 	do
-		local values = table.pack(new4(v64, v65, udim2(0, 0, 0, 0)))
+		local values = table.pack(new4(v62, v63, udim2(0, 0, 0, 0)))
 		table.move(values, 1, values.n, 3, tbl5)
 	end
 
-	setControlPoints(v61, tbl5)
+	setControlPoints(v59, tbl5)
 end
 
 do
-	local length = v61:GetLength()
+	local length = v59:GetLength()
 	local unpack_ = string.unpack
 	local pack = string.pack
 	bit32.band(length - length % 1, 536870911)
@@ -1600,7 +1405,7 @@ do
 end
 
 do
-	local positionOnCurve = v61:GetPositionOnCurve(0.8571428656578064)
+	local positionOnCurve = v59:GetPositionOnCurve(0.8571428656578064)
 	local unpack_ = string.unpack
 	local pack = string.pack
 	local scale = positionOnCurve.X.Scale
@@ -1616,7 +1421,7 @@ end
 local n11
 
 do
-	local positionOnCurve = v61:GetPositionOnCurve(0.80000001192092896)
+	local positionOnCurve = v59:GetPositionOnCurve(0.80000001192092896)
 	local unpack_ = string.unpack
 	local pack = string.pack
 	local scale = positionOnCurve.X.Scale
@@ -1626,16 +1431,16 @@ do
 	local pack2 = string.pack
 	local scale2 = positionOnCurve.Y.Scale
 	bit32.band(scale2 - scale2 % 1, 536870911)
-	n11 = v59 - v36
+	n11 = v57 - v36
 	fn5(unpack_2("<I4", pack2("<f", scale2)), 4)
 end
 
-local v62
+local v60
 
 do
-	local tangentOnCurve = v61:GetTangentOnCurve(0.40000000596046448)
+	local tangentOnCurve = v59:GetTangentOnCurve(0.40000000596046448)
 	local unpack_ = string.unpack
-	v62 = bit32.bxor(v58, 225)
+	v60 = bit32.bxor(v56, 225)
 	local pack = string.pack
 	local x = tangentOnCurve.X
 	bit32.band(x - x % 1, 536870911)
@@ -1650,7 +1455,7 @@ end
 local n12
 
 do
-	local tangentOnCurve = v61:GetTangentOnCurve(0.8571428656578064)
+	local tangentOnCurve = v59:GetTangentOnCurve(0.8571428656578064)
 	local unpack_ = string.unpack
 	local pack = string.pack
 	local x = tangentOnCurve.X
@@ -1665,7 +1470,7 @@ do
 end
 
 do
-	local positionOnCurveArcLength = v61:GetPositionOnCurveArcLength(0.71428573131561279)
+	local positionOnCurveArcLength = v59:GetPositionOnCurveArcLength(0.71428573131561279)
 	local unpack_ = string.unpack
 	local pack = string.pack
 	local scale = positionOnCurveArcLength.X.Scale
@@ -1679,7 +1484,7 @@ do
 end
 
 do
-	local positionOnCurveArcLength = v61:GetPositionOnCurveArcLength(0.77777779102325439)
+	local positionOnCurveArcLength = v59:GetPositionOnCurveArcLength(0.77777779102325439)
 	local unpack_ = string.unpack
 	local pack = string.pack
 	local scale = positionOnCurveArcLength.X.Scale
@@ -1694,7 +1499,7 @@ do
 end
 
 do
-	local positionOnCurveArcLength = v61:GetPositionOnCurveArcLength(0.25)
+	local positionOnCurveArcLength = v59:GetPositionOnCurveArcLength(0.25)
 	local unpack_ = string.unpack
 	local pack = string.pack
 	local scale = positionOnCurveArcLength.X.Scale
@@ -1707,10 +1512,10 @@ do
 	fn5(unpack_2("<I4", pack2("<f", scale2)), 4)
 end
 
-local v63
+local v61
 
 do
-	local tangentOnCurveArcLength = v61:GetTangentOnCurveArcLength(0.625)
+	local tangentOnCurveArcLength = v59:GetTangentOnCurveArcLength(0.625)
 	local unpack_ = string.unpack
 	local pack = string.pack
 	local x = tangentOnCurveArcLength.X
@@ -1720,13 +1525,13 @@ do
 	local pack2 = string.pack
 	local y = tangentOnCurveArcLength.Y
 	bit32.band(y - y % 1, 536870911)
-	local v64 = table.pack(pack2(">f", y))
-	v63 = bit32.bxor(v62, 152)
-	fn5(unpack_2("<I4", table.unpack(v64, 1, v64.n)), 4)
+	local v62 = table.pack(pack2(">f", y))
+	v61 = bit32.bxor(v60, 152)
+	fn5(unpack_2("<I4", table.unpack(v62, 1, v62.n)), 4)
 end
 
 do
-	local tangentOnCurveArcLength = v61:GetTangentOnCurveArcLength(0.45454546809196472)
+	local tangentOnCurveArcLength = v59:GetTangentOnCurveArcLength(0.45454546809196472)
 	local unpack_ = string.unpack
 	local pack = string.pack
 	local x = tangentOnCurveArcLength.X
@@ -1740,7 +1545,7 @@ do
 end
 
 do
-	local tangentOnCurveArcLength = v61:GetTangentOnCurveArcLength(0.36363637447357178)
+	local tangentOnCurveArcLength = v59:GetTangentOnCurveArcLength(0.36363637447357178)
 	local unpack_ = string.unpack
 	local pack = string.pack
 	local x = tangentOnCurveArcLength.X
@@ -1765,31 +1570,31 @@ fn11(v29, {
 }, 265442937)
 
 fn11(v23, { [1106733630] = 1370680115, [4038654507] = 457106072 }, 265442937)
-local v64 = game
-local v65, v66, v67
+local v62 = game
+local v63, v64, v65
 
 do
-	local v68 = workspace
+	local v66 = workspace
 
 	local function fn14(arg, arg2, key)
-		local v69 = nil
-		local v70 = nil
+		local v67 = nil
+		local v68 = nil
 		local kind = type(arg)
-		local v71 = fn8
+		local v69 = fn8
 		fn8("userdata", kind)
 
 		if nil then
 			local kind2 = typeof(arg)
-			local v72 = fn8
+			local v70 = fn8
 			fn8("Instance", kind2)
 
 			if nil then
 				local parent = arg.Parent
 				local parent2 = arg.Parent
-				local v73 = tbl2
+				local v71 = tbl2
 
-				if v73[not parent] then
-					local v74 = fn8
+				if v71[not parent] then
+					local v72 = fn8
 					fn8(parent, parent2)
 
 					if not nil then
@@ -1801,33 +1606,32 @@ do
 				local name = arg.Name
 				local name2 = arg.Name
 				local kind3 = type(name)
-				local v74 = fn8
+				local v72 = fn8
 				fn8("string", kind3)
 
 				if nil then
-					local v75 = fn8
+					local v73 = fn8
 					fn8(name, name2)
 					local n13 = arg2 + 1454071232
 
 					if nil then
 						local n14 = #name2
-						local v76 = fn8
+						local v74 = fn8
 						fn8(#name, n14)
 
 						if nil then
 							local str = tostring(arg)
-							local v77 = bit32.bor(nil, n13)
-							local v78 = fn8
+							local v75 = fn8
 							fn8(str, name)
 
 							if nil then
-								local v79 = fn8
+								local v76 = fn8
 								fn8(key, arg.ClassName)
 
 								if nil then
 									local descendantAdded = arg.DescendantAdded
 									local descendantAdded2 = arg.DescendantAdded
-									local v80 = fn8
+									local v77 = fn8
 									fn8(descendantAdded, descendantAdded2)
 
 									if nil then
@@ -1840,12 +1644,12 @@ do
 											while true do
 											end
 										else
-											local v81 = n15
+											local v78 = n15
 											local connect = descendantAdded.Connect
 											local connect2 = descendantAdded.Connect
 											fn12(connect, "Connect")
 											fn12(connect2, "Connect")
-											local v82 = fn8
+											local v79 = fn8
 											fn8(connect, connect2)
 
 											if nil then
@@ -1854,7 +1658,7 @@ do
 											else
 												local flag = false
 												local ancestryChanged = arg.AncestryChanged
-												local v83 = ancestryChanged
+												local v80 = ancestryChanged
 												local connect3 = ancestryChanged.Connect
 												local n16 = 411924338
 
@@ -1863,7 +1667,7 @@ do
 												end
 
 												n16 = 511947143
-												local connection = connect3(v83, fn15)
+												local connection = connect3(v80, fn15)
 
 												if nil then
 													while true do
@@ -1889,38 +1693,38 @@ do
 
 															n17 = 75410229
 															local thread = coroutine.create(fn16)
-															local v84, v85 = coroutine.resume(thread)
-															local v86 = v85
-															local v87 = tbl2[not v84]
-															local flag2 = not v87
-															local v88
+															local v81, v82 = coroutine.resume(thread)
+															local v83 = v82
+															local v84 = tbl2[not v81]
+															local flag2 = not v84
+															local v85
 
-															if v87 then
-																v88 = tbl2[not v86]
+															if v84 then
+																v85 = tbl2[not v83]
 															else
-																v88 = flag2
+																v85 = flag2
 															end
 
-															if v88 then
+															if v85 then
 																while true do
 																end
 															else
-																local v89 = coroutine.status(thread)
+																local v86 = coroutine.status(thread)
 
-																if not fn8("suspended", v89) then
+																if not fn8("suspended", v86) then
 																	fn5(177626117, 4)
 
 																	while true do
 																	end
 																else
 																	local ok, result = pcall(coroutine.close, thread)
-																	local v90 = result
-																	local v91 = tbl2[not ok]
-																	local flag3 = not v91
+																	local v87 = result
+																	local v88 = tbl2[not ok]
+																	local flag3 = not v88
 																	local flag4
 
-																	if v91 then
-																		flag4 = not tbl2[not v90]
+																	if v88 then
+																		flag4 = not tbl2[not v87]
 																	else
 																		flag4 = flag3
 																	end
@@ -1929,21 +1733,21 @@ do
 																		while true do
 																		end
 																	else
-																		local v92 = coroutine.status(thread)
+																		local v89 = coroutine.status(thread)
 
-																		if not fn8("dead", v92) then
+																		if not fn8("dead", v89) then
 																			fn5(177626117, 4)
 																			n = 267679836
 
 																			while true do
 																			end
 																		else
-																			local v93 = getmetatable(arg)
-																			local v94 = fn8
-																			fn8("The metatable is locked", v93)
+																			local v90 = getmetatable(arg)
+																			local v91 = fn8
+																			fn8("The metatable is locked", v90)
 
 																			if nil then
-																				if v73 then
+																				if v71 then
 																					return
 																				end
 
@@ -1999,23 +1803,23 @@ do
 		end
 	end
 
-	fn14(v64, 516757271, "DataModel")
-	fn14(v68, 516757271, "Workspace")
+	fn14(v62, 516757271, "DataModel")
+	fn14(v66, 516757271, "Workspace")
 	local n13 = (n12 - v39) * v40
 
-	if fn8(v64, v68.Parent) then
+	if fn8(v62, v66.Parent) then
 		fn4(115, 126811430)
 		n = v31
-		v65 = fn14
+		v63 = fn14
 	else
-		v65 = fn14
+		v63 = fn14
 		fn5(177626117, 4)
 		n = 267679836
 		fn6()
 	end
 
 	local Folder = new("Folder")
-	v65(Folder, 516757271, "Folder")
+	v63(Folder, 516757271, "Folder")
 	local ok, result = pcall(Folder.Clone, Vector3.new(51.28369, -714.7546, 455.71692), 348768467)
 	local flag = not ok
 
@@ -2023,7 +1827,7 @@ do
 		fn5(fn10(463109678, result), 4)
 	end
 
-	local v69 = n
+	local v67 = n
 
 	if tbl2[flag] then
 		fn5(177626117, 4)
@@ -2031,34 +1835,34 @@ do
 		fn6()
 	else
 		fn4(71, 126811430)
-		n = v69
+		n = v67
 	end
 
-	local children, v70, v71 = Folder:GetChildren()
-	local v72 = table.pack(D_1())
+	local children, v68, v69 = Folder:GetChildren()
+	local v70 = D_1()
 
-	if v72[1] then
+	if v70 then
 		repeat
 			fn5(177626117, 4)
 			n = 267679836
 			fn6()
-			local v73 = table.pack(D_1())
-		until not v73[1]
+			local v71 = table.pack(D_1())
+		until not v71[1]
 	end
 
 	Folder:Destroy()
-	local v73 = n
+	local v71 = n
 	local parent = Folder
 	local Folder2 = new("Folder", parent)
-	v65(Folder2, 516757271, "Folder")
-	local v74
+	v63(Folder2, 516757271, "Folder")
+	local v72
 
 	if fn8(parent, Folder2.Parent) then
-		v74 = v73
+		v72 = v71
 		fn4(249, 126811430)
-		n = v74
+		n = v72
 	else
-		v74 = v73
+		v72 = v71
 		fn5(177626117, 4)
 		n = 267679836
 		fn6()
@@ -2078,11 +1882,11 @@ do
 	fn13(waitForChild, nil)
 	local name = tostring(823642292)
 	Folder2.Name = name
-	local v75 = waitForChild(parent, name)
-	local v76 = fn8(Folder2, v75)
-	local v77 = bit32.bxor(v63, 142)
+	local v73 = waitForChild(parent, name)
+	local v74 = fn8(Folder2, v73)
+	local v75 = bit32.bxor(v61, 142)
 
-	if v76 then
+	if v74 then
 		fn4(73, 126811430)
 	else
 		fn5(177626117, 4)
@@ -2113,29 +1917,29 @@ do
 		fn4(115, 126811430)
 	end
 
-	n = v74
-	local HttpService = v64:GetService("HttpService")
-	v65(HttpService, 516757271, "HttpService")
-	local v78 = n
-	local v79
+	n = v72
+	local HttpService = v62:GetService("HttpService")
+	v63(HttpService, 516757271, "HttpService")
+	local v76 = n
+	local v77
 
-	if fn8(v64, HttpService.Parent) then
+	if fn8(v62, HttpService.Parent) then
 		fn4(138, 126811430)
-		n = v78
-		v79 = v78
+		n = v76
+		v77 = v76
 	else
-		v79 = v78
+		v77 = v76
 		fn5(177626117, 4)
 		n = 267679836
 		fn6()
 	end
 
-	local RunService = v64:GetService("RunService")
-	v65(RunService, 516757271, "RunService")
+	local RunService = v62:GetService("RunService")
+	v63(RunService, 516757271, "RunService")
 
-	if fn8(v64, RunService.Parent) then
+	if fn8(v62, RunService.Parent) then
 		fn4(46, 126811430)
-		n = v79
+		n = v77
 	else
 		fn5(177626117, 4)
 		n = 267679836
@@ -2147,16 +1951,16 @@ do
 	fn12(RunService.IsClient, "IsClient")
 	fn12(RunService.IsServer, "IsServer")
 	local isStudio = RunService.IsStudio
-	local v80 = bit32.bxor(v77, 180)
+	local v78 = bit32.bxor(v75, 180)
 	fn13(isStudio)
 	fn13(RunService.IsClient)
 	fn13(RunService.IsServer)
 	RunService:IsServer()
 
 	if nil then
-		local StarterPlayer = v64:GetService("StarterPlayer")
-		v65(StarterPlayer, 516757271, "StarterPlayer")
-		fn8(v64, StarterPlayer.Parent)
+		local StarterPlayer = v62:GetService("StarterPlayer")
+		v63(StarterPlayer, 516757271, "StarterPlayer")
+		fn8(v62, StarterPlayer.Parent)
 
 		if not nil then
 			fn5(177626117, 4)
@@ -2164,15 +1968,15 @@ do
 			fn6()
 		end
 
-		local children2, v81, v82 = StarterPlayer:GetChildren()
+		local children2, v79, v80 = StarterPlayer:GetChildren()
 		local count = 0
-		local v83 = table.pack(D_1())
+		local v81 = D_1()
 
-		if v83[1] then
+		if v81 then
 			repeat
 				count += 1
-				local v84 = table.pack(D_1())
-			until not v84[1]
+				local v82 = table.pack(D_1())
+			until not v82[1]
 		end
 
 		if nil then
@@ -2182,31 +1986,31 @@ do
 		end
 	end
 
-	if tbl2[not pcall(v64.GetChildren)] then
+	if tbl2[not pcall(v62.GetChildren)] then
 		fn5(177626117, 4)
 		n = 267679836
 		fn6()
 	else
 		fn4(85, 126811430)
 		n16 = n16 * v43 + 4294954686
-		n = v79
+		n = v77
 	end
 
-	local v81 = Enum
-	local v82 = n
+	local v79 = Enum
+	local v80 = n
 
-	if fn8(type(v81), "userdata") then
+	if fn8(type(v79), "userdata") then
 		fn4(154, 126811430)
-		n = v82
-		v66 = v82
+		n = v80
+		v64 = v80
 	else
-		v66 = v82
+		v64 = v80
 		fn5(177626117, 4)
 		n = 267679836
 		fn6()
 	end
 
-	if fn8(typeof(v81), "Enums") then
+	if fn8(typeof(v79), "Enums") then
 		fn4(139, 126811430)
 	else
 		fn5(177626117, 4)
@@ -2214,9 +2018,9 @@ do
 		fn6()
 	end
 
-	local v83 = getmetatable(v81)
+	local v81 = getmetatable(v79)
 
-	if fn8("The metatable is locked", v83) then
+	if fn8("The metatable is locked", v81) then
 		fn4(25, 126811430)
 	else
 		fn5(177626117, 4)
@@ -2224,8 +2028,8 @@ do
 		fn6()
 	end
 
-	local innerBox = v81.HumanoidCollisionType.InnerBox
-	v67 = bit32.bxor(v80, 204)
+	local innerBox = v79.HumanoidCollisionType.InnerBox
+	v65 = bit32.bxor(v78, 204)
 	local outerBox = innerBox.EnumType.OuterBox
 
 	if fn8(type(outerBox), "userdata") then
@@ -2246,9 +2050,9 @@ do
 		fn6()
 	end
 
-	local v84 = getmetatable(outerBox)
+	local v82 = getmetatable(outerBox)
 
-	if fn8("The metatable is locked", v84) then
+	if fn8("The metatable is locked", v82) then
 		fn4(107, 126811430)
 	else
 		fn5(177626117, 4)
@@ -2269,10 +2073,9 @@ do
 		fn6()
 	end
 
-	local v85 = type
-	local v86 = bit32.band(n16, v44)
+	local v83 = type
 
-	if fn8(v85(value), "number") then
+	if fn8(v83(value), "number") then
 		fn4(187, 126811430)
 	else
 		fn5(177626117, 4)
@@ -2308,9 +2111,9 @@ do
 		fn6()
 	end
 
-	local v87 = getmetatable(enumType)
+	local v84 = getmetatable(enumType)
 
-	if fn8("The metatable is locked", v87) then
+	if fn8("The metatable is locked", v84) then
 		fn4(181, 126811430)
 	else
 		fn5(177626117, 4)
@@ -2322,9 +2125,9 @@ do
 	fn12(enumType.FromValue, "FromValue")
 	fn13(enumType.FromName)
 	fn13(enumType.FromValue)
-	local v88 = enumType:FromName(name2)
+	local v85 = enumType:FromName(name2)
 
-	if fn8(outerBox, v88) then
+	if fn8(outerBox, v85) then
 		fn4(28, 126811430)
 	else
 		fn5(177626117, 4)
@@ -2332,9 +2135,9 @@ do
 		fn6()
 	end
 
-	local v89 = enumType:FromValue(value)
+	local v86 = enumType:FromValue(value)
 
-	if fn8(outerBox, v89) then
+	if fn8(outerBox, v86) then
 		fn4(150, 126811430)
 	else
 		fn5(177626117, 4)
@@ -2343,80 +2146,80 @@ do
 	end
 end
 
-local v68
+local v66
 
 do
 	local new5 = v26.new
 	fn12(new5, "new")
 	fn13(new5, {})
-	local v69 = new5(2038272550)
+	local v67 = new5(2038272550)
 
-	if fn8(type(v69), "userdata") then
+	if fn8(type(v67), "userdata") then
 		fn4(215, 126811430)
-		n = v66
+		n = v64
 	else
 		fn5(177626117, 4)
 		n = 267679836
 		fn6()
 	end
 
-	if fn8(typeof(v69), "Random") then
+	if fn8(typeof(v67), "Random") then
 		fn4(79, 126811430)
 	else
 		fn5(177626117, 4)
 		n = 267679836
 		fn6()
-		v67 = bit32.bxor(bit32.bxor(v67, 225), 225)
+		v65 = bit32.bxor(bit32.bxor(v65, 225), 225)
 	end
 
-	fn12(v69.NextUnitVector, "NextUnitVector")
-	fn12(v69.NextInteger, "NextInteger")
-	fn12(v69.NextNumber, "NextNumber")
-	fn12(v69.Shuffle, "Shuffle")
-	fn12(v69.Clone, "Clone")
-	local v70 = new5(661955848)
-	fn5(v70:NextInteger(663, 680), 4)
-	local clone = v70:Clone()
+	fn12(v67.NextUnitVector, "NextUnitVector")
+	fn12(v67.NextInteger, "NextInteger")
+	fn12(v67.NextNumber, "NextNumber")
+	fn12(v67.Shuffle, "Shuffle")
+	fn12(v67.Clone, "Clone")
+	local v68 = new5(661955848)
+	fn5(v68:NextInteger(663, 680), 4)
+	local clone = v68:Clone()
 	local unpack_ = string.unpack
 	local pack = string.pack
-	local v71 = clone:NextNumber()
-	bit32.band(v71 - v71 % 1, 536870911)
-	local v72 = unpack_("<I4", pack("<f", v71))
-	v68 = bit32.bxor(v67, 135)
-	fn5(v72, 4)
+	local v69 = clone:NextNumber()
+	bit32.band(v69 - v69 % 1, 536870911)
+	local v70 = unpack_("<I4", pack("<f", v69))
+	v66 = bit32.bxor(v65, 135)
+	fn5(v70, 4)
 	local unpack_2 = string.unpack
 	local pack2 = string.pack
-	local v73 = clone:NextNumber()
-	bit32.band(v73 - v73 % 1, 536870911)
-	fn5(unpack_2("<I4", pack2(">f", v73)), 4)
+	local v71 = clone:NextNumber()
+	bit32.band(v71 - v71 % 1, 536870911)
+	fn5(unpack_2("<I4", pack2(">f", v71)), 4)
 	local unpack_3 = string.unpack
 	local pack3 = string.pack
-	local v74 = v70:NextNumber()
-	bit32.band(v74 - v74 % 1, 536870911)
-	fn5(unpack_3(">I4", pack3(">f", v74)), 4)
-	fn5(v70:NextInteger(417, 1195), 4)
+	local v72 = v68:NextNumber()
+	bit32.band(v72 - v72 % 1, 536870911)
+	fn5(unpack_3(">I4", pack3(">f", v72)), 4)
+	fn5(v68:NextInteger(417, 1195), 4)
 	fn5(clone:NextInteger(284, 398), 4)
 	local unpack_4 = string.unpack
 	local pack4 = string.pack
-	local v75 = clone:NextNumber()
-	bit32.band(v75 - v75 % 1, 536870911)
-	fn5(unpack_4(">I4", pack4("<f", v75)), 4)
+	local v73 = clone:NextNumber()
+	bit32.band(v73 - v73 % 1, 536870911)
+	fn5(unpack_4(">I4", pack4("<f", v73)), 4)
 	local unpack_5 = string.unpack
 	local pack5 = string.pack
-	local v76 = clone:NextNumber()
-	bit32.band(v76 - v76 % 1, 536870911)
-	fn5(unpack_5("<I4", pack5(">f", v76)), 4)
+	local v74 = clone:NextNumber()
+	bit32.band(v74 - v74 % 1, 536870911)
+	fn5(unpack_5("<I4", pack5(">f", v74)), 4)
 	fn5(clone:NextInteger(190, 194), 4)
 	fn5(clone:NextInteger(407, 790), 4)
 	fn5(clone:Clone():NextInteger(357, 1124), 4)
 end
 
 local n13 = v46
-local fn14
+local n14
 
 do
-	local n14 = 784
-	local n15 = 3173472736 + v52
+	local n15 = 784
+	local n16 = 3173472736 + v52
 
 	local tbl5 = {
 		[122978819] = 196,
@@ -2429,44 +2232,44 @@ do
 		[2884560144] = 196,
 		[1874691097] = 784,
 		[4234483547] = 196,
-		[3045501836] = n14,
+		[3045501836] = n15,
 		[3374664795] = 196,
 		[2413606095] = 196,
-		[3165766621] = n14,
+		[3165766621] = n15,
 		[584741820] = 196,
-		[3715019286] = n14,
-		[2368254057] = n14,
-		[2099634831] = n14,
-		[1026662467] = n14,
-		[732058437] = n14,
-		[3717895551] = n14,
+		[3715019286] = n15,
+		[2368254057] = n15,
+		[2099634831] = n15,
+		[1026662467] = n15,
+		[732058437] = n15,
+		[3717895551] = n15,
 		[1925592508] = 196,
-		[1741256361] = n14,
+		[1741256361] = n15,
 		[1580889531] = 392,
-		[3552076163] = n14,
-		[1062344929] = n14,
+		[3552076163] = n15,
+		[1062344929] = n15,
 		[1042997518] = 196,
-		[914558303] = n14,
+		[914558303] = n15,
 		[3257227102] = 196,
 		[3656660437] = 196,
-		[346394787] = n14,
+		[346394787] = n15,
 		[278334787] = 392,
 	}
 
 	local env = getfenv()
 	local tbl6 = {}
 	local tbl7 = {}
-	local n16 = 0
+	local n17 = 0
 	local tbl8 = { 1, v2, 0, nil, 3 }
 
 	while true do
-		local v69 = tbl8[1]
-		local v70 = tbl8[5]
-		local n17 = tbl8[3] + v69
-		local flag = v69 <= 0
-		tbl8[3] = n17
+		local v67 = tbl8[1]
+		local v68 = tbl8[5]
+		local n18 = tbl8[3] + v67
+		local flag = v67 <= 0
+		tbl8[3] = n18
 
-		if n17 <= v70 then
+		if n18 <= v68 then
 			type(env)
 			if nil then
 				break
@@ -2484,11 +2287,11 @@ do
 
 				if fn8("string", kind) then
 					if #k < 20 then
-						local v71 = fn10(463109678, k)
+						local v69 = fn10(463109678, k)
 
-						if not tbl7[v71] then
-							n16 += tbl5[v71] or 0
-							tbl7[v71] = true
+						if not tbl7[v69] then
+							n17 += tbl5[v69] or 0
+							tbl7[v69] = true
 							if count > 50 then
 								break
 							end
@@ -2502,35 +2305,35 @@ do
 				end
 			end
 
-			local v71 = n16
-			local v72 = getmetatable(env)
-			local flag2 = type(v72) == "table"
-			local v73, value
+			local v69 = n17
+			local v70 = getmetatable(env)
+			local flag2 = type(v70) == "table"
+			local v71, value
 
 			if flag2 then
-				v73 = v71
-				value = rawget(v72, "__index")
+				v71 = v69
+				value = rawget(v70, "__index")
 			else
-				v73 = v71
+				v71 = v69
 				value = flag2
 			end
 
 			if value then
-				local v74 = v73
+				local v72 = v71
 				env = value
-				n16 = v74
+				n17 = v72
 				continue
 			end
 
-			n16 = v73
+			n17 = v71
 			env = nil
 		else
 			break
 		end
 	end
 
-	local v69 = tbl8[2]
-	fn4(n16 < n14 and 100 or 112, 126811430)
+	local v67 = tbl8[2]
+	fn4(n17 < n15 and 100 or 112, 126811430)
 
 	if nil then
 		fn5(177626117, 4)
@@ -2557,24 +2360,24 @@ do
 		fn6()
 	end
 
-	local v70 = bit32.bxor(v68, 212213890)
+	local v68 = bit32.bxor(v66, 212213890)
 
-	local function fn15(key, key2, arg)
-		local v71 = nil
-		local v72, v73, v74 = string.find(key, "[%:][^%p%P]*([0-9]+)[\n\r:][^%w%W]-")
-		local n17 = v72
-		local v75 = v73
-		local n18 = v74
-		local flag = not n17
+	local function fn14(key, key2, arg)
+		local v69 = nil
+		local v70, v71, v72 = string.find(key, "[%:][^%p%P]*([0-9]+)[\n\r:][^%w%W]-")
+		local n18 = v70
+		local v73 = v71
+		local n19 = v72
+		local flag = not n18
 		local flag2
 
-		if n17 then
-			flag2 = not v75
+		if n18 then
+			flag2 = not v73
 		else
 			flag2 = flag
 		end
 
-		local match, v76, v77, v78, n19, v79, n20, v80, v81, v82, str, v83, v84, v85, v86, tbl9, v87, v88, v89, n21, flag3
+		local match, v74, v75, v76, n20, v77, n21, v78, v79, v80, str, v81, v82, v83, v84, tbl9, v85, v86, v87, n22, flag3
 
 		if flag2 then
 			fn5(177626117, 4)
@@ -2582,29 +2385,29 @@ do
 
 			if key then
 				fn6()
-				fn5(n17, 2)
-				fn5(v75, 2)
+				fn5(n18, 2)
+				fn5(v73, 2)
 				match = string.match
-				v76 = bit32.bor(nil, v70)
-				v77 = match(key, "[%:][^%a%A]*(%d%d*)[%:\r\n][^%x%X]-")
-				v78 = fn5
+				v74 = bit32.bor(nil, v68)
+				v75 = match(key, "[%:][^%a%A]*(%d%d*)[%:\r\n][^%x%X]-")
+				v76 = fn5
 
-				if n18 then
-					n19 = v77
+				if n19 then
+					n20 = v75
 				else
-					n19 = v77
-					n18 = 0
+					n20 = v75
+					n19 = 0
 				end
 
-				v78(n18 + 0, 2)
-				local v90 = fn5
-				n19 = n19 or 0
-				v90(n19 + 0, 2)
+				v76(n19 + 0, 2)
+				local v88 = fn5
+				n20 = n20 or 0
+				v88(n20 + 0, 2)
 				local gmatch = string.gmatch
-				v79 = gmatch(key, "[%:]([0-9][0-9]*)[^%x%X]*[\r:\n][^%a%A]*")
-				n20 = v79()
-				v80 = fn8
-				fn8(v79(), nil)
+				v77 = gmatch(key, "[%:]([0-9][0-9]*)[^%x%X]*[\r:\n][^%a%A]*")
+				n21 = v77()
+				v78 = fn8
+				fn8(v77(), nil)
 
 				if not nil then
 					fn5(177626117, 4)
@@ -2612,66 +2415,66 @@ do
 					fn6()
 				end
 
-				v81 = fn5
+				v79 = fn5
 
-				if n20 then
-					v82 = v81
+				if n21 then
+					v80 = v79
 				else
-					v82 = v81
-					n20 = 0
+					v80 = v79
+					n21 = 0
 				end
 
-				v82(n20 + 0, 2)
+				v80(n21 + 0, 2)
 				local sub = string.sub
-				str = sub(key, n17 + 1, v75 - 1)
-				v83 = string.char(string.byte(key, n17 + 1, v75 - 1))
+				str = sub(key, n18 + 1, v73 - 1)
+				v81 = string.char(string.byte(key, n18 + 1, v73 - 1))
 				local byte = string.byte
-				v84 = byte(key, n17 + 1, n17 + 1)
+				v82 = byte(key, n18 + 1, n18 + 1)
 				fn5(str + 0, 2)
-				fn5(v83 + 0, 2)
-				v85 = fn4
-				v86 = bit32.bor(nil, 1596550994)
-				v85(v84, 126811430)
-				tbl9 = { nil, n17 + 1 - 1, nil, 1, v75 - 1 + 0 }
-				n17 = 0
-				v87 = tbl9
+				fn5(v81 + 0, 2)
+				v83 = fn4
+				v84 = bit32.bor(nil, 1596550994)
+				v83(v82, 126811430)
+				tbl9 = { nil, n18 + 1 - 1, nil, 1, v73 - 1 + 0 }
+				n18 = 0
+				v85 = tbl9
 
 				while true do
-					v88 = v87[4]
-					v89 = v87[5]
-					n21 = v87[2] + v88
-					flag3 = v88 <= 0
-					v87[2] = n21
+					v86 = v85[4]
+					v87 = v85[5]
+					n22 = v85[2] + v86
+					flag3 = v86 <= 0
+					v85[2] = n22
 
-					if n21 <= v89 then
+					if n22 <= v87 then
 						local byte2 = string.byte
-						n17 = n17 * 10 + byte2(key, n21, n21) - 48
+						n18 = n18 * 10 + byte2(key, n22, n22) - 48
 					else
 						break
 					end
 				end
 			end
 		else
-			fn5(n17, 2)
-			fn5(v75, 2)
+			fn5(n18, 2)
+			fn5(v73, 2)
 			match = string.match
-			v76 = bit32.bor(nil, v70)
-			v77 = match(key, "[%:][^%a%A]*(%d%d*)[%:\r\n][^%x%X]-")
-			v78 = fn5
+			v74 = bit32.bor(nil, v68)
+			v75 = match(key, "[%:][^%a%A]*(%d%d*)[%:\r\n][^%x%X]-")
+			v76 = fn5
 
-			if n18 then
-				n19 = v77
+			if n19 then
+				n20 = v75
 			else
-				n19 = v77
-				n18 = 0
+				n20 = v75
+				n19 = 0
 			end
 
-			v78(n18 + 0, 2)
-			fn5((n19 or 0) + 0, 2)
-			v79 = string.gmatch(key, "[%:]([0-9][0-9]*)[^%x%X]*[\r:\n][^%a%A]*")
-			n20 = v79()
-			v80 = fn8
-			fn8(v79(), nil)
+			v76(n19 + 0, 2)
+			fn5((n20 or 0) + 0, 2)
+			v77 = string.gmatch(key, "[%:]([0-9][0-9]*)[^%x%X]*[\r:\n][^%a%A]*")
+			n21 = v77()
+			v78 = fn8
+			fn8(v77(), nil)
 
 			if not nil then
 				fn5(177626117, 4)
@@ -2679,60 +2482,60 @@ do
 				fn6()
 			end
 
-			v81 = fn5
+			v79 = fn5
 
-			if n20 then
-				v82 = v81
+			if n21 then
+				v80 = v79
 			else
-				v82 = v81
-				n20 = 0
+				v80 = v79
+				n21 = 0
 			end
 
-			v82(n20 + 0, 2)
-			str = string.sub(key, n17 + 1, v75 - 1)
-			v83 = string.char(string.byte(key, n17 + 1, v75 - 1))
-			v84 = string.byte(key, n17 + 1, n17 + 1)
+			v80(n21 + 0, 2)
+			str = string.sub(key, n18 + 1, v73 - 1)
+			v81 = string.char(string.byte(key, n18 + 1, v73 - 1))
+			v82 = string.byte(key, n18 + 1, n18 + 1)
 			fn5(str + 0, 2)
-			fn5(v83 + 0, 2)
-			v85 = fn4
-			v86 = bit32.bor(nil, 1596550994)
-			v85(v84, 126811430)
-			tbl9 = { nil, n17 + 1 - 1, nil, 1, v75 - 1 + 0 }
-			n17 = 0
-			v87 = tbl9
+			fn5(v81 + 0, 2)
+			v83 = fn4
+			v84 = bit32.bor(nil, 1596550994)
+			v83(v82, 126811430)
+			tbl9 = { nil, n18 + 1 - 1, nil, 1, v73 - 1 + 0 }
+			n18 = 0
+			v85 = tbl9
 
 			while true do
-				v88 = v87[4]
-				v89 = v87[5]
-				n21 = v87[2] + v88
-				flag3 = v88 <= 0
-				v87[2] = n21
+				v86 = v85[4]
+				v87 = v85[5]
+				n22 = v85[2] + v86
+				flag3 = v86 <= 0
+				v85[2] = n22
 
-				if n21 <= v89 then
-					n17 = n17 * 10 + string.byte(key, n21, n21) - 48
+				if n22 <= v87 then
+					n18 = n18 * 10 + string.byte(key, n22, n22) - 48
 				else
 					break
 				end
 			end
 		end
 
-		fn5(n17, 2)
-		local v90 = nil
-		local n22 = 0
-		local n23 = 503322937
+		fn5(n18, 2)
+		local v88 = nil
+		local n23 = 0
+		local n24 = 503322937
 
-		local function fn16(arg2)
-			v90 = arg2
-			local n24 = n22 + 1
-			n23 = 940146054
-			n22 = n24
+		local function fn15(arg2)
+			v88 = arg2
+			local n25 = n23 + 1
+			n24 = 940146054
+			n23 = n25
 		end
 
-		n23 = 3019350707
-		local v91, v92 = string.gsub(key, "%:[^%w%W]-([%d]+)[^%a%A]-[\n:\r]", fn16, 1)
-		local v93 = v92
-		local v94 = fn8
-		fn8(n22, 1)
+		n24 = 3019350707
+		local v89, v90 = string.gsub(key, "%:[^%w%W]-([%d]+)[^%a%A]-[\n:\r]", fn15, 1)
+		local v91 = v90
+		local v92 = fn8
+		fn8(n23, 1)
 
 		if nil then
 		else
@@ -2741,8 +2544,8 @@ do
 			fn6()
 		end
 
-		local v95 = fn8
-		fn8(v93, 1)
+		local v93 = fn8
+		fn8(v91, 1)
 
 		if not nil then
 			fn5(177626117, 4)
@@ -2750,10 +2553,10 @@ do
 			fn6()
 		end
 
-		local v96 = fn5
-		v96((v90 or 0) + 0, 2)
+		local v94 = fn5
+		v94((v88 or 0) + 0, 2)
 		local sub = string.sub
-		local v97 = fn8
+		local v95 = fn8
 		fn8(sub(key, 2, 2), key2)
 
 		if not nil then
@@ -2765,20 +2568,20 @@ do
 		fn4(string.byte(key, 2, 2), 126811430)
 	end
 
-	v70 = bit32.bxor(v70, 262777052)
-	fn15("main:17: attempt to perform arithmetic (mul) on thread and userdata", "a", 507453290)
-	fn15("stdin:29: attempt to get length of a number value", "t", 507453290)
+	v68 = bit32.bxor(v68, 262777052)
+	fn14("main:17: attempt to perform arithmetic (mul) on thread and userdata", "a", 507453290)
+	fn14("stdin:29: attempt to get length of a number value", "t", 507453290)
 
 	fn3 = function(arg)
-		local fn16 = nil
-		local v71 = string.match(arg, ":(%d%d*)[:\r\n][^%d%D]-")
-		local v72 = string.gmatch(arg, "[%:](%d%d*)[^%w%W]?[\r\n%:][^%x%X]?")()
-		local v73, v74 = string.find(arg, "%:[^%c%C]*([%d]%d*)[^%p%P]-[\r\n%:]")
-		local flag = not v73
+		local fn15 = nil
+		local v69 = string.match(arg, ":(%d%d*)[:\r\n][^%d%D]-")
+		local v70 = string.gmatch(arg, "[%:](%d%d*)[^%w%W]?[\r\n%:][^%x%X]?")()
+		local v71, v72 = string.find(arg, "%:[^%c%C]*([%d]%d*)[^%p%P]-[\r\n%:]")
+		local flag = not v71
 		local flag2
 
-		if v73 then
-			flag2 = not v74
+		if v71 then
+			flag2 = not v72
 		else
 			flag2 = flag
 		end
@@ -2789,15 +2592,15 @@ do
 			fn6()
 		end
 
-		local str = string.sub(arg, v73 + 1, v74 - 1)
-		local v75 = string.char(string.byte(arg, v73 + 1, v74 - 1))
-		local v76 = nil
+		local str = string.sub(arg, v71 + 1, v72 - 1)
+		local v73 = string.char(string.byte(arg, v71 + 1, v72 - 1))
+		local v74 = nil
 		local count = 0
-		local v77 = str
-		local n17 = 51307647
+		local v75 = str
+		local n18 = 51307647
 
-		fn16 = function(arg2)
-			fn8(info(1, "f"), fn16)
+		fn15 = function(arg2)
+			fn8(info(1, "f"), fn15)
 
 			if not nil then
 				fn5(177626117, 4)
@@ -2821,12 +2624,12 @@ do
 				fn6()
 			end
 
-			v76 = arg2
+			v74 = arg2
 			count += 1
 		end
 
-		n17 = 248765955
-		local v78, v79 = string.gsub(arg, "[%:][^%w%W]?(%d%d*)[^%u%U]*[%:\r\n][^%s%S]?", fn16, 1)
+		n18 = 248765955
+		local v76, v77 = string.gsub(arg, "[%:][^%w%W]?(%d%d*)[^%u%U]*[%:\r\n][^%s%S]?", fn15, 1)
 		fn8(count, 1)
 
 		if nil then
@@ -2834,10 +2637,10 @@ do
 			fn5(177626117, 4)
 			n = 267679836
 			fn6()
-			local n18 = nil - nil + 1133291460
+			local n19 = nil - nil + 1133291460
 		end
 
-		fn8(v79, 1)
+		fn8(v77, 1)
 
 		if not nil then
 			fn5(177626117, 4)
@@ -2845,57 +2648,49 @@ do
 			fn6()
 		end
 
-		local flag3 = not v71
+		local flag3 = not v69
 		local flag4
 
-		if v71 then
-			flag4 = not v72
+		if v69 then
+			flag4 = not v70
 		else
 			flag4 = flag3
 		end
 
-		if flag4 or not v77 or not v75 or not v76 then
+		if flag4 or not v75 or not v73 or not v74 then
 			fn5(177626117, 4)
 			n = 267679836
 			fn6()
 		end
 
-		local n18 = v71 + 0
-		local n19 = v72 + 0
-		local n20 = v77 + 0
+		local n19 = v69 + 0
+		local n20 = v70 + 0
 		local n21 = v75 + 0
-		local n22 = v76 + 0
-		fn8(v71, v72)
-		local v80
+		local n22 = v73 + 0
+		local n23 = v74 + 0
+		fn8(v69, v70)
+		local v78
 
 		if nil then
-			v80 = n19
+			v78 = n20
 		else
-			v80 = n19
+			v78 = n20
 			fn5(177626117, 4)
 			n = 267679836
 			fn6()
 		end
 
-		fn8(v72, v77)
-		local n23
+		fn8(v70, v75)
+		local n24
 
 		if not nil then
 			fn5(177626117, 4)
 			n = 267679836
 			fn6()
-			n23 = 1133291460
+			n24 = 1133291460
 		end
 
-		fn8(v77, v75)
-
-		if not nil then
-			fn5(177626117, 4)
-			n = 267679836
-			fn6()
-		end
-
-		fn8(v75, v76)
+		fn8(v75, v73)
 
 		if not nil then
 			fn5(177626117, 4)
@@ -2903,7 +2698,7 @@ do
 			fn6()
 		end
 
-		fn8(n18, v80)
+		fn8(v73, v74)
 
 		if not nil then
 			fn5(177626117, 4)
@@ -2911,7 +2706,7 @@ do
 			fn6()
 		end
 
-		fn8(v80, n20)
+		fn8(n19, v78)
 
 		if not nil then
 			fn5(177626117, 4)
@@ -2919,7 +2714,7 @@ do
 			fn6()
 		end
 
-		fn8(n20, n21)
+		fn8(v78, n21)
 
 		if not nil then
 			fn5(177626117, 4)
@@ -2928,15 +2723,23 @@ do
 		end
 
 		fn8(n21, n22)
+
+		if not nil then
+			fn5(177626117, 4)
+			n = 267679836
+			fn6()
+		end
+
+		fn8(n22, n23)
 		if nil then
-			return n18
+			return n19
 		end
 
 		while true do
-			n23 *= 3
+			n24 *= 3
 			fn5(177626117, 4)
 			n = 267679836
-			local v81 = fn6
+			local v79 = fn6
 
 			fn6()
 			;(nil)[55] = nil
@@ -2959,20 +2762,20 @@ do
 		end
 	end
 
-	local v71 = fn3(result2)
-	local v72 = fn3(result3)
-	local v73 = fn3(result4)
+	local v69 = fn3(result2)
+	local v70 = fn3(result3)
+	local v71 = fn3(result4)
 
-	if fn8(v71, v72) then
+	if fn8(v69, v70) then
 		fn4(244, 126811430)
-		n = v66
+		n = v64
 	else
 		fn5(177626117, 4)
 		n = 267679836
 		fn6()
 	end
 
-	if fn8(v72, v73) then
+	if fn8(v70, v71) then
 		fn4(123, 126811430)
 	else
 		fn5(177626117, 4)
@@ -2980,13 +2783,13 @@ do
 		fn6()
 	end
 
-	if fn8(v73, v71) then
+	if fn8(v71, v69) then
 		fn4(117, 126811430)
 	else
 		fn5(177626117, 4)
 		n = 267679836
 		fn6()
-		v68 = bit32.bxor(bit32.bxor(v68, 143), 143)
+		v66 = bit32.bxor(bit32.bxor(v66, 143), 143)
 	end
 
 	for _, value in {}, nil, nil do
@@ -2997,9 +2800,9 @@ do
 
 			if fn8("function", kind) then
 				info(value, "sl")
-				local v74 = table.pack(D_1())
-				if v74[1] then
-					value = v74[3]
+				local v72 = table.pack(D_1())
+				if v72[1] then
+					value = v72[3]
 					continue
 				end
 				exitTo = 1
@@ -3018,27 +2821,27 @@ do
 	setmetatable(getfenv()["nil --[[ the caller's registers ]]"], nil)
 	local tbl9 = {}
 	local tbl10 = {}
-	local n17 = 221
-	local n18 = 137
-	local tbl11 = { -1, nil, v69, 255, 1 }
+	local n18 = 221
+	local n19 = 137
+	local tbl11 = { -1, nil, v67, 255, 1 }
 
 	while true do
-		local v74 = tbl11[5]
-		local v75 = tbl11[4]
-		local n19 = tbl11[1] + v74
-		local flag = v74 <= 0
-		tbl11[1] = n19
+		local v72 = tbl11[5]
+		local v73 = tbl11[4]
+		local n20 = tbl11[1] + v72
+		local flag = v72 <= 0
+		tbl11[1] = n20
 
-		if n19 <= v75 then
-			local v76 = n19
-			local v77 = bit32.bxor(v68, v54)
-			local n20 = (n17 * v76 + n18) % 256
-			local n21 = (n17 * n20 + n18) % 256
-			local n22 = (n17 * n21 + n18) % 256
-			local n23 = (n17 * n22 + n18) % 256
-			tbl9[v76] = n20 + n21 * 256 + n22 * 65536 + n23 * 16777216
-			tbl10[v76] = n23
-			v68 = bit32.bxor(v77, 209)
+		if n20 <= v73 then
+			local v74 = n20
+			local v75 = bit32.bxor(v66, v54)
+			local n21 = (n18 * v74 + n19) % 256
+			local n22 = (n18 * n21 + n19) % 256
+			local n23 = (n18 * n22 + n19) % 256
+			local n24 = (n18 * n23 + n19) % 256
+			tbl9[v74] = n21 + n22 * 256 + n23 * 65536 + n24 * 16777216
+			tbl10[v74] = n24
+			v66 = bit32.bxor(v75, 209)
 		else
 			break
 		end
@@ -3046,47 +2849,53 @@ do
 
 	buffer.create(16)
 	luraph_runtime5(nil, table.pack(tbl9, tbl10), nil)
-	local n19 = n15 // v55 - 4134550480
+	n14 = n16 // v55 - 4134550480
+end
 
-	fn14 = function()
-		while true do
-		end
+local function fn14()
+	while true do
 	end
+end
 
-	tbl[5] = 2
-	local n20 = 13
-	local n21 = 14
-	local n22 = 15
-	local n23 = 16
-	tbl[n20] = 4
-	tbl[n21] = 8
-	tbl[n22] = 12
-	tbl[n23] = 16
-	n19 = bit32.bxor(n19, n13 - 3843887371)
+tbl[5] = 2
+
+do
+	local n15 = 13
+	local n16 = 14
+	local n17 = 15
+	local n18 = 16
+	tbl[n15] = 4
+	tbl[n16] = 8
+	tbl[n17] = 12
+	tbl[n18] = 16
+end
+
+n14 = bit32.bxor(n14, n13 - 3843887371)
+
+do
+	local n15 = 21
+	local n16 = 22
+	local n17 = 23
+	local n18 = 24
+	tbl[n15] = 2
+	tbl[n16] = 7
+	tbl[n17] = 12
+	tbl[n18] = 13
 end
 
 do
-	local n14 = 21
-	local n15 = 22
-	local n16 = 23
-	local n17 = 24
-	tbl[n14] = 2
-	tbl[n15] = 7
-	tbl[n16] = 12
-	tbl[n17] = 13
+	local n15 = 29
+	local n16 = 30
+	local n17 = 31
+	local n18 = 32
+	tbl[n15] = 4
+	tbl[n16] = 5
+	tbl[n17] = 10
+	tbl[n18] = 15
 end
 
 do
-	local v69 = v56
-	local n14 = 29
-	local n15 = 30
-	local n16 = 31
-	local n17 = 32
-	tbl[n14] = 4
-	tbl[n15] = 5
-	tbl[n16] = 10
-	tbl[n17] = 15
-	local v70 = luraph_runtime6(nil, table.pack(v), nil)
+	local v67 = luraph_runtime6(nil, table.pack(v), nil)
 
 	local function fn15()
 		bit32.bor(nil, 3184896601)
@@ -3099,32 +2908,32 @@ do
 		if nil then
 			local tbl5 = {}
 			local tbl6 = {}
-			local n18 = 1475709759
-			local n19 = -1138959171
-			local n20 = -1636031777
+			local n15 = 1475709759
+			local n16 = -1138959171
+			local n17 = -1636031777
 			local tbl7 = { "f", "5", "d", "9", "8", "e", "3", "0", "4", "c", "6", "2", "b", "1", "a", "7" }
-			local n21 = 2704133120
+			local n18 = 2704133120
 			local tbl8 = { 0, nil, 1, nil, 128 }
-			local v71 = tbl8[3]
-			local v72 = tbl8[5]
-			local n22 = tbl8[1] + v71
-			local flag = v71 <= 0
-			tbl8[1] = n22
+			local v68 = tbl8[3]
+			local v69 = tbl8[5]
+			local n19 = tbl8[1] + v68
+			local flag = v68 <= 0
+			tbl8[1] = n19
 
 			while true do
 				local str = ""
 				local tbl9 = { nil, 64, tbl8, 1, 0 }
 
 				while true do
-					local v73 = tbl9[4]
-					local v74 = tbl9[2]
-					local n23 = tbl9[5] + v73
-					local flag2 = v73 <= 0
-					tbl9[5] = n23
+					local v70 = tbl9[4]
+					local v71 = tbl9[2]
+					local n20 = tbl9[5] + v70
+					local flag2 = v70 <= 0
+					tbl9[5] = n20
 
-					if n23 <= v74 then
-						n21 = (n19 * n21 + n20) % 4294967296
-						str ..= tbl7[1 + (n21 - n21 % 268435456) / 268435456 % 16]
+					if n20 <= v71 then
+						n18 = (n16 * n18 + n17) % 4294967296
+						str ..= tbl7[1 + (n18 - n18 % 268435456) / 268435456 % 16]
 					else
 						break
 					end
@@ -3137,20 +2946,19 @@ do
 					tbl6 = table.pack(string.byte(arg, 1, 64))
 				end
 
-				local v73 = tbl8[3]
-				local v74 = tbl8[5]
-				n22 = tbl8[1] + v73
-				local flag2 = v73 <= 0
-				tbl8[1] = n22
-				if n22 <= v74 then
+				local v70 = tbl8[3]
+				local v71 = tbl8[5]
+				n19 = tbl8[1] + v70
+				local flag2 = v70 <= 0
+				tbl8[1] = n19
+				if n19 <= v71 then
 					continue
 				end
 				break
 			end
 
-			local v73 = tbl8[2]
+			local v70 = tbl8[2]
 			local tbl9 = { [98] = 11, [48] = 0, [56] = 8, [69] = 14, [66] = 11, [102] = 15, [67] = 12 }
-			local v74 = bit32.lshift(nil, 2)
 			tbl9[100] = 13
 			tbl9[97] = 10
 			tbl9[49] = 1
@@ -3166,31 +2974,31 @@ do
 			tbl9[101] = 14
 			tbl9[50] = 2
 			tbl9[54] = 6
-			local tbl10 = { v73, 1, nil, -1, 31 }
-			local v75 = tbl10[2]
-			local v76 = tbl10[5]
-			local n23 = tbl10[4] + v75
-			local flag2 = v75 <= 0
-			tbl10[4] = n23
+			local tbl10 = { v70, 1, nil, -1, 31 }
+			local v71 = tbl10[2]
+			local v72 = tbl10[5]
+			local n20 = tbl10[4] + v71
+			local flag2 = v71 <= 0
+			tbl10[4] = n20
 
 			while true do
-				local v77 = n23
-				local n24 = v77 * 2 + 1
-				local v78 = tbl6[n24]
-				local v79 = tbl6[n24 + 1]
+				local v73 = n20
+				local n21 = v73 * 2 + 1
+				local v74 = tbl6[n21]
+				local v75 = tbl6[n21 + 1]
 
-				if v78 then
-					local v80 = v78
-					local v81 = v79
+				if v74 then
+					local v76 = v74
+					local v77 = v75
 
-					if v81 then
-						tbl5[v77 + 1] = tbl9[v80] * 16 + tbl9[v81]
-						local v82 = tbl10[2]
-						local v83 = tbl10[5]
-						n23 = tbl10[4] + v82
-						local flag3 = v82 <= 0
-						tbl10[4] = n23
-						if n23 <= v83 then
+					if v77 then
+						tbl5[v73 + 1] = tbl9[v76] * 16 + tbl9[v77]
+						local v78 = tbl10[2]
+						local v79 = tbl10[5]
+						n20 = tbl10[4] + v78
+						local flag3 = v78 <= 0
+						tbl10[4] = n20
+						if n20 <= v79 then
 							continue
 						end
 						return (fn15(arg2, tbl5, arg3, arg4))
@@ -3214,21 +3022,10 @@ do
 		end
 		return nil
 	end
+end
 
-	bit32.bxor(n13, 4008254)
-	bit32.bxor(nil, nil)
+bit32.bxor(n13, 4008254)
+bit32.bxor(nil, nil)
 
-	while true do
-		local v71 = table.pack(bit32.band(bit32.rshift(v69, 14), 262143))
-		local v72 = table.pack(bit32.band(bit32.rshift(v69, 28), 15))
-		local v73 = table.pack(bit32.bxor(v69, v71[1], v72[1]))
-		local v74 = table.pack(bit32.band(bit32.rshift(v73[1], 21), 127))
-		bit32.bxor(0, 89, v74[1])
-		local v75 = table.pack(bit32.band(bit32.rshift(v73[1], 14), 127))
-		bit32.bxor(9, 101, v75[1])
-		local v76 = table.pack(bit32.band(bit32.rshift(v73[1], 7), 127))
-		bit32.bxor(83, 30, v76[1])
-		local v77 = table.pack(bit32.band(v73[1], 127))
-		bit32.bxor(161574327, 71, v77[1])
-	end
+while true do
 end

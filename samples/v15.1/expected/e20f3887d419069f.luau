@@ -25,9 +25,7 @@ local function fn2(arg, arg2)
 	return 0
 end
 
-local v3 = bit32.bxor(3191982929, n2)
-local v4 = bxor(v, fn2(164969512, 81540716) and n5)
-local v5 = bit32.band(n2, v3)
+local v3 = bxor(v, fn2(164969512, 81540716) and n5)
 bit32.bxor(n, 3915162105)
-v2 = fn(352623293, v4, 1, 306253789)
+v2 = fn(352623293, v3, 1, 306253789)
 print("CHECKSUM:", n3)

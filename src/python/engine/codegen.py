@@ -2,6 +2,7 @@ from collections import deque
 import math
 import os
 import re
+import sys
 import unicodedata
 
 import luasym as S
@@ -198,6 +199,19 @@ def walk(e):
             continue
         yield x
         st += children(x)
+
+def pure_bit32_call(c):
+    """A call whose value nothing reads and which cannot do anything: every
+    call in it is a bit32 function (pure, total, no metamethods)."""
+    if not isinstance(c, CallE) or c.method is not None or c.args.tail is not None:
+        return False
+    for x in walk(c):
+        if isinstance(x, (ClosureExpr, Vararg)):
+            return False
+        if isinstance(x, CallE) and not (x.method is None and isinstance(x.fn, Global)
+                                         and x.fn.name.startswith("bit32.")):
+            return False
+    return True
 
 def _uses_of(e, regs, temps):
     """One walk collecting both regs read and temps read (regs_read +
@@ -489,7 +503,8 @@ def simplify_block(b, live_out, temp_uses_total, open_in=frozenset()):
         if isinstance(s, TempDef):
             n_uses = temp_uses_total.get(s.t, 0)
             if n_uses == 0:
-                out.append(CallS(s.call))
+                if not pure_bit32_call(s.call):
+                    out.append(CallS(s.call))
                 i += 1
                 continue
 
@@ -1245,6 +1260,200 @@ def term_exprs(b):
         out.append(b.values)
     return out
 
+def _var_key(x):
+    """Identity of a register or an already-renamed local."""
+    if isinstance(x, Reg):
+        return ("r", x.n)
+    if isinstance(x, LocalName):
+        return ("n", x.name)
+    return None
+
+def _pack_scalar_uses(blocks, key, r):
+    """True when every read of r is `r[1]` (one-value pack list)."""
+    regs = goods = 0
+    for b in blocks.values():
+        exprs = []
+        if b.cond is not None:
+            exprs.append(b.cond)
+        if b.kind == "ret" and b.values is not None:
+            exprs += list(b.values.items)
+            if b.values.tail is not None:
+                exprs.append(TailRef(b.values.tail))
+        for st in b.stmts:
+            if isinstance(st, AssignS):
+                for t in st.targets:
+                    if _var_key(t) is not None:     # the definition, not a read
+                        continue
+                    if any(_var_key(x) == key for x in walk(t)):
+                        return False
+                exprs += list(st.values.items)
+                if st.values.tail is not None:
+                    exprs.append(TailRef(st.values.tail))
+            else:
+                exprs += stmt_exprs(st)
+            if isinstance(r, Reg) and captures_reg(st, b, r.n):
+                return False
+        if isinstance(r, Reg) and captures_reg(None, b, r.n):
+            return False
+        for e in exprs:
+            for x in walk(e):
+                if _var_key(x) == key:
+                    regs += 1
+                elif isinstance(x, Index) and _var_key(x.obj) == key \
+                        and isinstance(x.key, Const) and type(x.key.v) is int and x.key.v == 1:
+                    goods += 1
+    return goods > 0 and regs == goods
+
+def collapse_scalar_packs(blocks):
+    """`r = table.pack(v)` whose every read is `r[1]`: r is v.
+
+    Luraph keeps every result list in a register, so a one-value list and the
+    `[1]` reads on it are noise. `table.pack(f())` packs all results of f and
+    `r[1]` is f's first result, which is what `local r = f()` keeps too.
+    """
+    cands = []
+    for b in blocks.values():
+        for st in b.stmts:
+            if not (isinstance(st, AssignS) and len(st.targets) == 1
+                    and _var_key(st.targets[0]) is not None
+                    and len(st.values.items) == 1 and st.values.tail is None):
+                continue
+            val = st.values.items[0]
+            item = None
+            if isinstance(val, SymList) and val.tail is None and len(val.items) == 1:
+                item = val.items[0]     # `r[1]` is this value's first result
+            elif isinstance(val, CallE) and isinstance(val.fn, Global) \
+                    and val.fn.name == "table.pack" and val.args.tail is None \
+                    and len(val.args.items) == 1:
+                item = val.args.items[0]
+            elif isinstance(val, CallE) and isinstance(val.fn, Global) \
+                    and val.fn.name == "table.pack" and not val.args.items \
+                    and isinstance(val.args.tail, InlineTail):
+                item = val.args.tail.call
+            if item is None:
+                continue
+            cands.append((st, st.targets[0], item))
+    changed = False
+    for st, r, item in cands:
+        key = _var_key(r)
+        if not _pack_scalar_uses(blocks, key, r):
+            continue
+
+        def fn(x, key=key, r=r):
+            if isinstance(x, Index) and _var_key(x.obj) == key \
+                    and isinstance(x.key, Const) and type(x.key.v) is int and x.key.v == 1:
+                return r
+            return None
+        st.values = Multi([item])
+        st.pack = False
+        for b in blocks.values():
+            b.stmts = [map_stmt(s, lambda e: map_expr(e, fn), lambda m: map_multi(m, fn))
+                       for s in b.stmts]
+            if b.cond is not None:
+                b.cond = map_expr(b.cond, fn)
+            if b.kind == "ret" and b.values is not None:
+                b.values = map_multi(b.values, fn)
+        changed = True
+    return changed
+
+PACK_LINE_RE = re.compile(r"^(\t*)local (\w+) = table\.pack\((.+)\)$")
+
+def collapse_packs(text):
+    """Text pass: one-value `table.pack` locals read only as `name[1]`.
+
+    Some lifted bodies reach the printer already flattened, so the IR pass
+    cannot see them. A scope line `local n = table.pack(v)` whose every read
+    of n in that scope is `n[1]` becomes `local n = v` and the reads `n`.
+    """
+    lines = text.split("\n")
+    changed = True
+    while changed:
+        changed = False
+        for i, ln in enumerate(lines):
+            m = PACK_LINE_RE.match(ln)
+            if not m:
+                continue
+            ind, name, inner = m.group(1), m.group(2), m.group(3)
+            scope = []
+            j = i + 1
+            while j < len(lines):
+                l = lines[j]
+                strip = l.lstrip("\t")
+                lind = len(l) - len(strip)
+                # a declaration's scope ends at the next line indented less:
+                # a same-indent `end` may close a nested block, not this one
+                if strip and lind < len(ind):
+                    break
+                scope.append(j)
+                j += 1
+            word = re.compile(r"\b%s\b" % re.escape(name))
+            shadow = re.compile(r"\blocal\b[^=]*\b%s\b" % re.escape(name))
+            reads, ok = 0, True
+            for k in scope:
+                line = lines[k]
+                if shadow.search(line) or re.search(r"\bfunction\b[^(]*\b%s\b" % re.escape(name), line):
+                    ok = False
+                    break
+                for mm in word.finditer(line):
+                    after = line[mm.end():]
+                    if re.match(r"\[1\]\s*=[^=]", after):
+                        ok = False
+                        break
+                    if after.startswith("[1]"):
+                        reads += 1
+                    else:
+                        ok = False
+                        break
+                if not ok:
+                    break
+            if not ok or reads == 0:
+                continue
+            for k in scope:
+                lines[k] = re.sub(r"\b%s\[1\]" % re.escape(name), name, lines[k])
+            lines[i] = ind + "local " + name + " = " + inner
+            changed = True
+    return "\n".join(lines)
+
+DEAD_LOCAL_RE = re.compile(r"^(\t*)local (\w+) = (.+)$")
+
+def _pure_bit32(rhs):
+    """RHS is built only from numbers, values and bit32 calls (no side effects)."""
+    if "[" in rhs or ":" in rhs or not re.search(r"\bbit32\.", rhs):
+        return False
+    for m in re.finditer(r"([\w.]+)\s*\(", rhs):
+        if m.group(1) not in ("table.pack",) and not m.group(1).startswith("bit32."):
+            return False
+    return True
+
+def drop_dead_bit32(text):
+    """A `local n = bit32...` whose value nothing reads is arithmetic the
+    obfuscator kept for a store the lift could not name: drop it, so the
+    decrypt scrambles do not pile up as unreadable chains."""
+    lines = text.split("\n")
+    changed = True
+    while changed:
+        changed = False
+        for i in range(len(lines) - 1, -1, -1):
+            m = DEAD_LOCAL_RE.match(lines[i])
+            if not m or not _pure_bit32(m.group(3)):
+                continue
+            ind, name = m.group(1), m.group(2)
+            word = re.compile(r"\b%s\b" % re.escape(name))
+            used, j = False, i + 1
+            while j < len(lines):
+                strip = lines[j].lstrip("\t")
+                lind = len(lines[j]) - len(strip)
+                if strip and lind < len(ind):
+                    break
+                if strip and word.search(lines[j]):
+                    used = True
+                    break
+                j += 1
+            if not used:
+                del lines[i]
+                changed = True
+    return "\n".join(lines)
+
 def simplify_blocks(blocks, D):
     for b in blocks.values():
         b.stmts = convert_stmts(b.stmts, D)
@@ -1260,6 +1469,7 @@ def simplify_blocks(blocks, D):
                 changed |= fold_constants_block(b)
             if not changed:
                 break
+        collapse_scalar_packs(blocks)
         live_out = liveness(blocks)
         for b in blocks.values():
             drop_dead_packs(b, live_out[b.id])
@@ -1288,6 +1498,7 @@ def simplify_blocks(blocks, D):
             simplify_block(b, live_out[b.id], tu, opened[b.id])
             _add_counts(tu, before, -1)
             _add_counts(tu, block_temp_uses(b), 1)
+        changed |= collapse_scalar_packs(blocks)
         if not changed:
             break
 
