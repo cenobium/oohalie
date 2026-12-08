@@ -1593,11 +1593,13 @@ class ProtoLifter:
                         got = self.dump.fetch(rq)
                         if got is not None:
                             return got
+                        if rq in NIL_CONSTS:
+                            # Asked and answered: the decoder returned nil. Asking
+                            # again next round would only cost a harness pass.
+                            return None
                         self.requests.add(rq)
 
                         self.dump.miss("override failed" if rq in self.dump.overrides else "override requested")
-                        if rq in NIL_CONSTS:
-                            return None     # the decoder's answer is nil
                         return Missing(key)
             if v is None and obj.tid in self.dump.lazy and obj is not self.vmobj and isinstance(key, (int, bytes)):
                 path = self.dump.paths().get(obj.tid)

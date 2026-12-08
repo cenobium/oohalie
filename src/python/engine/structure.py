@@ -266,7 +266,10 @@ def thread_empty(entry, blocks):
     def target(bid, seen=None):
         seen = seen or set()
         b = blocks[bid]
-        while b.kind == "goto" and not b.stmts and b.succ[0] not in seen and b.id != b.succ[0]:
+        # An empty goto with no successor is a terminal block (the walk ended
+        # without an outcome); it has nothing to thread through.
+        while b.kind == "goto" and not b.stmts and b.succ and b.succ[0] not in seen \
+                and b.id != b.succ[0]:
             seen.add(b.id)
             b = blocks[b.succ[0]]
         return b.id
