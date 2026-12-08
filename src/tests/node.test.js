@@ -68,16 +68,15 @@ test('vmchunk extracts a VM chunk table and names its entry', () => {
     assert.equal(out.makers, 1);
     assert.equal(out.entry, 'Ys');
     assert.match(out.reason, /bytecode buffer as argument 1/);
-    assert.match(out.text, /^local function fn_3\(a\)$/m);
-    assert.match(out.text, /^\treturn a \+ 3$/m);
-    assert.match(out.text, /^local function Xs\(j, \.\.\.\)$/m);
-    assert.match(out.text, /^local H = \{\}$/m);
-    assert.match(out.text, /^H\[3\] = fn_3$/m);
-    assert.match(out.text, /^H\.Xs = Xs$/m);
-    assert.match(out.text, /^return H$/m);
-    // a maker keeps its inner body and loses the unused outer function
-    const made = out.text.match(/^-- \[99\]\nlocal function fn_99\(j\)\n[\s\S]*?\nend$/m);
-    assert.ok(made, 'maker entries flatten to one named function');
+    // the script part: one named function per maker, no table, no VM helpers
+    assert.match(out.text, /^-- \[99\]\nlocal function fn\(state\)\n\tlocal x = state\[1\];\n\treturn x\nend$/m);
+    assert.doesNotMatch(out.text, /local H = \{\}/);
+    assert.doesNotMatch(out.text, /Xs/);
+    assert.doesNotMatch(out.text, /return a \+ 0/);
+    // VM helpers go to their own text, not into the script
+    assert.match(out.vmText, /^-- \[0\]\nlocal function vm_0\(a\)$/m);
+    assert.match(out.vmText, /^-- \[3\]\nlocal function vm_3\(a\)$/m);
+    assert.match(out.vmText, /^-- Xs\nlocal function Xs\(j, \.\.\.\)$/m);
     const plain = path.join(dir, 'plain.lua');
     fs.writeFileSync(plain, 'local a = 1\n', 'latin1');
     assert.equal(vmchunk.extract('local a = 1\n', plain), null);

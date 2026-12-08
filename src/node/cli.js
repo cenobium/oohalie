@@ -222,7 +222,8 @@ async function processFile(absInput, args) {
       for (const name of fs.readdirSync(workdir)) {
         if (!name.startsWith(baseName + '.')) continue;
         const suffix = name.slice(baseName.length);
-        const keep = args.debug || (suffix === '.strings.txt' && (args.strings || process.env.DEOB_FULL_CAPTURE === '1'))
+        const keep = args.debug || suffix === '.vm.luau'
+          || (suffix === '.strings.txt' && (args.strings || process.env.DEOB_FULL_CAPTURE === '1'))
           || (suffix === '.deobf.luau.harness.luau' && args.keepHarness)
           || (suffix.startsWith('.cfg') && process.env.DEOB_KEEP_CFG);
         const dest = artifactBase + suffix;

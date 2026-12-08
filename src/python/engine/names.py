@@ -134,10 +134,13 @@ def dotted(e):
     return None
 
 class Namer:
-    def __init__(self, text):
+    def __init__(self, text, all_locals=False):
         import tempfile
         import harness
         self.text = text
+        # Source recovered from a VM chunk keeps the obfuscator's one-letter
+        # names, which GENERATED does not match. `all_locals` renames them too.
+        self.all_locals = all_locals
         with tempfile.NamedTemporaryFile("w", suffix=".luau", delete=False, encoding="utf-8", newline="\n") as f:
             f.write(text)
             path = f.name
@@ -477,7 +480,15 @@ class Namer:
             return camel(e["index"])
         if t == "AstExprIndexExpr":
             s = const_str(e.get("index"))
-            return camel(s) if s else None
+            if s:
+                return camel(s)
+            # VM-chunk source: upvalue n is read as `state[n]`.
+            idx = e.get("index") or {}
+            src = e.get("expr") or {}
+            if idx.get("type") == "AstExprConstantNumber" and src.get("type") == "AstExprLocal" \
+                    and src["local"]["name"] == "state":
+                return "up%d" % idx["value"]
+            return None
         if t == "AstExprFunction":
             return self.function_name(e) or "fn"
         if t == "AstExprTable":
@@ -544,7 +555,8 @@ class Namer:
         for key in self.order:
             info = self.locals[key]
             info["refs"].sort()
-            if not GENERATED.match(info["name"]):
+            short = self.all_locals and len(info["name"]) <= 2
+            if not (short or GENERATED.match(info["name"])):
                 info["new"] = info["name"]
                 taken.setdefault(info["name"], []).append(info)
         for key in sorted(self.order, key=lambda k: self.locals[k]["decl"]):     
@@ -602,18 +614,22 @@ class Namer:
                   "affected locals keep their original names" % (skipped, total), file=sys.stderr)
         return "\n".join(lines)
 
-def rename_text(text):
-    return Namer(text).run()
+def rename_text(text, all_locals=False):
+    """Rename locals from their usage hints. `all_locals` also renames the
+    obfuscator's one- and two-letter names found in recovered VM-chunk source."""
+    return Namer(text, all_locals).run()
 
 def main():
     import argparse
     ap = argparse.ArgumentParser()
     ap.add_argument("file")
     ap.add_argument("-o", "--output")
+    ap.add_argument("--all-locals", action="store_true",
+                    help="also rename short locals that are not codegen names")
     a = ap.parse_args()
     with open(a.file, encoding="utf-8") as f:
         text = f.read()
-    out = rename_text(text)
+    out = rename_text(text, a.all_locals)
     with open(a.output or a.file, "w", encoding="utf-8", newline="\n") as f:
         f.write(out)
 

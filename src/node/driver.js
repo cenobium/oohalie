@@ -1,6 +1,9 @@
 'use strict';
 
 const fs = require('fs');
+const path = require('path');
+const { spawnSync } = require('child_process');
+const { getPythonBin } = require('./pyenv');
 const vmmap = require('./vmmap');
 const vmmap14 = require('./vmmap14');
 const harness = require('./harness');
@@ -10,6 +13,20 @@ const vmchunk = require('./vmchunk');
 const { runCandidates } = require('./parallel');
 
 const SPIN_CHECKS = 24;
+
+// The table of a VM chunk keeps the obfuscator's one-letter names. The Python
+// naming pass turns them into words from their use (`GetService("HttpService")`
+// -> HttpService, `GetChildren()` -> children). It is best effort.
+function nameLocals(file) {
+  const script = path.join(__dirname, '..', 'python', 'engine', 'names.py');
+  const res = spawnSync(getPythonBin(), [script, file, '--all-locals'], {
+    encoding: 'utf8', timeout: 180000,
+  });
+  if (res.status !== 0) {
+    const why = (res.stderr || res.error && res.error.message || '').trim().split('\n').pop();
+    process.stderr.write(`[!] naming pass failed${why ? ': ' + why : ''}; names stay as written\n`);
+  }
+}
 
 function isBootstrapFailureBeforePayload(body) {
   const lines = String(body || '').split(/\r?\n/);
@@ -253,7 +270,12 @@ async function runGeneric(job) {
     const chunk = vmchunk.extract(job.source, job.sourcePath);
     if (chunk) {
       job.write(job.tracePath, chunk.text);
+      nameLocals(job.tracePath);
       process.stderr.write(`[!] this is a Luraph v15 VM chunk: ${chunk.reason}\n`);
+      if (chunk.vmText) {
+        const vmPath = job.write(job.path('.vm.luau'), chunk.vmText);
+        process.stderr.write(`[+] VM runtime written to ${vmPath}\n`);
+      }
       process.stderr.write(`[+] extracted ${chunk.entries} entries instead of an empty trace`
         + ` (${chunk.makers} script functions, ${chunk.entries - chunk.makers} VM helpers)\n`);
     }

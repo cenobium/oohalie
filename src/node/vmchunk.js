@@ -70,12 +70,51 @@ function unwrapMaker(node) {
   return inner;
 }
 
+// The maker's own parameter is the VM state table. Rename that declaration (and
+// only that one: the obfuscator also uses `j` for loops and nested parameters)
+// to `state`, so the naming pass leaves it alone and a reader sees what it is.
+function nameState(source, starts, lines, inner) {
+  // The state table is the parameter the first `local x = p[n]` reads, which is
+  // not always the first one (`function(j, E) local x = E[1]`).
+  let decl = null;
+  const first = (inner.body.body || [])[0];
+  if (first && first.type === 'AstStatLocal') {
+    const val = (first.values || [])[0];
+    if (val && val.type === 'AstExprIndexExpr' && val.expr && val.expr.type === 'AstExprLocal') {
+      decl = val.expr.local;
+    }
+  }
+  if (!decl) decl = (inner.args || [])[0];
+  if (!decl || decl.name !== 'j') return vmmap.textOf(lines, inner).trim();
+  const spans = [decl.location];
+  vmmap.walkAst(inner, (n) => {
+    if (n.type === 'AstExprLocal' && n.local && n.local.location === decl.location) {
+      spans.push(n.location);
+    }
+  });
+  const [head] = inner.location.split(' - ');
+  const [l0, c0] = head.split(',').map(Number);
+  const base = starts[l0] + c0;
+  let out = vmmap.textOf(lines, inner);
+  const abs = [...new Set(spans)].map((loc) => {
+    const [a, b] = loc.split(' - ');
+    const [l1, c1] = a.split(',').map(Number);
+    const [l2, c2] = b.split(',').map(Number);
+    return [starts[l1] + c1 - base, starts[l2] + c2 - base];
+  }).sort((x, y) => y[0] - x[0]);
+  for (const [s, e] of abs) {
+    if (out.slice(s, e) !== 'j') continue;   // offset drift guard
+    out = out.slice(0, s) + 'state' + out.slice(e);
+  }
+  return out.trim();
+}
+
 function makeName(base, used) {
   let name = String(base).replace(/[^A-Za-z0-9_]/g, '_').replace(/^(\d)/, '_$1');
   if (!name) name = 'entry';
   if (RESERVED.has(name)) name += '_';
   let unique = name;
-  for (let i = 2; used.has(unique); i++) unique = name + '_' + i;
+  for (let i = 2; used.has(unique); i++) unique = name + i;
   used.add(unique);
   return unique;
 }
@@ -105,53 +144,64 @@ function extract(source, filePath) {
   }
   if (items.length < 16) return null;
 
-  const used = new Set();
-  for (const it of items) {
-    it.inner = unwrapMaker(it.node);
-    it.name = makeName(it.num ? 'fn_' + it.key : it.key, used);
-  }
+  for (const it of items) it.inner = unwrapMaker(it.node);
   // Makers are the script's own functions; the rest are VM handlers, opcode
   // tables and dispatchers. Print the script first so a reader meets it first.
   const script = items.filter((it) => it.inner);
   const runtime = items.filter((it) => !it.inner);
 
+  // Script functions get plain sequential names, like the lifted output of a
+  // normal file. The entry key stays in a comment for traceability.
+  const scriptUsed = new Set();
+  for (const it of script) it.name = makeName('fn', scriptUsed);
+  const runtimeUsed = new Set();
+  for (const it of runtime) it.name = makeName(it.num ? 'vm_' + it.key : it.key, runtimeUsed);
+
   const out = [];
-  out.push('-- Extracted from a Luraph v15 VM chunk by deob.');
-  out.push(`-- The file ends with \`:${tail.entry}(${tail.args})\`. That entry takes the bytecode`);
-  out.push('-- buffer as argument 1, and the file contains no bytecode, so the chunk cannot run.');
-  out.push(`-- The table holds ${script.length} script functions and ${runtime.length} VM helpers.`);
-  out.push('-- Each entry is the plain Luau the chunk stores. Makers');
-  out.push('-- (`function(...) return function(up) ... end end`) are flattened to one named');
-  out.push('-- function per entry; `j` is the entry\'s upvalue/state table.');
+  out.push('-- The script a Luraph v15 VM chunk carries, extracted by deob.');
+  out.push(`-- The chunk ends with \`:${tail.entry}(${tail.args})\`, and that entry needs the bytecode`);
+  out.push('-- buffer as argument 1. The buffer is not in this file, so the chunk cannot run.');
+  out.push(`-- What is left is plain Luau: ${script.length} script function${script.length === 1 ? '' : 's'}.`);
+  out.push('-- Each was a maker, `function(...) return function(j) ... end end`; the unused');
+  out.push('-- outer level is removed here. `state` is the VM state table; `state[1..n]`');
+  out.push('-- are the function\'s upvalues. `-- [key]` is the entry key in the original table.');
   out.push('');
 
-  out.push(`-- ===== Script functions (${script.length}) =====`);
-  out.push('');
-  for (const group of [script, runtime]) {
-    if (group === runtime) {
-      out.push(`-- ===== VM runtime: dispatchers, opcode handlers, tables (${runtime.length}) =====`);
-      out.push('');
+  const starts = [];
+  for (let i = 0, at = 0; i < lines.length; i++) { starts.push(at); at += lines[i].length + 1; }
+
+  for (const it of script) {
+    const value = nameState(source, starts, lines, it.inner);
+    out.push(`-- [${it.key}]`);
+    if (/^function\b/.test(value)) {
+      const body = format(`local function ${it.name}${value.replace(/^function/, '').replace(/\s*$/, '')}`);
+      out.push(body.replace(/\n+$/, ''));
+    } else {
+      out.push(`local ${it.name} = ${value}`);
     }
-    for (const it of group) {
-      const value = it.inner ? vmmap.textOf(lines, it.inner).trim() : it.text;
-      out.push(it.num ? `-- [${it.key}]` : `-- ${it.key}`);
-      if (/^function\b/.test(value)) {
-        const body = format(`local function ${it.name}${value.replace(/^function/, '').replace(/\s*$/, '')}`);
-        out.push(body.replace(/\n+$/, ''));
-      } else {
-        out.push(`local ${it.name} = ${value}`);
-      }
-      out.push('');
-    }
+    out.push('');
   }
 
-  out.push('local H = {}');
-  for (const it of items) out.push(`H${it.num ? `[${it.key}]` : `.${it.key}`} = ${it.name}`);
-  out.push('');
-  out.push('return H');
+  const vm = [];
+  vm.push(`-- The VM runtime of a Luraph v15 chunk: ${runtime.length} dispatchers, opcode`);
+  vm.push('-- handlers and tables. The script calls these through its state table `j`; they');
+  vm.push('-- are not part of the script source.');
+  vm.push('');
+  for (const it of runtime) {
+    const value = it.text;
+    vm.push(it.num ? `-- [${it.key}]` : `-- ${it.key}`);
+    if (/^function\b/.test(value)) {
+      const body = format(`local function ${it.name}${value.replace(/^function/, '').replace(/\s*$/, '')}`);
+      vm.push(body.replace(/\n+$/, ''));
+    } else {
+      vm.push(`local ${it.name} = ${value}`);
+    }
+    vm.push('');
+  }
 
   return {
     text: out.join('\n') + '\n',
+    vmText: vm.join('\n') + '\n',
     entries: items.length,
     makers: script.length,
     entry: tail.entry,
