@@ -5,6 +5,10 @@ const test = require('node:test');
 const { chunkKey, takeChunks, mark } = require('../node/harness');
 const { platformKey } = require('../node/platform');
 const { detect, headerVersion } = require('../node/detect');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const vmchunk = require('../node/vmchunk');
 
 test('platform keys cover Windows, Linux, and both macOS architectures', () => {
   assert.equal(platformKey('win32', 'x64'), 'windows-x86_64');
@@ -47,6 +51,31 @@ test('detect reports the exact version and keeps the driver label stable', () =>
   const plain = detect('print("hello")\n');
   assert.equal(plain.plugin.name, 'generic');
   assert.equal(plain.version, null);
+});
+
+test('vmchunk extracts a VM chunk table and names its entry', () => {
+  const entries = Array.from({ length: 20 }, (_, i) => `[${i}]=function(a)return a+${i} end`);
+  const src = 'return setmetatable({' + entries.join(',')
+    + ',Xs=function(j,...)local s=j[1](...);return s end},{}):Ys(...);\n';
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vmchunk_'));
+  const file = path.join(dir, 'chunk.lua');
+  fs.writeFileSync(file, src, 'latin1');
+  try {
+    const out = vmchunk.extract(src, file);
+    assert.ok(out, 'shape should be recognised');
+    assert.equal(out.entries, 21);
+    assert.equal(out.entry, 'Ys');
+    assert.match(out.reason, /bytecode buffer as argument 1/);
+    assert.match(out.text, /^local H = \{\}$/m);
+    assert.match(out.text, /H\[3\] = function\(a\)return a\+3 end/);
+    assert.match(out.text, /H\.Xs = function\(j,\.\.\.\)/);
+    assert.match(out.text, /^return H$/m);
+    const plain = path.join(dir, 'plain.lua');
+    fs.writeFileSync(plain, 'local a = 1\n', 'latin1');
+    assert.equal(vmchunk.extract('local a = 1\n', plain), null);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test('takeChunks reassembles segmented chunk data and reports gaps', () => {

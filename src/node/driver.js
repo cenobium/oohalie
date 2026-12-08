@@ -6,6 +6,7 @@ const vmmap14 = require('./vmmap14');
 const harness = require('./harness');
 const trace = require('./traceout');
 const tidy = require('./tidy');
+const vmchunk = require('./vmchunk');
 const { runCandidates } = require('./parallel');
 
 const SPIN_CHECKS = 24;
@@ -243,6 +244,19 @@ async function runGeneric(job) {
   job.write(job.tracePath, tidy.tidy(body, { preamble: false }));
   if (strings) job.write(job.path('.strings.txt'), strings);
   trace.statusLine(body);
+
+  // A Luraph VM chunk whose bytecode lives in its caller cannot run alone. It
+  // records 0 statements and errors on the first buffer read, so the trace is
+  // empty; the closures in its table are still plain Luau. Print those instead.
+  const stmts = trace.stmtCount(body);
+  if (stmts === 0 && /\bscript error\b/i.test(body)) {
+    const chunk = vmchunk.extract(job.source, job.sourcePath);
+    if (chunk) {
+      job.write(job.tracePath, chunk.text);
+      process.stderr.write(`[!] this is a Luraph v15 VM chunk: ${chunk.reason}\n`);
+      process.stderr.write(`[+] extracted ${chunk.entries} plain entries instead of an empty trace\n`);
+    }
+  }
   return job.tracePath;
 }
 
