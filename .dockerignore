@@ -1,0 +1,12 @@
+.git
+node_modules
+src/native/target
+src/bin/macos-aarch64
+src/python/engine/__pycache__
+src/tests/__pycache__
+**/__pycache__
+output
+*.deobf.luau
+*.harness.luau
+*.partial
+samples/**/output

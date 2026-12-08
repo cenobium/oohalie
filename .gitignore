@@ -1,0 +1,28 @@
+# dependencies
+node_modules/
+
+# env / secrets
+.env
+.env.*
+!.env.example
+
+# luau tools built by tools/build_luau.py for this host
+src/bin/linux-x86_64/
+src/bin/windows-x86_64/
+
+# rust build output
+src/native/target/
+
+# python bytecode
+__pycache__/
+*.py[cod]
+
+# pipeline artifacts
+output/
+*.deobf.luau
+*.harness.luau
+*.partial
+*.path2d
+*.strings.txt
+*.protos.json
+*.cfg.json

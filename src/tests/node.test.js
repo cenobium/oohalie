@@ -1,0 +1,77 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const test = require('node:test');
+const { chunkKey, takeChunks, mark } = require('../node/harness');
+const { platformKey } = require('../node/platform');
+const { detect, headerVersion } = require('../node/detect');
+
+test('platform keys cover Windows, Linux, and both macOS architectures', () => {
+  assert.equal(platformKey('win32', 'x64'), 'windows-x86_64');
+  assert.equal(platformKey('linux', 'x64'), 'linux-x86_64');
+  assert.equal(platformKey('darwin', 'x64'), 'macos-x86_64');
+  assert.equal(platformKey('darwin', 'arm64'), 'macos-aarch64');
+});
+
+test('chunkKey matches the protocol hash for short and large inputs', () => {
+  for (const source of ['hello', 'a'.repeat(1_000_000), '\0\xffsample']) {
+    const bytes = Buffer.from(source, 'latin1');
+    let hash = 0;
+    for (const byte of bytes) hash = (hash * 31 + byte) % 0x80000000;
+    assert.equal(chunkKey(source), `${bytes.length}_${hash}`);
+  }
+});
+
+test('headerVersion reads major and minor from the Luraph banner', () => {
+  assert.equal(headerVersion('-- This file was protected using Luraph Obfuscator v15.1 [https://lura.ph/]\n').text, '15.1');
+  assert.equal(headerVersion('-- This file was protected using Luraph Obfuscator v14.9 [lura.ph/]').text, '14.9');
+  assert.equal(headerVersion('-- This file was protected using Luraph Obfuscator v15 [https://lura.ph/]').text, '15');
+  assert.equal(headerVersion('-- This file was protected using Luraph Obfuscator v15.1 [https://lura.ph/]').label, 'Luraph v15.1');
+  assert.equal(headerVersion('print("nothing to see")'), null);
+});
+
+test('detect reports the exact version and keeps the driver label stable', () => {
+  const v151 = '-- This file was protected using Luraph Obfuscator v15.1 [https://lura.ph/]\nreturn setmetatable({[1]=bit32.bxor},{})\n';
+  const v15 = detect(v151);
+  assert.equal(v15.plugin.name, 'luraph_v15');
+  assert.equal(v15.plugin.label, 'Luraph v15');        // driver compares on this
+  assert.equal(v15.version.text, '15.1');              // user-facing exact version
+  assert.equal(v15.version.label, 'Luraph v15.1');
+  assert.equal(v15.confidence, 1.0);
+
+  const v149 = detect('-- This file was protected using Luraph Obfuscator v14.9 [https://lura.ph/]\nlocal x = 1\n');
+  assert.equal(v149.plugin.name, 'luraph_v14');
+  assert.equal(v149.plugin.label, 'Luraph v14.x');     // driver compares on this
+  assert.equal(v149.version.text, '14.9');
+
+  const plain = detect('print("hello")\n');
+  assert.equal(plain.plugin.name, 'generic');
+  assert.equal(plain.version, null);
+});
+
+test('takeChunks reassembles segmented chunk data and reports gaps', () => {
+  const header = `${mark('CHUNK ')}k 4 2`;
+  const part1 = `${mark('CHUNKDATA ')}k 1 6162`;
+  const part2 = `${mark('CHUNKDATA ')}k 2 6364`;
+  const good = [header, part1, part2, 'kept line'].join('\n');
+  const parsed = takeChunks(good);
+  assert.deepEqual(parsed.chunks, [['k', 'abcd']]);
+  assert.deepEqual(parsed.incomplete, []);
+  assert.equal(parsed.body, 'kept line');
+
+  const truncated = takeChunks([header, part1].join('\n'));
+  assert.deepEqual(truncated.chunks, []);
+  assert.equal(truncated.incomplete.length, 1);
+  assert.match(truncated.incomplete[0].reason, /missing chunk data record\(s\): 2/);
+
+  const short = takeChunks([`${mark('CHUNK ')}k 8 1`, `${mark('CHUNKDATA ')}k 1 6162`].join('\n'));
+  assert.deepEqual(short.chunks, []);
+  assert.match(short.incomplete[0].reason, /captured 2 bytes, expected 8/);
+});
+
+test('takeChunks leaves bodies without chunk markers untouched', () => {
+  const body = 'print(1)\nprint(2)';
+  const parsed = takeChunks(body);
+  assert.equal(parsed.body, body);
+  assert.deepEqual(parsed.chunks, []);
+});
