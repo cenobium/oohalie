@@ -4,10 +4,14 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const zlib = require('zlib');
 const detectModule = require('./detect');
 const driver = require('./driver');
 
 const SUPPORTED_EXTENSIONS = ['.lua', '.luau'];
+const MB = 1024 * 1024;
+// above this, write a .gz next to the result so it can still be sent
+const SHARE_LIMIT = 8 * MB;
 const PKG = require('../../package.json');
 
 // A non-numeric option value used to become NaN, which silently disabled the
@@ -22,10 +26,22 @@ function intArg(flag, raw, fallback) {
   return n;
 }
 
+// --max-output takes megabytes and may be fractional, so a small run can be
+// capped too ('--max-output 0.05' keeps 50 KB). 0 means no cap.
+function mbArg(flag, raw) {
+  if (raw === undefined) throw new Error(`${flag} needs a value, got nothing`);
+  const n = Number(raw);
+  if (!Number.isFinite(n) || n < 0) {
+    throw new Error(`${flag} needs a number of megabytes, got '${raw}'`);
+  }
+  return n;
+}
+
 function parseArgs(argv) {
   const args = {
     inputs: [],
     output: null,
+    maxOutput: 0,
     detect: false,
     plugin: null,
     noDevirt: false,
@@ -62,6 +78,7 @@ function parseArgs(argv) {
     else if (a === '--timeout') { args.timeout = intArg('--timeout', argv[++i], 90); }
     else if (a === '--prelude-file') { args.preludeFile = argv[++i]; }
     else if (a === '--budget') { args.budget = intArg('--budget', argv[++i], 30); }
+    else if (a === '--max-output') { args.maxOutput = mbArg('--max-output', argv[++i]); }
     else if (a === '--max-runs') { args.maxRuns = intArg('--max-runs', argv[++i], 12); }
     else if (a === '--devirt-rounds') { args.devirtRounds = intArg('--devirt-rounds', argv[++i], 200); }
     else if (a === '--executor') { args.executor = argv[++i]; }
@@ -171,10 +188,33 @@ async function processFile(absInput, args) {
       job.sourcePath = job.write(job.path('.src.lua'), job.source, 'latin1');
     }
 
+    const started = Date.now();
     const result = plugin.name === 'generic' ? await driver.runGeneric(job) : await driver.run(job);
+    const elapsed = ((Date.now() - started) / 1000).toFixed(1);
     fs.mkdirSync(path.dirname(path.resolve(final)), { recursive: true });
-    fs.copyFileSync(result, final);
-    process.stderr.write(`[+] result: ${final}\n`);
+    const bytes = fs.statSync(result).size;
+    const cap = Math.floor(args.maxOutput * MB);
+    if (cap > 0 && bytes > cap) {
+      // A VM lift writes one line per executed instruction, so a large script
+      // can produce a file too big to move. Keep the head and say what was cut.
+      const text = fs.readFileSync(result, 'latin1');
+      let cut = text.lastIndexOf('\n', cap);
+      if (cut < 0) cut = cap;
+      fs.writeFileSync(final,
+        text.slice(0, cut) +
+        `\n-- output truncated: ${bytes} bytes in total, this file keeps the first ${cut}\n` +
+        '-- raise --max-output to keep more\n', 'latin1');
+      process.stderr.write(`[!] output capped at ${args.maxOutput} MB (full lift was ${(bytes / MB).toFixed(1)} MB)\n`);
+    } else {
+      fs.copyFileSync(result, final);
+    }
+    process.stderr.write(`[+] result: ${final} (${fs.statSync(final).size} bytes, ${elapsed}s)\n`);
+    if (fs.statSync(final).size >= SHARE_LIMIT) {
+      // gzip so a big result still fits a chat or web upload limit
+      const gz = final + '.gz';
+      fs.writeFileSync(gz, zlib.gzipSync(fs.readFileSync(final)));
+      process.stderr.write(`[+] gzipped: ${gz}\n`);
+    }
     return final;
   } finally {
     try {
@@ -224,7 +264,7 @@ async function main() {
   }
 
   if (args.help || args.inputs.length === 0) {
-    const usage = 'Usage: deob <file.lua | folder> [...] [-o <output.lua>] [--detect [--json] | --no-devirt] [--best] [--debug] [--version]';
+    const usage = 'Usage: deob <file.lua | folder> [...] [-o <output.lua>] [--detect [--json] | --no-devirt] [--best] [--debug] [--max-output <MB>] [--version]';
     if (args.help) console.log(usage);
     else { console.error(usage); process.exitCode = 2; }
     return;
