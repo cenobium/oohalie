@@ -56,6 +56,7 @@ test('detect reports the exact version and keeps the driver label stable', () =>
 test('vmchunk extracts a VM chunk table and names its entry', () => {
   const entries = Array.from({ length: 20 }, (_, i) => `[${i}]=function(a)return a+${i} end`);
   const src = 'return setmetatable({' + entries.join(',')
+    + ',[99]=function(a,b)return function(j)local x=j[1];return x end end'
     + ',Xs=function(j,...)local s=j[1](...);return s end},{}):Ys(...);\n';
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vmchunk_'));
   const file = path.join(dir, 'chunk.lua');
@@ -63,13 +64,20 @@ test('vmchunk extracts a VM chunk table and names its entry', () => {
   try {
     const out = vmchunk.extract(src, file);
     assert.ok(out, 'shape should be recognised');
-    assert.equal(out.entries, 21);
+    assert.equal(out.entries, 22);
+    assert.equal(out.makers, 1);
     assert.equal(out.entry, 'Ys');
     assert.match(out.reason, /bytecode buffer as argument 1/);
+    assert.match(out.text, /^local function fn_3\(a\)$/m);
+    assert.match(out.text, /^\treturn a \+ 3$/m);
+    assert.match(out.text, /^local function Xs\(j, \.\.\.\)$/m);
     assert.match(out.text, /^local H = \{\}$/m);
-    assert.match(out.text, /H\[3\] = function\(a\)return a\+3 end/);
-    assert.match(out.text, /H\.Xs = function\(j,\.\.\.\)/);
+    assert.match(out.text, /^H\[3\] = fn_3$/m);
+    assert.match(out.text, /^H\.Xs = Xs$/m);
     assert.match(out.text, /^return H$/m);
+    // a maker keeps its inner body and loses the unused outer function
+    const made = out.text.match(/^-- \[99\]\nlocal function fn_99\(j\)\n[\s\S]*?\nend$/m);
+    assert.ok(made, 'maker entries flatten to one named function');
     const plain = path.join(dir, 'plain.lua');
     fs.writeFileSync(plain, 'local a = 1\n', 'latin1');
     assert.equal(vmchunk.extract('local a = 1\n', plain), null);

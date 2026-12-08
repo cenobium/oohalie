@@ -254,7 +254,8 @@ async function runGeneric(job) {
     if (chunk) {
       job.write(job.tracePath, chunk.text);
       process.stderr.write(`[!] this is a Luraph v15 VM chunk: ${chunk.reason}\n`);
-      process.stderr.write(`[+] extracted ${chunk.entries} plain entries instead of an empty trace\n`);
+      process.stderr.write(`[+] extracted ${chunk.entries} entries instead of an empty trace`
+        + ` (${chunk.makers} script functions, ${chunk.entries - chunk.makers} VM helpers)\n`);
     }
   }
   return job.tracePath;

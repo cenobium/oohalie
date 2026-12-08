@@ -24,7 +24,7 @@ On Windows, use `src/native/target/release/luraph-deob.exe`. The Node reference 
 
 By default, the tool writes the result to `output/<filename>` beside the input. The `-o` option applies to one input. The CLI may return a trace when it cannot lift an input. A trace can return exit code `0`. An `error("devirt:` marker identifies an unresolved part of a lifted result.
 
-A Luraph v15 file can also be only the VM chunk: `return setmetatable({...}, {}):Ys(...)`, where the entry takes its bytecode buffer as argument 1. Nothing in such a file supplies that buffer, so the run records 0 statements and stops on the first buffer read. The CLI then writes the chunk's table entries as plain Luau (`local H = {}`, one entry per line) and prints a note that the bytecode is missing. Run the loader that calls the chunk to lift the program itself.
+A Luraph v15 file can also be only the VM chunk: `return setmetatable({...}, {}):Ys(...)`, where the entry takes its bytecode buffer as argument 1. Nothing in such a file supplies that buffer, so the run records 0 statements and stops on the first buffer read. The CLI then writes the chunk's table entries as plain Luau and prints a note that the bytecode is missing. The script functions come first, one named function per entry with its maker (`function(...) return function(up) ... end end`) removed; the VM's dispatchers, opcode handlers and tables follow in a second section. `src/node/luaformat.js` formats that text and keeps every token. Run the loader that calls the chunk to lift the program itself.
 
 For a bot or a service, see the [CLI integration guide](BOT-INTEGRATION.md).
 
