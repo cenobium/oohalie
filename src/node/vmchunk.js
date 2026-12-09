@@ -75,17 +75,25 @@ function unwrapMaker(node) {
 // to `state`, so the naming pass leaves it alone and a reader sees what it is.
 function nameState(source, starts, lines, inner) {
   // The state table is the parameter the first `local x = p[n]` reads, which is
-  // not always the first one (`function(j, E) local x = E[1]`).
+  // not always the first one, and its name is not always `j`: most entries use
+  // `function(E) local x = E[1]`, some `function(j, E) local x = E[1]`, and a
+  // few repeat the name with a second parameter that shadows the first.
+  const params = inner.args || [];
   let decl = null;
   const first = (inner.body.body || [])[0];
   if (first && first.type === 'AstStatLocal') {
     const val = (first.values || [])[0];
     if (val && val.type === 'AstExprIndexExpr' && val.expr && val.expr.type === 'AstExprLocal') {
-      decl = val.expr.local;
+      const local = val.expr.local;
+      if (params.some((p) => p.location === local.location)) decl = local;
     }
   }
-  if (!decl) decl = (inner.args || [])[0];
-  if (!decl || decl.name !== 'j') return vmmap.textOf(lines, inner).trim();
+  // No prologue read: keep the old behaviour and only touch a `j` first arg.
+  if (!decl) {
+    const head = params[0];
+    if (!head || head.name !== 'j') return vmmap.textOf(lines, inner).trim();
+    decl = head;
+  }
   const spans = [decl.location];
   vmmap.walkAst(inner, (n) => {
     if (n.type === 'AstExprLocal' && n.local && n.local.location === decl.location) {
@@ -103,7 +111,7 @@ function nameState(source, starts, lines, inner) {
     return [starts[l1] + c1 - base, starts[l2] + c2 - base];
   }).sort((x, y) => y[0] - x[0]);
   for (const [s, e] of abs) {
-    if (out.slice(s, e) !== 'j') continue;   // offset drift guard
+    if (out.slice(s, e) !== decl.name) continue;   // offset drift guard
     out = out.slice(0, s) + 'state' + out.slice(e);
   }
   return out.trim();
