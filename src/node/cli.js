@@ -8,7 +8,8 @@ const zlib = require('zlib');
 const detectModule = require('./detect');
 const driver = require('./driver');
 
-const SUPPORTED_EXTENSIONS = ['.lua', '.luau'];
+// `.txt` is a lifted dump (a memory table pasted into a file), not a loader.
+const SUPPORTED_EXTENSIONS = ['.lua', '.luau', '.txt'];
 const MB = 1024 * 1024;
 // above this, write a .gz next to the result so it can still be sent
 const SHARE_LIMIT = 8 * MB;

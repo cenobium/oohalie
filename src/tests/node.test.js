@@ -68,8 +68,10 @@ test('vmchunk extracts a VM chunk table and names its entry', () => {
     assert.equal(out.makers, 1);
     assert.equal(out.entry, 'Ys');
     assert.match(out.reason, /bytecode buffer as argument 1/);
-    // the script part: one named function per maker, no table, no VM helpers
-    assert.match(out.text, /^-- \[99\]\nlocal function fn\(state\)\n\tlocal x = state\[1\];\n\treturn x\nend$/m);
+    // the script part: one named function per maker, no table, no VM helpers.
+    // `env` is the state table and `slot1` its unnamed first upvalue.
+    assert.match(out.text, /^-- \[99\]\nlocal function fn\(env\)\n\tlocal slot1 = env\[1\];\n\treturn slot1\nend$/m);
+    assert.doesNotMatch(out.text, /state\[|\bup\d/);
     assert.doesNotMatch(out.text, /local H = \{\}/);
     assert.doesNotMatch(out.text, /Xs/);
     assert.doesNotMatch(out.text, /return a \+ 0/);

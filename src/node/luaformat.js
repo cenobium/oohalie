@@ -118,8 +118,13 @@ function format(src, unit = '\t') {
   let cur = '';
   let indent = 0;
   let paren = 0;
+  let depth = 0;
   const blocks = [];
   const parenIsFunc = new Set();
+  // Luau if-expressions (`local x = if a then b else c`) are not statements:
+  // their `then` / `else` stay inline and must not change the indent. Each
+  // entry is the bracket depth at which the `if` was seen.
+  const ifExpr = [];
   let pendingFunc = null;
   let prev = null;
 
@@ -167,6 +172,13 @@ function format(src, unit = '\t') {
         prev = tok;
         continue;
       }
+      if (v === 'if' && cur) {
+        // Mid-expression: an if-expression, not a statement.
+        ifExpr.push({ depth, then: false, else: false });
+        push('if', true);
+        prev = tok;
+        continue;
+      }
       if (v === 'if' || v === 'for' || v === 'while') {
         if (cur) flush();
         push(v, false);
@@ -179,7 +191,27 @@ function format(src, unit = '\t') {
         prev = tok;
         continue;
       }
+      // Nested if-expressions nest without brackets (`if a then if b then X
+      // else Y else Z`), so the `then` / `else` that belongs to a marker is
+      // the nearest one at this depth still waiting for it, not always the top.
+      const pick = (needThen) => {
+        for (let i = ifExpr.length - 1; i >= 0; i--) {
+          const e = ifExpr[i];
+          if (e.depth !== depth) continue;
+          if (needThen ? !e.then : e.then && !e.else) return e;
+        }
+        return null;
+      };
       if (v === 'then') {
+        // Each if-expression owns one `then`; any later `then` at the same
+        // depth belongs to the statement whose condition it is.
+        const inner = pick(true);
+        if (inner) {
+          inner.then = true;
+          push('then', true);
+          prev = tok;
+          continue;
+        }
         push('then', true);
         flush();
         indent++;
@@ -188,6 +220,13 @@ function format(src, unit = '\t') {
         continue;
       }
       if (v === 'elseif') {
+        const open = pick(true);
+        if (open) {
+          open.then = true;
+          push('elseif', true);
+          prev = tok;
+          continue;
+        }
         flush();
         if (blocks[blocks.length - 1] === 'if') indent--;
         push('elseif', false);
@@ -195,6 +234,13 @@ function format(src, unit = '\t') {
         continue;
       }
       if (v === 'else') {
+        const open = pick(false);
+        if (open) {
+          open.else = true;
+          push('else', true);
+          prev = tok;
+          continue;
+        }
         flush();
         if (blocks[blocks.length - 1] === 'if') indent--;
         push('else', false);
@@ -256,10 +302,16 @@ function format(src, unit = '\t') {
     }
 
     // operators
+    if (v === ';' || v === ',' || v === ')' || v === ']' || v === '}') {
+      // A bracket or statement boundary at or above the `if` closes any
+      // if-expression opened inside it.
+      while (ifExpr.length && ifExpr[ifExpr.length - 1].depth >= depth) ifExpr.pop();
+    }
     if (v === '(') {
       const isFuncParams = pendingFunc === paren;
       pendingFunc = null;
       paren++;
+      depth++;
       if (isFuncParams) parenIsFunc.add(paren);
       // calls and parameter lists hug their callee: f(x), function(x)
       const space = !!prev && prev.t === 'kw' && prev.v !== 'function'
@@ -272,6 +324,7 @@ function format(src, unit = '\t') {
       const closesFunc = parenIsFunc.has(paren);
       if (closesFunc) parenIsFunc.delete(paren);
       paren--;
+      depth--;
       cur += ')';
       if (closesFunc) {
         flush();
@@ -281,9 +334,9 @@ function format(src, unit = '\t') {
       prev = tok;
       continue;
     }
-    if (v === ']' || v === '}') { cur += v; prev = tok; continue; }
-    if (v === '[') { push('[', false); prev = tok; continue; }
-    if (v === '{') { push('{', !!prev && (prev.t === 'kw' || prev.v === '=') && !/[ ({[]$/.test(cur)); prev = tok; continue; }
+    if (v === ']' || v === '}') { depth--; cur += v; prev = tok; continue; }
+    if (v === '[') { depth++; push('[', false); prev = tok; continue; }
+    if (v === '{') { depth++; push('{', !!prev && (prev.t === 'kw' || prev.v === '=') && !/[ ({[]$/.test(cur)); prev = tok; continue; }
     if (v === ',') { cur += ','; cur += ' '; prev = tok; continue; }
     if (v === ';') { cur += ';'; flush(); prev = tok; continue; }
     if (v === '.' || v === ':') { cur += v; prev = tok; continue; }
