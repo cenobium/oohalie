@@ -1,0 +1,188 @@
+'use strict';
+
+// Build nobulem.luau: the key screen with every Luarmor check removed, plus the
+// real script (the Luraph VM chunk and the bytecode buffer it was called with).
+// Also writes /tmp/real_test.luau: the payload alone, to run under the mock.
+
+const fs = require('fs');
+const path = require('path');
+const { tokenize } = require(path.join(process.cwd(), 'src/node/luaformat'));
+
+const KEY = 'dumps/dumps/stage_late_5_luarmor.lua';
+const CHUNK = 'dumps/dumps/stage_1_plain.lua';
+const BUFFER = 'dumps/dumps/dump_chunk3_arg1.bin';
+const OUT = 'nobulem.luau';
+
+const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+
+function b64(buf) {
+  let out = '';
+  for (let i = 0; i < buf.length; i += 3) {
+    const a = buf[i];
+    const b = buf[i + 1];
+    const c = buf[i + 2];
+    out += ALPHABET[a >> 2];
+    out += ALPHABET[((a & 3) << 4) | ((b || 0) >> 4)];
+    out += b === undefined ? '=' : ALPHABET[((b & 15) << 2) | ((c || 0) >> 6)];
+    out += c === undefined ? '=' : ALPHABET[c & 63];
+  }
+  return out;
+}
+
+const DECODER = `local BASE64_ALPHABET = "${ALPHABET}"
+local BASE64_LOOKUP = {}
+for index = 1, #BASE64_ALPHABET do
+    BASE64_LOOKUP[string.byte(BASE64_ALPHABET, index)] = index - 1
+end
+
+local function DecodeBase64(text)
+    local out = table.create and table.create(#text * 3 // 4) or {}
+    local count, acc, bits = 0, 0, 0
+    for index = 1, #text do
+        local value = BASE64_LOOKUP[string.byte(text, index)]
+        if value then
+            acc = acc * 64 + value
+            bits = bits + 6
+            if bits >= 8 then
+                bits = bits - 8
+                local shift = 2 ^ bits
+                count = count + 1
+                out[count] = string.char(acc // shift % 256)
+                acc = acc % shift
+            end
+        end
+    end
+    return table.concat(out, "", 1, count)
+end
+`;
+
+function stripComments(src) {
+  const toks = tokenize(src);
+  let out = '';
+  let pos = 0;
+  for (const tok of toks) {
+    const at = src.indexOf(tok.v, pos);
+    if (at < 0) throw new Error('token not found: ' + JSON.stringify(tok.v.slice(0, 40)));
+    if (tok.t === 'comment') {
+      out += src.slice(pos, at);
+      if (tok.v.startsWith('--[')) out += '\n';
+    } else {
+      out += src.slice(pos, at) + tok.v;
+    }
+    pos = at + tok.v.length;
+  }
+  out += src.slice(pos);
+  return out
+    .split('\n')
+    .map((line) => line.replace(/[ \t]+$/, ''))
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .replace(/^\n+/, '');
+}
+
+function replaceOnce(src, from, to) {
+  const i = src.indexOf(from);
+  if (i < 0) throw new Error('anchor not found:\n' + from.slice(0, 120));
+  if (src.indexOf(from, i + 1) >= 0) throw new Error('anchor not unique:\n' + from.slice(0, 120));
+  return src.slice(0, i) + to + src.slice(i + from.length);
+}
+
+function cut(src, from, to, keep = '') {
+  const i = src.indexOf(from);
+  if (i < 0) throw new Error('cut start not found:\n' + from.slice(0, 120));
+  const j = src.indexOf(to, i);
+  if (j < 0) throw new Error('cut end not found:\n' + to.slice(0, 120));
+  return src.slice(0, i) + keep + src.slice(j + to.length);
+}
+
+let key = fs.readFileSync(KEY, 'utf8');
+
+key = replaceOnce(key,
+  'local RawScriptId = LoaderConfig.LuarmorScriptId and tostring(LoaderConfig.LuarmorScriptId) or ""\n\nlocal InvalidScriptId = not PreviewMode and (#RawScriptId ~= 32 or not RawScriptId:match("^[0-9a-fA-F]+$"))',
+  'local RawScriptId = "local"');
+
+key = replaceOnce(key,
+  '    LuarmorScriptId = RawScriptId,\n    LuarmorSdkUrl = "https://sdkapi-public.luarmor.net/library.lua",',
+  '    ScriptId = RawScriptId,');
+key = key.replace(/config\.LuarmorScriptId/g, 'config.ScriptId');
+
+key = cut(key, '    Links = {\n', '        },\n    },\n',
+  '    Links = {\n        [12] = {},\n        [24] = {},\n    },\n');
+
+key = replaceOnce(key,
+  'local function IsValidKeyFormat(key)\n    return type(key) == "string" and #key == 32 and key:match("^%a+$") ~= nil\nend',
+  'local function IsValidKeyFormat(key)\n    return type(key) == "string" and #key >= 1 and #key <= 128\nend');
+
+key = replaceOnce(key,
+  'local function ExtractKey(text)\n    text = tostring(text or "")\n    for run in text:gmatch("%a+") do\n        if #run == 32 then return run end\n    end\n    return (text:gsub("%s", ""))\nend',
+  'local function ExtractKey(text)\n    return (tostring(text or ""):gsub("%s", ""))\nend');
+
+key = cut(key, 'local KeyMessages = {', '}\n\nlocal CachedSdk = nil\n', 'local CachedSdk = nil\n');
+
+key = cut(key, 'local CachedSdk = nil\n', 'local function GetExecutorName()',
+  'local function CheckOnce(key)\n'
+  + '    if type(key) ~= "string" or key == "" then\n'
+  + '        return { ok = false, kind = "rejected", message = "Enter a key." }\n'
+  + '    end\n'
+  + '    return { ok = true, neverExpires = true }\n'
+  + 'end\n\n'
+  + 'local function CheckKey(key)\n'
+  + '    return CheckOnce(key)\n'
+  + 'end\n\n'
+  + 'local function GetExecutorName()');
+
+key = replaceOnce(key,
+  'if InvalidScriptId then\n    Notify(GameName .. " isn\'t set up on Luarmor yet, so no key can work here.", "error", 10)\n    return\nend\n\n',
+  '');
+
+key = replaceOnce(key,
+  '        sdk.script_id = config.ScriptId\n'
+  + '        local ok, err\n'
+  + '        for attempt = 1, 4 do\n'
+  + '            ok, err = pcall(sdk.load_script)\n'
+  + '            if ok or getgenv().NobulemKeySystemClosed ~= true then break end\n'
+  + '            if attempt < 4 then task.wait(attempt * 2) end\n'
+  + '        end\n',
+  '        local ok, err = pcall(RunMain)\n');
+
+const tailAt = key.indexOf('local providedKey = ProvidedKey()');
+if (tailAt < 0) throw new Error('tail not found');
+key = key.slice(0, tailAt) + 'OpenWindow()\n';
+key = stripComments(key);
+
+const chunk = fs.readFileSync(CHUNK, 'latin1').replace(/\n+$/, '');
+if (!chunk.endsWith(':am(...);')) throw new Error('chunk does not end with the entry call');
+const bufferB64 = b64(fs.readFileSync(BUFFER));
+
+function fenceFor(text) {
+  for (const size of [1, 2, 3, 4, 5]) {
+    const close = ']' + '='.repeat(size) + ']';
+    if (!text.includes(close)) return { open: '[' + '='.repeat(size) + '[', close };
+  }
+  throw new Error('no fence');
+}
+
+const payload = DECODER
+  + '\nlocal MAIN_SCRIPT = ' + fenceFor(chunk).open + '\n'
+  + chunk + '\n' + fenceFor(chunk).close + '\n\n'
+  + 'local MAIN_BUFFER = DecodeBase64(' + fenceFor(bufferB64).open + '\n'
+  + bufferB64 + '\n' + fenceFor(bufferB64).close + ')\n\n'
+  + 'local function RunMain()\n'
+  + '    local loader = loadstring or load\n'
+  + '    local chunk, err = loader(MAIN_SCRIPT)\n'
+  + '    if not chunk then error("main script: " .. tostring(err), 0) end\n'
+  + '    local data = buffer and buffer.fromstring and buffer.fromstring(MAIN_BUFFER) or MAIN_BUFFER\n'
+  + '    local entry = chunk(data)\n'
+  + '    if type(entry) == "function" then\n'
+  + '        return entry()\n'
+  + '    end\n'
+  + '    return entry\n'
+  + 'end\n\n';
+
+fs.writeFileSync(OUT, payload + key, 'utf8');
+fs.writeFileSync('real_test.lua', payload + '\nlocal ok, err = pcall(RunMain)\n'
+  + 'print("PROBE ok=" .. tostring(ok) .. " err=" .. tostring(err))\n', 'utf8');
+
+console.log('wrote', OUT, (payload + key).length, 'bytes');
+console.log('wrote real_test.lua', fs.statSync('real_test.lua').size, 'bytes');
+console.log('chunk', chunk.length, 'buffer b64', bufferB64.length);
