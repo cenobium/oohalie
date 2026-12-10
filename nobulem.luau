@@ -33,6 +33,8 @@ g2e6MACJpz+Hw0qIv0+Jvz+J0T6Dp1L1UIG0VoiBUInsKYLMH4iyDIiES4ioCIfbSoHke4KnIIHwWIGR
 ]=])
 
 local firstMissingGlobal = nil
+local nilReads = {}
+local createSeen = nil
 
 local function BuildScriptEnv(original)
     local root = getgenv()
@@ -44,6 +46,7 @@ local function BuildScriptEnv(original)
             if value == nil then value = _G[key] end
             if value == nil and type(key) == "string" then
                 firstMissingGlobal = key
+                if #nilReads < 12 then nilReads[#nilReads + 1] = key end
             end
             return value
         end,
@@ -77,19 +80,23 @@ local function PrepareGlobals()
         end
         _G.math_floor_precision = root.math_floor_precision
     end
-    if type(table) == "table" and type(table.create) == "function" and root.table == nil then
+    if type(table) == "table" and type(table.create) == "function" and not rawget(root, "NobulemTableCompat") then
+        root.NobulemTableCompat = true
         local realTable = table
         root.table = setmetatable({
             create = function(size, value)
+                createSeen = "table.create " .. type(size) .. " " .. tostring(size)
                 if type(size) ~= "number" or size ~= size or size < 0 or size > 1000000 then size = 0 end
                 return realTable.create(size, value)
             end,
         }, { __index = realTable })
     end
-    if type(buffer) == "table" and type(buffer.create) == "function" and root.buffer == nil then
+    if type(buffer) == "table" and type(buffer.create) == "function" and not rawget(root, "NobulemBufferCompat") then
+        root.NobulemBufferCompat = true
         local realBuffer = buffer
         root.buffer = setmetatable({
             create = function(size)
+                createSeen = "buffer.create " .. type(size) .. " " .. tostring(size)
                 if type(size) ~= "number" or size ~= size or size < 0 or size > 1000000 then size = 0 end
                 return realBuffer.create(size)
             end,
@@ -175,51 +182,22 @@ local function RunMain()
         return entry
     end
     local before = SnapshotGui()
-    local filled = {}
-    local patchedCreate = false
-    local lastErr = nil
-    for _ = 1, 4 do
-        firstMissingGlobal = nil
-        local ok, result = pcall(entry)
-        if ok then return result end
-        lastErr = result
-        local name = firstMissingGlobal
-        if name == nil then
-            if not patchedCreate and tostring(result):find("size out of range", 1, true) then
-                patchedCreate = true
-                pcall(function()
-                    local realTable = table.create
-                    table.create = function(size, value)
-                        if type(size) ~= "number" or size ~= size or size < 0 or size > 1000000 then size = 0 end
-                        return realTable(size, value)
-                    end
-                    if buffer and buffer.create then
-                        local realBuffer = buffer.create
-                        buffer.create = function(size)
-                            if type(size) ~= "number" or size ~= size or size < 0 or size > 1000000 then size = 0 end
-                            return realBuffer(size)
-                        end
-                    end
-                end)
-                ClearNewGui(before)
-                continue
-            end
-            break
-        end
-        if type(name) ~= "string" or filled[name] then break end
-        filled[name] = true
-        local value = StubFor(result)
-        rawset(env, name, value)
-        getgenv()[name] = value
-        _G[name] = value
+    nilReads = {}
+    createSeen = nil
+    local ok, result = pcall(entry)
+    if not ok then
         ClearNewGui(before)
+        local parts = {}
+        if #nilReads > 0 then
+            parts[#parts + 1] = "nil: " .. table.concat(nilReads, ",")
+        end
+        if createSeen then
+            parts[#parts + 1] = "create got " .. createSeen
+        end
+        local hint = #parts > 0 and (" [" .. table.concat(parts, " | ") .. "]") or ""
+        error(tostring(result) .. hint, 0)
     end
-    ClearNewGui(before)
-    local names = {}
-    for name in pairs(filled) do names[#names + 1] = name end
-    table.sort(names)
-    local hint = #names > 0 and (" (filled: " .. table.concat(names, ", ") .. ")") or ""
-    error(tostring(lastErr) .. hint, 0)
+    return result
 end
 
 repeat task.wait() until game:IsLoaded()
