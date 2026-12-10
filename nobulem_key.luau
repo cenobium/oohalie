@@ -6,7 +6,7 @@ local LoaderConfig =
     or (getgenv and getgenv().NobulemLoaderConfig)
     or (_G and _G.NobulemLoaderConfig)
     or (type(shared) == "table" and shared.NobulemLoaderConfig)
-    or {}
+    or { LuarmorScriptId = "450d986ceeb9678f3455712371a99053" }
 
 local cloneref = cloneref or function(instance) return instance end
 local function Service(name)
