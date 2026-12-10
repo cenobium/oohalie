@@ -77,6 +77,24 @@ local function PrepareGlobals()
         end
         _G.math_floor_precision = root.math_floor_precision
     end
+    if type(table) == "table" and type(table.create) == "function" and root.table == nil then
+        local realTable = table
+        root.table = setmetatable({
+            create = function(size, value)
+                if type(size) ~= "number" or size ~= size or size < 0 or size > 1000000 then size = 0 end
+                return realTable.create(size, value)
+            end,
+        }, { __index = realTable })
+    end
+    if type(buffer) == "table" and type(buffer.create) == "function" and root.buffer == nil then
+        local realBuffer = buffer
+        root.buffer = setmetatable({
+            create = function(size)
+                if type(size) ~= "number" or size ~= size or size < 0 or size > 1000000 then size = 0 end
+                return realBuffer.create(size)
+            end,
+        }, { __index = realBuffer })
+    end
 end
 
 local function GuiRoots()

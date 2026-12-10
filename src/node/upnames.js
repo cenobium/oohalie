@@ -324,6 +324,7 @@ function rewriteMaker(source, starts, lines, inner) {
     if (fn.type !== 'AstExprFunction') return;
     for (const arg of fn.args || []) {
       if (!/^(?:arg\d*|[A-Za-z]$|H|p|j)$/.test(arg.name)) continue;
+      if (stateParam && arg.location === stateParam.location) continue;
       const feat = feature();
       walk(fn.body, null, (n, parent) => {
         if (n === arg) return;
@@ -337,6 +338,19 @@ function rewriteMaker(source, starts, lines, inner) {
       else if ([...methods].filter((m) => INSTANCE_METHODS.has(m)).length >= 2) name = 'instance';
       else if (feat.props.includes('Character') && feat.props.includes('Humanoid')) name = 'player';
       else if (methods.has('SetText')) name = 'textLabel';
+      // No bigger role, so the first property or method the body touches names
+      // the parameter. `arg`, `arg2`, `arg3` say nothing; `remote`, `setting`,
+      // `part` say what the function was handed.
+      else if (feat.props.includes('Character') || feat.props.includes('Humanoid')) name = 'player';
+      else if (feat.props.includes('Value') || methods.has('GetPropertyChangedSignal')) name = 'setting';
+      else if (feat.props.includes('Position') || feat.props.includes('CFrame')
+        || feat.props.includes('AssemblyLinearVelocity')) name = 'part';
+      else if (feat.props.includes('Health') || feat.props.includes('MaxHealth')) name = 'humanoid';
+      else if (methods.has('FireServer') || methods.has('InvokeServer')
+        || methods.has('FireClient') || methods.has('InvokeClient')) name = 'remote';
+      else if (feat.props.includes('Parent') || methods.has('FindFirstChild')
+        || methods.has('IsA') || methods.has('GetChildren')) name = 'object';
+      else if (feat.props.includes('Text')) name = 'label';
       if (name && !taken.has(name) && !paramFeatures.has(arg.location)) {
         paramFeatures.set(arg.location, name);
       }

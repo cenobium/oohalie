@@ -288,15 +288,15 @@ local function damageSettings(arg, arg2, env, arg3, arg4)
 	return function()
 		local v;
 		local n, v2 = -1;
-		local function fn(arg5)
-			if arg5 then
-				if not(arg5:IsA("Tool")) then
+		local function fn(object)
+			if object then
+				if not(object:IsA("Tool")) then
 					return;
 				end;
 			else
 				return;
 			end;
-			local v3 = convert(arg5.Name);
+			local v3 = convert(object.Name);
 			if not(v3) then
 				return;
 			end;
@@ -308,7 +308,7 @@ local function damageSettings(arg, arg2, env, arg3, arg4)
 				n2 = (callback2(v3));
 			end;
 			if n2 > n then
-				v, n, v2 = arg5, n2, v3;
+				v, n, v2 = object, n2, v3;
 			end;
 		end;
 		local backpack = callback3();
@@ -337,26 +337,26 @@ local function enabled(arg, env, arg2)
 	local convert2 = env[5];
 	local task = env[6];
 	local slot7 = env[7];
-	return function(arg3, arg4)
-		if arg4 ~= slot1 then
+	return function(object, arg3)
+		if arg3 ~= slot1 then
 			return;
 		end;
-		arg4 = theProtected.Enabled and theProtected.Protected;
+		arg3 = theProtected.Enabled and theProtected.Protected;
 		if theProtected.Enabled then
 			theProtected.pause(1.2);
 		end;
-		local v, v2 = convert(arg3);
+		local v, v2 = convert(object);
 		if v2 then
-			if not(slot4[arg3]) then
+			if not(slot4[object]) then
 				if not(convert2(v2)) then
-					task.spawn(slot7, arg3, v2, 15);
+					task.spawn(slot7, object, v2, 15);
 				end;
 			end;
-		elseif arg4 then
+		elseif arg3 then
 			task.delay(0.4, function()
-				if arg3.Parent then
-					if arg3.Enabled then
-						pcall(fireproximityprompt, arg3);
+				if object.Parent then
+					if object.Enabled then
+						pcall(fireproximityprompt, object);
 					end;
 				end;
 			end);
@@ -536,9 +536,9 @@ local function aimbotBallistics(arg, env)
 	local theAimbotBallistics = env[1];
 	local theSolve = env[2];
 	local slot3 = env[3];
-	return function(arg2, arg3)
-		if arg2 then
-			if not(arg2.Parent) then
+	return function(part, arg2)
+		if part then
+			if not(part.Parent) then
 				return nil;
 			end;
 		else
@@ -546,12 +546,12 @@ local function aimbotBallistics(arg, env)
 		end;
 		local value2 = theAimbotBallistics.AimbotBallistics == nil or theAimbotBallistics.AimbotBallistics.Value;
 		if value2 then
-			local v = theSolve.Solve(arg2, slot3[5][slot3[4]].CFrame.Position, arg3);
+			local v = theSolve.Solve(part, slot3[5][slot3[4]].CFrame.Position, arg2);
 			if v then
 				return v;
 			end;
 		end;
-		local position, n = arg2.Position, theSolve.PartVelocity(arg2) * (arg3 or 0);
+		local position, n = part.Position, theSolve.PartVelocity(part) * (arg2 or 0);
 		return position + n;
 	end;
 end
@@ -620,36 +620,36 @@ local function done(env, arg, arg2)
 	local table = env[2];
 	local task = env[3];
 	local v = env[4];
-	return function(arg3, arg4, ...)
-		if not arg3 or not arg3:IsA("RemoteFunction") then
+	return function(object, arg3, ...)
+		if not object or not object:IsA("RemoteFunction") then
 			return false, "remote unavailable";
 		end;
-		if not(arg4()) then
+		if not(arg3()) then
 			return false, "cancelled";
 		end;
-		if slot1[arg3] then
+		if slot1[object] then
 			return false, "previous request still pending";
 		end;
 		local tbl = {done = false};
 		local v2 = table.pack(...);
-		slot1[arg3] = tbl;
+		slot1[object] = tbl;
 		task.spawn(function()
-			tbl.result = table.pack(pcall(arg3.InvokeServer, arg3, table.unpack(v2, 1, v2.n)));
+			tbl.result = table.pack(pcall(object.InvokeServer, object, table.unpack(v2, 1, v2.n)));
 			tbl.done = true;
-			if slot1[arg3] == tbl then
-				slot1[arg3] = nil;
+			if slot1[object] == tbl then
+				slot1[object] = nil;
 			end;
 		end);
 		local n = v.clock() + 10;
 		while true do
 			local done2 = tbl.done;
-			local flag = (if done2 then not done2 else arg4()) and v.clock() < n;
+			local flag = (if done2 then not done2 else arg3()) and v.clock() < n;
 			if not flag then
 				break;
 			end;
 			task.wait(0.05);
 		end;
-		if not(arg4()) then
+		if not(arg3()) then
 			return false, "cancelled";
 		end;
 		if not(tbl.done) then
@@ -986,13 +986,13 @@ end
 local function getChildren(env2, env, arg)
 	local convert = env[1];
 	local string = env[2];
-	return function(arg2)
-		local character2 = arg2.Character;
+	return function(player)
+		local character2 = player.Character;
 		if not(character2) then
 			return false;
 		end;
-		arg2 = convert2(character2:GetChildren());
-		for k, v in convert(env2:Zm(arg2)) do
+		player = convert2(character2:GetChildren());
+		for k, v in convert(env2:Zm(player)) do
 			if string.find(string.lower(v.Name), "riot shield", 1, true) then
 				return true;
 			end;
@@ -1238,9 +1238,9 @@ local function isDescendantOf(arg, env, arg2, arg3)
 	local instance = env[1];
 	local convert = env[2];
 	local slot3 = env[3];
-	return function(arg4)
-		if arg4 then
-			if not(arg4.Parent) then
+	return function(object)
+		if object then
+			if not(object.Parent) then
 				return false;
 			end;
 		else
@@ -1253,7 +1253,7 @@ local function isDescendantOf(arg, env, arg2, arg3)
 		for k, v in convert(slot3) do
 			k = gameSystems:FindFirstChild(v);
 			if k then
-				if arg4:IsDescendantOf(k) then
+				if object:IsDescendantOf(k) then
 					return true;
 				end;
 			end;
@@ -1545,11 +1545,11 @@ end
 local function isA(env)
 	local callback = env[1];
 	local slot2 = env[2];
-	return function(arg)
-		if arg:IsA("Model") then
-			if arg.Parent then
-				if arg.Parent:IsA("Folder") then
-					callback(arg, slot2);
+	return function(object)
+		if object:IsA("Model") then
+			if object.Parent then
+				if object.Parent:IsA("Folder") then
+					callback(object, slot2);
 				end;
 			end;
 		end;
@@ -2438,20 +2438,20 @@ local function parent(env)
 	local theRecords = env[2];
 	local task = env[3];
 	local callback = env[4];
-	return function(arg)
-		if arg:IsA("ModuleScript") and arg.Name == "Skins" and arg.Parent == slot1 then
+	return function(object)
+		if object:IsA("ModuleScript") and object.Name == "Skins" and object.Parent == slot1 then
 			if theRecords.records[slot1] then
 				theRecords.records[slot1].revision = -1;
 			end;
 			theRecords:queue(false);
-		elseif arg:IsA("BasePart") then
+		elseif object:IsA("BasePart") then
 			task.defer(function()
 				local v = theRecords.records[slot1];
 				if theRecords.alive then
 					if v then
 						if v.ctx then
-							if arg.Parent then
-								callback(v, arg);
+							if object.Parent then
+								callback(v, object);
 							end;
 						end;
 					end;
@@ -2465,18 +2465,18 @@ end
 local function parts(arg, env)
 	local convert = env[1];
 	local convert2 = env[2];
-	return function(arg2, arg3)
-		if arg2.parts[arg3] then
+	return function(arg2, object)
+		if arg2.parts[object] then
 			return;
-		elseif not(arg3:IsA("BasePart")) then
+		elseif not(object:IsA("BasePart")) then
 			return;
 		end;
-		local v = convert(arg3);
+		local v = convert(object);
 		if not(v) then
 			return;
 		end;
-		arg2.parts[arg3] = {kind = v, material = arg3.Material, color = arg3.Color, transparency = arg3.Transparency};
-		arg2:paintPart(arg3, arg2.parts[arg3], convert2(v));
+		arg2.parts[object] = {kind = v, material = object.Material, color = object.Color, transparency = object.Transparency};
+		arg2:paintPart(object, arg2.parts[object], convert2(v));
 	end;
 end
 
@@ -2520,12 +2520,12 @@ local function token(env, arg)
 	local v = env[7];
 	local task = env[8];
 	local player = env[9];
-	return function(arg2, target)
-		if slot1:isLoadingTarget(target) then
+	return function(arg2, part)
+		if slot1:isLoadingTarget(part) then
 			return false;
 		end;
-		if arg2 and target then
-			if target.Parent then
+		if arg2 and part then
+			if part.Parent then
 				if arg2.vehicle then
 					if not(arg2.vehicle.Parent) then
 						return false;
@@ -2561,7 +2561,7 @@ local function token(env, arg)
 			return false;
 		end;
 		local position = arg2.smoke.Position;
-		local n = target.Position - position;
+		local n = part.Position - position;
 		if n.Magnitude < 1 then
 			return false;
 		end;
@@ -2570,7 +2570,7 @@ local function token(env, arg)
 		if v2 then
 			theToken.Token = theToken.Token + 1;
 			token2 = theToken.Token;
-			theToken.Target = target;
+			theToken.Target = part;
 			theToken.ExpiresAt = v.clock() + 0.6;
 			theToken.Active = true;
 			task.delay(0.6, function()
@@ -2583,7 +2583,7 @@ local function token(env, arg)
 		else
 			token2 = v3;
 		end;
-		ragebotVehicleMagicBullet, target = pcall(function()
+		ragebotVehicleMagicBullet, part = pcall(function()
 			local fireGun, gun, settings, smoke, vehicle, unit, tbl, character2 = slot2[5][slot2[4]].FireGun, arg2.gun, arg2.settings, arg2.smoke, arg2.vehicle, n.Unit, {}, player.Character;
 			H:Wm(tbl, 0, character2, arg2.vehicle);
 			return fireGun(gun, settings, smoke, vehicle, unit, position, player, tbl);
@@ -2596,7 +2596,7 @@ local function token(env, arg)
 				theToken.ExpiresAt = 0;
 			end;
 		end;
-		return ragebotVehicleMagicBullet and target ~= false;
+		return ragebotVehicleMagicBullet and part ~= false;
 	end;
 end
 
@@ -2809,15 +2809,15 @@ end
 
 -- [10922]
 local function getAttribute(arg)
-	return function(arg2)
-		if not(arg2) then
+	return function(object)
+		if not(object) then
 			return nil;
 		end;
-		local attribute = arg2:GetAttribute("Health");
+		local attribute = object:GetAttribute("Health");
 		if attribute then
-			return attribute, arg2:GetAttribute("MaxHealth");
+			return attribute, object:GetAttribute("MaxHealth");
 		end;
-		attribute = arg2.Parent and arg2.Parent:FindFirstChild("Health", true);
+		attribute = object.Parent and object.Parent:FindFirstChild("Health", true);
 		if attribute then
 			if attribute:IsA("ValueBase") then
 				return attribute.Value;
@@ -2948,28 +2948,28 @@ local function rank(arg, env, arg2)
 	local callback2 = env[2];
 	local convert = env[3];
 	local math = env[4];
-	return function(arg3, arg4, arg5, arg6, arg7, arg8)
-		local tbl, tbl2 = {}, arg8 or {};
-		local function fn4(arg9, arg10)
-			if arg4:FindFirstChild(arg9) then
+	return function(arg3, object, arg4, arg5, arg6, arg7)
+		local tbl, tbl2 = {}, arg7 or {};
+		local function fn4(arg8, arg9)
+			if object:FindFirstChild(arg8) then
 				return {};
 			end;
-			local v = arg3[arg9];
+			local v = arg3[arg8];
 			if v then
-				if arg10[arg9] then
+				if arg9[arg8] then
 					return nil;
 				end;
 			else
 				return nil;
 			end;
-			arg10[arg9] = true;
+			arg9[arg8] = true;
 			local tbl3, dependencies, flag = {}, v.dependencies, false;
 			for k, dependency in callback(dependencies) do
-				if arg4:FindFirstChild(dependency) then
+				if object:FindFirstChild(dependency) then
 				else
-					k = fn4(tbl2[dependency] or dependency, arg10);
+					k = fn4(tbl2[dependency] or dependency, arg9);
 					if not k then
-						arg10[arg9] = nil;
+						arg9[arg8] = nil;
 						return nil;
 					end;
 					for k2 in callback2(k) do
@@ -2978,20 +2978,20 @@ local function rank(arg, env, arg2)
 					flag = true;
 				end;
 			end;
-			arg10[arg9] = nil;
+			arg9[arg8] = nil;
 			if not(flag) then
-				tbl3[arg9] = true;
+				tbl3[arg8] = true;
 			end;
 			return tbl3;
 		end;
 		for k, v in callback2(arg3) do
 			local names, flag, n = v.names or {k}, false, 0;
 			for k2, name2 in callback(names) do
-				flag, n = if arg7 ~= false then if convert(name2) then true else flag else flag, math.max(n, arg5[name2] or 0);
+				flag, n = if arg6 ~= false then if convert(name2) then true else flag else flag, math.max(n, arg4[name2] or 0);
 			end;
 			if flag or n > 0 then
 				v, names = nil;
-				if arg6 then
+				if arg5 then
 					local n2;
 					if n > 0 then
 						n2 = -1;
@@ -3150,10 +3150,10 @@ local function color(env2, arg, arg2, arg3, env, arg4)
 	local callback = env[2];
 	local table = env[3];
 	local slot1 = env[1];
-	return function(instance, arg5, arg6)
+	return function(instance, object, arg5)
 		local humanoidModelFromDescription;
 		local ok = pcall(function()
-			humanoidModelFromDescription = slot1:CreateHumanoidModelFromDescription(arg6, arg5.RigType);
+			humanoidModelFromDescription = slot1:CreateHumanoidModelFromDescription(arg5, object.RigType);
 		end);
 		if ok then
 			if not humanoidModelFromDescription then
@@ -3186,7 +3186,7 @@ local function color(env2, arg, arg2, arg3, env, arg4)
 		for k, v in callback(tbl) do
 			if v:IsA("Accessory") or v:IsA("Hat") then
 				if pcall(function()
-					arg5:AddAccessory(v);
+					object:AddAccessory(v);
 				end) then
 					if v.Parent ~= instance then
 						v.Parent = instance;
@@ -3246,7 +3246,7 @@ local function color(env2, arg, arg2, arg3, env, arg4)
 			tbl, tbl2 = humanoidModelFromDescription:FindFirstChildOfClass("Humanoid"), {"BodyDepthScale", "BodyHeightScale", "BodyWidthScale", "HeadScale", "BodyProportionScale", "BodyTypeScale"};
 			for k, v in callback(tbl2) do
 				local v2 = tbl and (tbl:FindFirstChild(v));
-				local v3 = arg5:FindFirstChild(v);
+				local v3 = object:FindFirstChild(v);
 				if v2 and v3 then
 					if v2:IsA("NumberValue") then
 						if v3:IsA("NumberValue") then
@@ -3447,18 +3447,18 @@ local function colorMode(env, arg, arg2)
 	local string = env[20];
 	local convert3 = env[21];
 	local callback4 = env[22];
-	return function(arg3, arg4)
-		local character2 = arg3.Character;
+	return function(player2, arg3)
+		local character2 = player2.Character;
 		local humanoidRootPart, humanoid2 = character2 and (character2:FindFirstChild("HumanoidRootPart")), character2 and (character2:FindFirstChildOfClass("Humanoid"));
-		arg4.character = character2;
-		arg4.root = humanoidRootPart;
-		arg4.hum = humanoid2;
-		arg4.ready = false;
+		arg3.character = character2;
+		arg3.root = humanoidRootPart;
+		arg3.hum = humanoid2;
+		arg3.ready = false;
 		if humanoidRootPart then
 			if humanoid2 then
 				if humanoid2.Health <= 0 then
 					return;
-				elseif theWhitelist.whitelist[arg3.Name] then
+				elseif theWhitelist.whitelist[player2.Name] then
 					return;
 				end;
 			else
@@ -3467,11 +3467,11 @@ local function colorMode(env, arg, arg2)
 		else
 			return;
 		end;
-		if theMaskName:isPlayerLoading(arg3, character2) then
+		if theMaskName:isPlayerLoading(player2, character2) then
 			return;
 		end;
-		local seatPart, v = callback(player), callback(arg3);
-		local flag = arg3.Team ~= nil and arg3.Team == player.Team or seatPart ~= nil and seatPart == v;
+		local seatPart, v = callback(player), callback(player2);
+		local flag = player2.Team ~= nil and player2.Team == player.Team or seatPart ~= nil and seatPart == v;
 		if not(theShow.Show[flag and "Teammates" or "Enemies"]) then
 			return;
 		end;
@@ -3483,9 +3483,9 @@ local function colorMode(env, arg, arg2)
 			end;
 		end;
 		for k, v2 in convert2(slot8) do
-			arg4.parts[v2[1]] = character2:FindFirstChild(v2[1]);
+			arg3.parts[v2[1]] = character2:FindFirstChild(v2[1]);
 		end;
-		local head, flag2 = arg4.parts.Head or humanoidRootPart, true;
+		local head, flag2 = arg3.parts.Head or humanoidRootPart, true;
 		if theESPVisibleOnly.ESPVisibleOnly or theShow.ColorMode == "Visibility" then
 			seatPart = {character2, slot10[5][slot10[4]]};
 			if player.Character then
@@ -3504,24 +3504,24 @@ local function colorMode(env, arg, arg2)
 				return;
 			end;
 		end;
-		arg4.tint = nil;
-		if arg3.Name == theWhitelist.priority then
-			arg4.tint = thePriorityHighlightColor.PriorityHighlightColor;
+		arg3.tint = nil;
+		if player2.Name == theWhitelist.priority then
+			arg3.tint = thePriorityHighlightColor.PriorityHighlightColor;
 		elseif flag then
-			arg4.tint = thePriorityHighlightColor.ESPTeammateColor;
+			arg3.tint = thePriorityHighlightColor.ESPTeammateColor;
 		elseif theShow.ColorMode == "Visibility" then
-			arg4.tint = flag2 and thePriorityHighlightColor.ESPVisibleColor or thePriorityHighlightColor.ESPHiddenColor;
+			arg3.tint = flag2 and thePriorityHighlightColor.ESPVisibleColor or thePriorityHighlightColor.ESPHiddenColor;
 		elseif theShow.ColorMode == "Team Color" then
-			arg4.tint = arg3.TeamColor.Color;
+			arg3.tint = player2.TeamColor.Color;
 		elseif theShow.ColorMode == "Health" then
-			arg4.tint = theFromRGB.fromRGB(255, 60, 60):Lerp(theFromRGB.fromRGB(80, 255, 100), math.clamp(humanoid2.Health / math.max(humanoid2.MaxHealth, 1), 0, 1));
+			arg3.tint = theFromRGB.fromRGB(255, 60, 60):Lerp(theFromRGB.fromRGB(80, 255, 100), math.clamp(humanoid2.Health / math.max(humanoid2.MaxHealth, 1), 0, 1));
 		end;
-		humanoidRootPart = arg3.Name;
-		humanoidRootPart = if theShow.NameMode == "Display Name" then arg3.DisplayName else if theShow.NameMode == "Both" then if arg3.DisplayName ~= arg3.Name then arg3.DisplayName .. " (@" .. arg3.Name .. ")" else humanoidRootPart else humanoidRootPart;
-		arg4.name = theMaskName.maskName and theMaskName.maskName(humanoidRootPart) or humanoidRootPart;
+		humanoidRootPart = player2.Name;
+		humanoidRootPart = if theShow.NameMode == "Display Name" then player2.DisplayName else if theShow.NameMode == "Both" then if player2.DisplayName ~= player2.Name then player2.DisplayName .. " (@" .. player2.Name .. ")" else humanoidRootPart else humanoidRootPart;
+		arg3.name = theMaskName.maskName and theMaskName.maskName(humanoidRootPart) or humanoidRootPart;
 		head = character2:FindFirstChildOfClass("Tool");
-		arg4.weapon = head and head.Name or nil;
-		arg4.vehicle = tags and tags.Name or nil;
+		arg3.weapon = head and head.Name or nil;
+		arg3.vehicle = tags and tags.Name or nil;
 		head, tags = {}, theShow.Tags;
 		if tags.Status then
 			if character2:GetAttribute("Downed") then
@@ -3537,17 +3537,17 @@ local function colorMode(env, arg, arg2)
 			end;
 		end;
 		if tags.Rebirths then
-			head[#head + 1] = "R" .. callback3(getSetting(arg3, "Rebirths"));
+			head[#head + 1] = "R" .. callback3(getSetting(player2, "Rebirths"));
 		end;
 		if tags["K/D"] then
-			head[#head + 1] = string.format("%d / %d", getSetting(arg3, "Kills"), getSetting(arg3, "Deaths"));
+			head[#head + 1] = string.format("%d / %d", getSetting(player2, "Kills"), getSetting(player2, "Deaths"));
 		end;
 		if tags.Cash then
-			head[#head + 1] = "$" .. callback3(getSetting(arg3, "Cash"));
+			head[#head + 1] = "$" .. callback3(getSetting(player2, "Cash"));
 		end;
 		if tags.Team then
-			if arg3.Team then
-				head[#head + 1] = arg3.Team.Name;
+			if player2.Team then
+				head[#head + 1] = player2.Team.Name;
 			end;
 		end;
 		if tags.Faction then
@@ -3564,12 +3564,12 @@ local function colorMode(env, arg, arg2)
 				head[#head + 1] = callback4(humanoid2);
 			end;
 		end;
-		humanoid2 = tags.Device and arg3:GetAttribute("DeviceType");
+		humanoid2 = tags.Device and player2:GetAttribute("DeviceType");
 		if humanoid2 then
 			head[#head + 1] = callback4(humanoid2);
 		end;
-		arg4.tags = head;
-		arg4.ready = true;
+		arg3.tags = head;
+		arg3.ready = true;
 	end;
 end
 
@@ -5184,8 +5184,8 @@ end
 -- [4682]
 local function space(arg, env, arg2)
 	local thePlane = env[1];
-	return function(arg3)
-		local flag = arg3.Parent ~= nil and (arg3.Parent.Name == thePlane.Plane.space or arg3.Parent.Name == thePlane.Boat.space);
+	return function(object)
+		local flag = object.Parent ~= nil and (object.Parent.Name == thePlane.Plane.space or object.Parent.Name == thePlane.Boat.space);
 		return flag;
 	end;
 end
@@ -5244,7 +5244,7 @@ local function magnitude(env, arg, arg2)
 	local theSilentMagicRange = env[8];
 	local theOutOfRange = env[9];
 	local callback4 = env[10];
-	return function(arg3, arg4, arg5, arg6)
+	return function(arg3, arg4, arg5, object)
 		local v = callback();
 		if not(v) then
 			return nil;
@@ -5260,16 +5260,16 @@ local function magnitude(env, arg, arg2)
 		end;
 		arg3 = convert(arg4);
 		if arg3 then
-			if not(arg6) then
+			if not(object) then
 				return nil;
 			end;
 		else
 			return nil;
 		end;
-		arg6 = player.Character;
-		local humanoidRootPart = arg6 and (arg6:FindFirstChild("HumanoidRootPart"));
-		arg6 = humanoidRootPart and humanoidRootPart.AssemblyLinearVelocity or vector3.zero;
-		local n, huge2 = arg5 + arg6 * 0.035, callback3(arg4:GetAttribute("Distance")) or callback3(arg3.Distance) or math.huge;
+		object = player.Character;
+		local humanoidRootPart = object and (object:FindFirstChild("HumanoidRootPart"));
+		object = humanoidRootPart and humanoidRootPart.AssemblyLinearVelocity or vector3.zero;
+		local n, huge2 = arg5 + object * 0.035, callback3(arg4:GetAttribute("Distance")) or callback3(arg3.Distance) or math.huge;
 		if (v.Position - n).Magnitude > huge2 then
 			if not(theSilentMagicRange.SilentMagicRange and theSilentMagicRange.SilentMagicRange.Value) then
 				theOutOfRange.outOfRange = theOutOfRange.outOfRange + 1;
@@ -5281,7 +5281,7 @@ local function magnitude(env, arg, arg2)
 		if not(v2) then
 			return nil;
 		end;
-		return {target = v, packed = v2, unit = v3, settings = arg3, range = huge2, velocity = arg6, origin = n};
+		return {target = v, packed = v2, unit = v3, settings = arg3, range = huge2, velocity = object, origin = n};
 	end;
 end
 
@@ -5293,18 +5293,18 @@ local function rpgBusy(arg, arg2, env, arg3, arg4)
 	local player = env[1];
 	local callback = env[5];
 	return function()
-		local function fn9(arg5)
+		local function fn9(object)
 			local character2 = player.Character;
 			local humanoid2 = character2 and (character2:FindFirstChildOfClass("Humanoid"));
-			if arg5 and humanoid2 then
-				if arg5.Parent ~= character2 then
+			if object and humanoid2 then
+				if object.Parent ~= character2 then
 					pcall(function()
-						humanoid2:EquipTool(arg5);
+						humanoid2:EquipTool(object);
 					end);
 					task.wait(0.12);
 				end;
 			end;
-			return character2 and character2:FindFirstChild("RPG") or arg5;
+			return character2 and character2:FindFirstChild("RPG") or object;
 		end;
 		local rpg = theOwned.owned("RPG");
 		if rpg then
@@ -5649,10 +5649,10 @@ local function fireRate(arg, arg2, env, arg3, arg4)
 	local convert = env[1];
 	local string = env[2];
 	local convert2 = env[3];
-	return function(arg5, arg6, arg7)
-		if convert(arg5) == "Instance" then
-			if arg5.Parent then
-				if not(type(arg6) == "table") then
+	return function(object, arg5, arg6)
+		if convert(object) == "Instance" then
+			if object.Parent then
+				if not(type(arg5) == "table") then
 					return nil;
 				end;
 			else
@@ -5661,7 +5661,7 @@ local function fireRate(arg, arg2, env, arg3, arg4)
 		else
 			return nil;
 		end;
-		local smokePart = arg5:FindFirstChild("SmokePart", true) or arg5:FindFirstChild("SmokePart1", true);
+		local smokePart = object:FindFirstChild("SmokePart", true) or object:FindFirstChild("SmokePart1", true);
 		if smokePart then
 			if not(smokePart:IsA("BasePart")) then
 				return nil;
@@ -5669,10 +5669,10 @@ local function fireRate(arg, arg2, env, arg3, arg4)
 		else
 			return nil;
 		end;
-		local v, n = string.lower(arg5.Name), convert2(arg6.FireRate) or 1;
+		local v, n = string.lower(object.Name), convert2(arg5.FireRate) or 1;
 		n = if string.find(v, "machine", 1, true) or string.find(v, "minigun", 1, true) then n + 1000000 else if string.find(v, "coax", 1, true) then n + 1000000 else if string.find(v, "12.7", 1, true) then n + 1000000 else if string.find(v, "7.62", 1, true) then n + 1000000 else if string.find(v, "50 cal", 1, true) then n + 1000000 else if string.match(v, "^mg") then n + 1000000 else n;
 		n = if string.find(v, "125", 1, true) then n - 100000 else if string.find(v, "120", 1, true) then n - 100000 else if string.find(v, "cannon", 1, true) then n - 100000 else if string.find(v, "main gun", 1, true) then n - 100000 else n;
-		return if arg5 == arg7 then n + 10 else n, smokePart;
+		return if object == arg6 then n + 10 else n, smokePart;
 	end;
 end
 
@@ -5792,17 +5792,17 @@ local function getPlayerFromCharacter(env2, arg, env, arg2, arg3)
 	local slot17 = env[17];
 	local convert2 = env[18];
 	local instance2 = env[19];
-	return function(instance3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12)
+	return function(instance3, arg4, arg5, arg6, arg7, arg8, arg9, player2, arg10, arg11)
 		local v, v2;
 		local v3 = instance3;
-		local str = arg10 or "Crosshair";
+		local str = player2 or "Crosshair";
 		local huge2 = math.huge;
-		local function fn11(arg13, arg14, arg15, arg16, arg17)
-			local v4 = if str == "Distance" then arg15 or math.huge else if str == "Low Health" then arg16 and math.max(arg16.Health, 0) or 10000 else if str == "Best Bone" then-convert(arg13) * 100000 + (arg14 or 0) else arg14 or math.huge;
+		local function fn11(arg12, arg13, arg14, humanoid, arg15)
+			local v4 = if str == "Distance" then arg14 or math.huge else if str == "Low Health" then humanoid and math.max(humanoid.Health, 0) or 10000 else if str == "Best Bone" then-convert(arg12) * 100000 + (arg13 or 0) else arg13 or math.huge;
 			if v4 < huge2 then
-				huge2, v, v2 = v4, arg13, arg17;
+				huge2, v, v2 = v4, arg12, arg15;
 				if str == "Crosshair" then
-					v3 = arg14;
+					v3 = arg13;
 				end;
 				return true;
 			end;
@@ -5822,14 +5822,14 @@ local function getPlayerFromCharacter(env2, arg, env, arg2, arg3)
 			instance3 = thePlayers.players;
 			arg7 = #instance3;
 			for i = 1, arg7, 1 do
-				arg10 = instance3[i];
-				if arg10 ~= player then
-					i = arg10.Character;
+				player2 = instance3[i];
+				if player2 ~= player then
+					i = player2.Character;
 					local humanoid2 = i and (i:FindFirstChild("Humanoid"));
 					if humanoid2 then
 						if humanoid2.SeatPart then
 							if humanoid2.Sit then
-								tbl[arg10] = true;
+								tbl[player2] = true;
 							end;
 						end;
 					end;
@@ -5837,16 +5837,16 @@ local function getPlayerFromCharacter(env2, arg, env, arg2, arg3)
 			end;
 		end;
 		if (flag2 or flag3 or flag4) and gameSystems then
-			arg10 = {};
+			player2 = {};
 			if flag2 or flag3 then
-				arg10.Cars = {gameSystems:FindFirstChild("Vehicle Workspace"), gameSystems:FindFirstChild("Hovercraft Workspace")};
-				arg10.Tanks = {gameSystems:FindFirstChild("Tank Workspace")};
-				arg10.Helicopters = {gameSystems:FindFirstChild("Helicopter Workspace")};
-				arg10.Planes = {gameSystems:FindFirstChild("Plane Workspace"), gameSystems:FindFirstChild("Gunship Workspace")};
-				arg10.Boats = {gameSystems:FindFirstChild("Boat Workspace"), gameSystems:FindFirstChild("Submarine Workspace")};
+				player2.Cars = {gameSystems:FindFirstChild("Vehicle Workspace"), gameSystems:FindFirstChild("Hovercraft Workspace")};
+				player2.Tanks = {gameSystems:FindFirstChild("Tank Workspace")};
+				player2.Helicopters = {gameSystems:FindFirstChild("Helicopter Workspace")};
+				player2.Planes = {gameSystems:FindFirstChild("Plane Workspace"), gameSystems:FindFirstChild("Gunship Workspace")};
+				player2.Boats = {gameSystems:FindFirstChild("Boat Workspace"), gameSystems:FindFirstChild("Submarine Workspace")};
 			end;
 			if flag4 then
-				arg10.Drones = {gameSystems:FindFirstChild("Drone Workspace")};
+				player2.Drones = {gameSystems:FindFirstChild("Drone Workspace")};
 			end;
 			local function fn12(instance4)
 				local engine = slot8[instance4];
@@ -5993,23 +5993,23 @@ local function getPlayerFromCharacter(env2, arg, env, arg2, arg3)
 				thePlayers.vehicleSeatCache = vehicleSeatCache;
 				v5 = vehicleSeatCache;
 			end;
-			local function fn14(arg13)
-				local tbl2 = v5[arg13];
+			local function fn14(arg12)
+				local tbl2 = v5[arg12];
 				local v6 = if tbl2 then#tbl2 == 0 and callback2() > (tbl2.retryAt or 0) else not tbl2;
 				if v6 then
 					tbl2 = {retryAt = callback2() + 2};
-					for k, descendant in callback(arg13:GetDescendants()) do
+					for k, descendant in callback(arg12:GetDescendants()) do
 						if descendant:IsA("VehicleSeat") then
 							tbl2[#tbl2 + 1] = descendant;
 						elseif descendant:IsA("Seat") then
 							tbl2[#tbl2 + 1] = descendant;
 						end;
 					end;
-					v5[arg13] = tbl2;
+					v5[arg12] = tbl2;
 					else
 					end;
-					arg13 = #tbl2;
-					for i = 1, arg13, 1 do
+					arg12 = #tbl2;
+					for i = 1, arg12, 1 do
 						v6 = tbl2[i];
 						i = v6.Parent and v6.Occupant;
 						local playerFromCharacter = i and instance2:GetPlayerFromCharacter(i.Parent);
@@ -6019,7 +6019,7 @@ local function getPlayerFromCharacter(env2, arg, env, arg2, arg3)
 					end;
 					return nil;
 				end;
-				for k, v6 in convert3(arg10) do
+				for k, v6 in convert3(player2) do
 					for k2, v7 in callback(v6) do
 						if v7 then
 							arg7 = callback9(v7:GetChildren());
@@ -6059,7 +6059,7 @@ local function getPlayerFromCharacter(env2, arg, env, arg2, arg3)
 										end;
 									end;
 									flag5 = flag5 or (if k ~= "Drones" then if flag2 then flag5 else if string.find(string.upper(v8.Name), "APC", 1, true) then flag5 else true else flag5);
-									flag5 = flag5 or (if flag2 then if k ~= "Drones" then if arg11 then if arg11[k] then flag5 else if flag3 then if string.find(string.upper(v8.Name), "APC", 1, true) then flag5 else true else true else flag5 else flag5 else flag5);
+									flag5 = flag5 or (if flag2 then if k ~= "Drones" then if arg10 then if arg10[k] then flag5 else if flag3 then if string.find(string.upper(v8.Name), "APC", 1, true) then flag5 else true else true else flag5 else flag5 else flag5);
 									if not(flag5) then
 										flag6 = fn12(v8);
 										if flag6 then
@@ -6097,17 +6097,17 @@ local function getPlayerFromCharacter(env2, arg, env, arg2, arg3)
 			end;
 			if flag then
 				name2 = thePlayers.players;
-				arg11 = #name2;
-				for i = 1, arg11, 1 do
+				arg10 = #name2;
+				for i = 1, arg10, 1 do
 					gameSystems = name2[i];
 					if gameSystems ~= player and not callback5(gameSystems, arg5) then
 						i = flag2 and tbl[gameSystems];
 						if not i then
 							instance3 = gameSystems.Character;
 							if instance3 then
-								arg10 = instance3:FindFirstChild("HumanoidRootPart");
-								if arg10 then
-									flag4, arg7 = slot4[5][slot4[4]]:WorldToViewportPoint(arg10.Position);
+								player2 = instance3:FindFirstChild("HumanoidRootPart");
+								if player2 then
+									flag4, arg7 = slot4[5][slot4[4]]:WorldToViewportPoint(player2.Position);
 									if arg7 then
 										flag3 = instance3:FindFirstChildOfClass("Humanoid");
 										local tbl2;
@@ -6140,7 +6140,7 @@ local function getPlayerFromCharacter(env2, arg, env, arg2, arg3)
 											else
 											end;
 										end;
-										if arg6 and arg12 and flag6 and not flag5 and not arg8 then
+										if arg6 and arg11 and flag6 and not flag5 and not arg8 then
 											n = {};
 											for i2 = 1, #tbl2, 1 do
 												n[tbl2[i2]] = true;
@@ -6179,8 +6179,8 @@ local function getPlayerFromCharacter(env2, arg, env, arg2, arg3)
 
 -- [13060]
 local function downed()
-	return function(arg)
-		local character2 = arg.Character;
+	return function(player)
+		local character2 = player.Character;
 		if not(character2) then
 			return false;
 		end;
@@ -6367,10 +6367,10 @@ local function addCamo(env, arg, arg2, arg3)
 	local theAddCamo = env[1];
 	local convert = env[2];
 	local slot3 = env[3];
-	return function(arg4, arg5, arg6, arg7)
+	return function(arg4, object, arg5, arg6)
 		if theAddCamo then
-			if arg5 then
-				if not(arg5.Parent) then
+			if object then
+				if not(object.Parent) then
 					return;
 				end;
 			else
@@ -6379,10 +6379,10 @@ local function addCamo(env, arg, arg2, arg3)
 		else
 			return;
 		end;
-		arg4:strip(arg5, arg6);
-		arg4 = arg7 and convert(arg6) or slot3;
+		arg4:strip(object, arg5);
+		arg4 = arg6 and convert(arg5) or slot3;
 		if arg4 then
-			pcall(theAddCamo.AddCamo, arg4, arg5);
+			pcall(theAddCamo.AddCamo, arg4, object);
 		end;
 	end;
 end
@@ -6403,13 +6403,13 @@ local function assemblyAngularVelocity(env, arg)
 	local v = env[3];
 	local math = env[4];
 	local theHeartbeat = env[5];
-	return function(arg2, arg3, arg4)
-		if arg2 then
-			if arg2.Parent then
-				if arg3 then
-					if arg3.Health <= 0 then
+	return function(part, humanoid, arg2)
+		if part then
+			if part.Parent then
+				if humanoid then
+					if humanoid.Health <= 0 then
 						return false;
-					elseif arg3.SeatPart then
+					elseif humanoid.SeatPart then
 						return false;
 					end;
 				else
@@ -6423,35 +6423,35 @@ local function assemblyAngularVelocity(env, arg)
 		end;
 		local raycastParams = RaycastParams.new();
 		raycastParams.FilterType = Enum.RaycastFilterType.Exclude;
-		raycastParams.FilterDescendantsInstances = {arg2.Parent};
-		local x, z = arg2.Position.X, arg2.Position.Z;
+		raycastParams.FilterDescendantsInstances = {part.Parent};
+		local x, z = part.Position.X, part.Position.Z;
 		local hit = slot1:Raycast(vector3.new(x, 2500, z), vector3.new(0, -5000, 0), raycastParams);
 		if hit then
-			if hit.Position.Y <= arg2.Position.Y + 3 then
+			if hit.Position.Y <= part.Position.Y + 3 then
 				return false;
 			end;
 		else
 			return false;
 		end;
-		local n, rotation = hit.Position + vector3.new(0, 3.5, 0), arg2.CFrame.Rotation;
-		raycastParams = v.clock() + (n.Y - arg2.Position.Y) / math.max(arg4, 8) + 5;
+		local n, rotation = hit.Position + vector3.new(0, 3.5, 0), part.CFrame.Rotation;
+		raycastParams = v.clock() + (n.Y - part.Position.Y) / math.max(arg2, 8) + 5;
 		while true do
-			hit = arg2.Parent and arg3.Health > 0 and v.clock() < raycastParams;
+			hit = part.Parent and humanoid.Health > 0 and v.clock() < raycastParams;
 			if not hit then
 				break;
 			end;
-			local result, position2 = theHeartbeat.Heartbeat:Wait(), arg2.Position;
+			local result, position2 = theHeartbeat.Heartbeat:Wait(), part.Position;
 			local n2 = n.Y - position2.Y;
 			if n2 <= 0.5 then
 				break;
 			end;
-			arg2.CFrame = rotation + vector3.new(x, position2.Y + math.min(n2, arg4 * result), z);
-			arg2.AssemblyLinearVelocity, arg2.AssemblyAngularVelocity = vector3.zero, vector3.zero;
+			part.CFrame = rotation + vector3.new(x, position2.Y + math.min(n2, arg2 * result), z);
+			part.AssemblyLinearVelocity, part.AssemblyAngularVelocity = vector3.zero, vector3.zero;
 		end;
-		if arg2.Parent then
-			if arg3.Health > 0 then
-				arg2.CFrame = rotation + n;
-				arg2.AssemblyLinearVelocity, arg2.AssemblyAngularVelocity = vector3.zero, vector3.zero;
+		if part.Parent then
+			if humanoid.Health > 0 then
+				part.CFrame = rotation + n;
+				part.AssemblyLinearVelocity, part.AssemblyAngularVelocity = vector3.zero, vector3.zero;
 			end;
 		end;
 		return true;
@@ -6577,22 +6577,22 @@ local function connection(env)
 	local callback = env[6];
 	local math = env[4];
 	local v = env[5];
-	return function(camera)
+	return function(setting)
 		if theConnection.Connection then
 			theConnection.Connection:Disconnect();
 			theConnection.Connection = nil;
 		end;
-		theConnection.Camera = camera;
+		theConnection.Camera = setting;
 		theConnection.Applied = nil;
-		if not camera then
+		if not setting then
 			return;
 		end;
-		theConnection.Base = camera.FieldOfView;
-		theConnection.Connection = slot2:connect(camera:GetPropertyChangedSignal("FieldOfView"), function()
+		theConnection.Base = setting.FieldOfView;
+		theConnection.Connection = slot2:connect(setting:GetPropertyChangedSignal("FieldOfView"), function()
 			if theConnection.Writing then
 				return;
 			end;
-			local fieldOfView = camera.FieldOfView;
+			local fieldOfView = setting.FieldOfView;
 			if not(theFOVEnabled.FOVEnabled) then
 				theConnection.Base = fieldOfView;
 				theConnection.Applied = nil;
@@ -7161,31 +7161,31 @@ local function canTouch(arg, arg2, arg3, env, arg4, arg5, arg6)
 	local convert = env[1];
 	local table = env[2];
 	local slot3 = env[3];
-	return function(arg7, arg8)
-		if arg7.records[arg8] then
+	return function(arg7, setting)
+		if arg7.records[setting] then
 			return;
 		end;
-		local v = arg7:isHazard(arg8);
+		local v = arg7:isHazard(setting);
 		if not v or not arg7.enabled[v] then
 			return;
 		end;
 		local tbl = {kind = v};
-		tbl.CanTouch = arg8.CanTouch;
-		tbl.CanCollide = arg8.CanCollide;
+		tbl.CanTouch = setting.CanTouch;
+		tbl.CanCollide = setting.CanCollide;
 		tbl.connections = {};
-		arg7.records[arg8] = tbl;
+		arg7.records[setting] = tbl;
 		local tbl2 = {"CanTouch", "CanCollide"};
 		for k, v2 in convert(tbl2) do
-			table.insert(tbl.connections, slot3:connect(arg8:GetPropertyChangedSignal(v2), function()
+			table.insert(tbl.connections, slot3:connect(setting:GetPropertyChangedSignal(v2), function()
 				if arg7.enabled[v] then
-					if arg7.records[arg8] == tbl then
-						if arg8[v2] then
-							arg8[v2] = false;
+					if arg7.records[setting] == tbl then
+						if setting[v2] then
+							setting[v2] = false;
 						end;
 					end;
 				end;
 			end));
-			arg8[v2] = false;
+			setting[v2] = false;
 		end;
 	end;
 end
@@ -7215,8 +7215,8 @@ local function getRocketModel(env)
 	local instance = env[2];
 	local slot3 = env[3];
 	local callback = env[4];
-	return function(arg, arg2)
-		if not(arg) then
+	return function(setting, arg)
+		if not(setting) then
 			return nil;
 		end;
 		if slot1[5][slot1[4]] == nil then
@@ -7228,16 +7228,16 @@ local function getRocketModel(env)
 			slot1[5][slot1[4]] = ok and type(result) == "table" and type(result.GetRocketModel) == "function" and result or false;
 		end;
 		if slot1[5][slot1[4]] then
-			local ok, result = pcall(slot1[5][slot1[4]].GetRocketModel, arg, arg2);
+			local ok, result = pcall(slot1[5][slot1[4]].GetRocketModel, setting, arg);
 			if ok then
 				if callback(result) == "Instance" then
 					return result.Name;
 				end;
 			end;
 		end;
-		arg = if arg:IsA("ObjectValue") then arg.Value else arg;
-		arg2 = callback(arg) == "Instance" and arg.Name or nil;
-		return arg2;
+		setting = if setting:IsA("ObjectValue") then setting.Value else setting;
+		arg = callback(setting) == "Instance" and setting.Name or nil;
+		return arg;
 	end;
 end
 
@@ -7296,7 +7296,7 @@ local function started(arg, env, arg2, arg3, arg4)
 	local thePlayer = env[11];
 	local vector3 = env[12];
 	local vector32 = env[13];
-	return function(arg5, arg6)
+	return function(arg5, part)
 		local v2 = convert(arg5);
 		if#v2 == 0 then
 			return false;
@@ -7313,7 +7313,7 @@ local function started(arg, env, arg2, arg3, arg4)
 		local TKStreamMode, n, v3, flag, v4 = getSetting("TKStreamMode", "Smart"), math.clamp(math.floor(getSetting("TKStreamParallel", 4)), 1, 8), math.clamp(getSetting("TKStreamTimeout", 2.5), 0.5, 5), false;
 		local n2, v5 = 0;
 		for k, v6 in convert2(v2) do
-			local wide, v7 = arg6 ~= nil and (TKStreamMode == "Teleport" or TKStreamMode == "Smart" and v6.Wide), slot5[v6.Name];
+			local wide, v7 = part ~= nil and (TKStreamMode == "Teleport" or TKStreamMode == "Smart" and v6.Wide), slot5[v6.Name];
 			v7 = if v7 and v6.Live and (v7.Done or arg5 - v7.Started > 3) then if (v7.Pos - v6.Pos).Magnitude > 120 then nil else if arg5 - v7.Started > 2.5 then nil else v7 else v7;
 			if v7 then
 				k = nil;
@@ -7370,15 +7370,15 @@ local function started(arg, env, arg2, arg3, arg4)
 		theStreaming.State = "Loading: " .. v5.Name .. (n > 1 and " +" .. n - 1 or "");
 		if v4 then
 			if not(theStreaming.StreamOrigin) then
-				theStreaming.StreamOrigin = arg6.CFrame;
+				theStreaming.StreamOrigin = part.CFrame;
 			end;
 			n = math.clamp(getSetting("TKStreamHeight", 60), 0, 500);
 			theStreaming.StreamHold = vector3.new(v4.Pos + vector32.new(0, n, 0));
 		end;
 		if theStreaming.StreamHold then
-			if arg6 then
-				arg6.CFrame = theStreaming.StreamHold;
-				arg6.AssemblyLinearVelocity = vector32.zero;
+			if part then
+				part.CFrame = theStreaming.StreamHold;
+				part.AssemblyLinearVelocity = vector32.zero;
 			end;
 		end;
 		return true;
@@ -7996,16 +7996,16 @@ local function cameraGeneration(env, arg, arg2)
 		theCameraBound.CameraGeneration = theCameraBound.CameraGeneration + 1;
 		local cameraGeneration2 = theCameraBound.CameraGeneration;
 		theCameraBound.CameraBound = true;
-		slot12[5][slot12[4]] = slot9:connect(theMouseBehavior.InputBegan, function(arg3, arg4)
-			if arg4 then
+		slot12[5][slot12[4]] = slot9:connect(theMouseBehavior.InputBegan, function(part, arg3)
+			if arg3 then
 				return;
 			elseif cameraGeneration2 ~= theCameraBound.CameraGeneration then
 				return;
 			elseif not(theCameraBound.CameraBound) then
 				return;
 			end;
-			if arg3.UserInputType == Enum.UserInputType.Touch then
-				slot10[5][slot10[4]][arg3] = arg3.Position;
+			if part.UserInputType == Enum.UserInputType.Touch then
+				slot10[5][slot10[4]][part] = part.Position;
 				slot11[5][slot11[4]] = nil;
 			end;
 		end);
@@ -8015,22 +8015,22 @@ local function cameraGeneration(env, arg, arg2)
 				slot11[5][slot11[4]] = nil;
 			end;
 		end);
-		slot15[5][slot15[4]] = slot9:connect(theMouseBehavior.InputChanged, function(arg3, arg4)
-			if arg4 then
+		slot15[5][slot15[4]] = slot9:connect(theMouseBehavior.InputChanged, function(part2, arg3)
+			if arg3 then
 				return;
 			elseif cameraGeneration2 ~= theCameraBound.CameraGeneration then
 				return;
 			elseif not(theCameraBound.CameraBound) then
 				return;
 			end;
-			if arg3.UserInputType == Enum.UserInputType.MouseMovement then
-				theCameraBound.CameraYaw = theCameraBound.CameraYaw - arg3.Delta.X * 0.004;
-				theCameraBound.CameraPitch = math.clamp(theCameraBound.CameraPitch - arg3.Delta.Y * 0.004, -1.15, 1.05);
-			elseif arg3.UserInputType == Enum.UserInputType.MouseWheel then
-				theCameraBound.CameraDistance = math.clamp(theCameraBound.CameraDistance - arg3.Position.Z * 3, 10, 45);
-			elseif arg3.UserInputType == Enum.UserInputType.Touch then
-				arg4 = slot10[5][slot10[4]][arg3];
-				slot10[5][slot10[4]][arg3] = arg3.Position;
+			if part2.UserInputType == Enum.UserInputType.MouseMovement then
+				theCameraBound.CameraYaw = theCameraBound.CameraYaw - part2.Delta.X * 0.004;
+				theCameraBound.CameraPitch = math.clamp(theCameraBound.CameraPitch - part2.Delta.Y * 0.004, -1.15, 1.05);
+			elseif part2.UserInputType == Enum.UserInputType.MouseWheel then
+				theCameraBound.CameraDistance = math.clamp(theCameraBound.CameraDistance - part2.Position.Z * 3, 10, 45);
+			elseif part2.UserInputType == Enum.UserInputType.Touch then
+				arg3 = slot10[5][slot10[4]][part2];
+				slot10[5][slot10[4]][part2] = part2.Position;
 				local tbl, magnitude2 = {}, slot10[5][slot10[4]];
 				for k, v in convert(magnitude2) do
 					if k.UserInputState ~= Enum.UserInputState.End then
@@ -8043,8 +8043,8 @@ local function cameraGeneration(env, arg, arg2)
 						theCameraBound.CameraDistance = math.clamp(theCameraBound.CameraDistance - (magnitude2 - slot11[5][slot11[4]]) * 0.055, 10, 45);
 					end;
 					slot11[5][slot11[4]] = magnitude2;
-				elseif arg4 then
-					local n = arg3.Position - arg4;
+				elseif arg3 then
+					local n = part2.Position - arg3;
 					theCameraBound.CameraYaw = theCameraBound.CameraYaw - n.X * 0.006;
 					theCameraBound.CameraPitch = math.clamp(theCameraBound.CameraPitch - n.Y * 0.006, -1.15, 1.05);
 					slot11[5][slot11[4]] = nil;
@@ -8347,10 +8347,10 @@ end
 -- [15395]
 local function personalFaction(arg, arg2, env)
 	local convert = env[1];
-	return function(arg3)
-		local personalFactionData = arg3:FindFirstChild("PersonalFactionData");
-		arg3 = personalFactionData and (personalFactionData:FindFirstChild("PersonalFaction"));
-		personalFactionData = arg3 and arg3.Value ~= "" and convert(arg3.Value) or nil;
+	return function(setting)
+		local personalFactionData = setting:FindFirstChild("PersonalFactionData");
+		setting = personalFactionData and (personalFactionData:FindFirstChild("PersonalFaction"));
+		personalFactionData = setting and setting.Value ~= "" and convert(setting.Value) or nil;
 		return personalFactionData;
 	end;
 end
@@ -8913,7 +8913,7 @@ local function keepAt(arg, env, arg2)
 	local theKeepAt = env[2];
 	local callback = env[3];
 	local callback2 = env[4];
-	return function(arg3)
+	return function(part)
 		local v2 = v.clock();
 		if v2 - theKeepAt.KeepAt < 2 then
 			return;
@@ -8921,13 +8921,13 @@ local function keepAt(arg, env, arg2)
 		local v3, v4 = callback();
 		if v4 then
 			if not(theKeepAt.HardVoided) then
-				if (v4.Position - arg3.Position).Magnitude < 300 then
+				if (v4.Position - part.Position).Magnitude < 300 then
 					return;
 				end;
 			end;
 		end;
 		theKeepAt.KeepAt = v2;
-		callback2(arg3.Position, 2);
+		callback2(part.Position, 2);
 	end;
 end
 
@@ -9071,17 +9071,17 @@ end
 
 -- [614]
 local function promptPart(arg)
-	return function(arg2)
-		local promptPart2 = arg2 and (arg2:FindFirstChild("PromptPart"));
+	return function(object)
+		local promptPart2 = object and (object:FindFirstChild("PromptPart"));
 		return promptPart2 and (promptPart2:FindFirstChildWhichIsA("ProximityPrompt"));
 	end;
 end
 
 -- [14108]
 local function boatPivot(arg, arg2, arg3)
-	return function(arg4)
-		local body, functionality, seats = arg4:FindFirstChild("Body"), arg4:FindFirstChild("Functionality"), arg4:FindFirstChild("Seats");
-		return body and body:FindFirstChild("TargetPart") or functionality and (functionality:FindFirstChild("TargetPart") or functionality:FindFirstChild("Engine")) or seats and (seats:FindFirstChild("DriversSeat")) or arg4:FindFirstChild("MainPart") or arg4:FindFirstChild("TargetPart") or arg4:FindFirstChild("BoatPivot");
+	return function(object)
+		local body, functionality, seats = object:FindFirstChild("Body"), object:FindFirstChild("Functionality"), object:FindFirstChild("Seats");
+		return body and body:FindFirstChild("TargetPart") or functionality and (functionality:FindFirstChild("TargetPart") or functionality:FindFirstChild("Engine")) or seats and (seats:FindFirstChild("DriversSeat")) or object:FindFirstChild("MainPart") or object:FindFirstChild("TargetPart") or object:FindFirstChild("BoatPivot");
 	end;
 end
 
@@ -9235,23 +9235,23 @@ local function aCS(env, arg, arg2, arg3)
 	local instance = env[1];
 	local slot2 = env[2];
 	local slot3 = env[3];
-	return function(arg4)
+	return function(object)
 		local configurations = instance:FindFirstChild("Configurations");
 		local acsGuns = configurations and (configurations:FindFirstChild("ACS_Guns"));
-		configurations = acsGuns and acsGuns:FindFirstChild(arg4.Name);
-		arg4 = configurations and (configurations:FindFirstChild("Settings"));
-		if arg4 then
-			if not(arg4:IsA("ModuleScript")) then
+		configurations = acsGuns and acsGuns:FindFirstChild(object.Name);
+		object = configurations and (configurations:FindFirstChild("Settings"));
+		if object then
+			if not(object:IsA("ModuleScript")) then
 				return nil;
 			end;
 		else
 			return nil;
 		end;
-		configurations = slot2[arg4];
+		configurations = slot2[object];
 		if configurations then
 			return configurations;
 		end;
-		acsGuns, configurations = pcall(slot3, arg4);
+		acsGuns, configurations = pcall(slot3, object);
 		if acsGuns then
 			if type(configurations) ~= "table" then
 				return nil;
@@ -9259,7 +9259,7 @@ local function aCS(env, arg, arg2, arg3)
 		else
 			return nil;
 		end;
-		slot2[arg4] = configurations;
+		slot2[object] = configurations;
 		return configurations;
 	end;
 end
@@ -9277,17 +9277,17 @@ end
 local function findFirstAncestorOfClass(arg, arg2, arg3, env, arg4, arg5)
 	local convert = env[1];
 	local slot2 = env[2];
-	return function(arg6, arg7)
-		if convert(arg7) ~= "Instance" then
+	return function(arg6, object)
+		if convert(object) ~= "Instance" then
 			return false;
-		elseif not(arg7.Parent) then
+		elseif not(object.Parent) then
 			return false;
 		end;
-		local model2 = (arg7:FindFirstAncestorOfClass("Model"));
+		local model2 = (object:FindFirstAncestorOfClass("Model"));
 		while model2 do
-			arg7 = slot2:GetPlayerFromCharacter(model2);
-			if arg7 then
-				return arg6:isPlayerLoading(arg7, model2);
+			object = slot2:GetPlayerFromCharacter(model2);
+			if object then
+				return arg6:isPlayerLoading(object, model2);
 			end;
 			model2 = (model2:FindFirstAncestorOfClass("Model"));
 		end;
@@ -9444,11 +9444,11 @@ local function descendantAdded(env, arg, arg2)
 		if not(arg3) then
 			return;
 		end;
-		local function fn21(arg4)
-			if arg4:IsA("BasePart") then
-				slot6[arg4] = true;
-				if slot5[arg4] == nil then
-					slot5[arg4] = arg4.CanCollide;
+		local function fn21(object)
+			if object:IsA("BasePart") then
+				slot6[object] = true;
+				if slot5[object] == nil then
+					slot5[object] = object.CanCollide;
 				end;
 			end;
 		end;
@@ -9539,12 +9539,12 @@ local function folder(env, arg)
 	local task = env[1];
 	local callback = env[2];
 	local slot3 = env[3];
-	return function(arg2)
-		if arg2:IsA("Model") then
-			if arg2.Parent then
-				if arg2.Parent:IsA("Folder") then
+	return function(object)
+		if object:IsA("Model") then
+			if object.Parent then
+				if object.Parent:IsA("Folder") then
 					task.wait(0.05);
-					callback(arg2, slot3);
+					callback(object, slot3);
 				end;
 			end;
 		end;
@@ -9769,8 +9769,8 @@ end
 
 -- [1952]
 local function forceFieldCustom(arg)
-	return function(arg2)
-		return arg2:FindFirstChild("ForceFieldCustom") and arg2:FindFirstChild("Torso") or arg2;
+	return function(object)
+		return object:FindFirstChild("ForceFieldCustom") and object:FindFirstChild("Torso") or object;
 	end;
 end
 
@@ -9915,26 +9915,26 @@ local function diagnosticFailure(env, arg)
 	local vector3 = env[7];
 	local callback2 = env[8];
 	local v = env[9];
-	return function(ctx, arg2, arg3, arg4)
+	return function(ctx, arg2, arg3, object)
 		local v2 = slot1[arg2];
-		ctx:diagnosticTarget(arg2, arg4, "Pickup " .. arg3);
+		ctx:diagnosticTarget(arg2, object, "Pickup " .. arg3);
 		local character2 = player.Character;
 		local generation2 = ctx.generation;
 		local function fn24()
 			local v3 = theHeldModel.heldModel(arg3);
-			return v3 == arg4;
+			return v3 == object;
 		end;
 		local function fn25()
-			local flag = arg4.Parent ~= nil and not arg4:GetAttribute("Claimed") and theHeldModel.heldJob() == nil;
+			local flag = object.Parent ~= nil and not object:GetAttribute("Claimed") and theHeldModel.heldJob() == nil;
 			return flag;
 		end;
 		local function fn26()
-			local flag = arg4.Parent ~= nil and theHeldModel.heldJob() == nil;
+			local flag = object.Parent ~= nil and theHeldModel.heldJob() == nil;
 			return flag;
 		end;
 		local v3 = callback(v2 and v2.attempts or "AirDropMaxAttempts", 3, 1, 10);
 		for i = 1, v3, 1 do
-			ctx:diagnosticTarget(arg2, arg4, "Pickup " .. arg3, i);
+			ctx:diagnosticTarget(arg2, object, "Pickup " .. arg3, i);
 			if fn24() then
 				ctx.carryOwner[arg3] = arg2;
 				return true;
@@ -9946,7 +9946,7 @@ local function diagnosticFailure(env, arg)
 			else
 				return false;
 			end;
-			local v4 = theHeldModel.pickupPrompt(arg4);
+			local v4 = theHeldModel.pickupPrompt(object);
 			v2 = v4 and convert(v4.Parent);
 			if not v4 or not v2 then
 				ctx:diagnosticFailure(arg2, "Pickup prompt missing or target unloaded");
@@ -9954,7 +9954,7 @@ local function diagnosticFailure(env, arg)
 			end;
 			ctx:status(arg2, "Collecting " .. arg3 .. " (" .. i .. ")");
 			local v5 = math.min(3, v4.MaxActivationDistance * 0.5);
-			if not(theHeldModel.travelTo(v2 + vector3.new(0, v5, 0), {owner = arg2, loadedTarget = arg4, shouldRun = fn25})) then
+			if not(theHeldModel.travelTo(v2 + vector3.new(0, v5, 0), {owner = arg2, loadedTarget = object, shouldRun = fn25})) then
 				if fn24() then
 					ctx.carryOwner[arg3] = arg2;
 					return true;
@@ -9967,12 +9967,12 @@ local function diagnosticFailure(env, arg)
 				v8:UnequipTools();
 			end;
 			local function fn27()
-				v4 = theHeldModel.pickupPrompt(arg4);
+				v4 = theHeldModel.pickupPrompt(object);
 				local flag = v4 and theHeldModel.alignTarget(v4.Parent, arg2, character2, generation2, v5, fn26) or false;
 				return flag;
 			end;
 			local function fn28()
-				v4 = theHeldModel.pickupPrompt(arg4);
+				v4 = theHeldModel.pickupPrompt(object);
 				local enabled2 = fn24() or v4 ~= nil and v4.Parent ~= nil and v4.Enabled;
 				return enabled2;
 			end;
@@ -9991,7 +9991,7 @@ local function diagnosticFailure(env, arg)
 			end;
 			ctx:diagnosticFailure(arg2, "Pickup not confirmed in carried inventory");
 		end;
-		ctx.failures[arg4] = v.clock() + 20;
+		ctx.failures[object] = v.clock() + 20;
 		ctx:status(arg2, "Pickup unconfirmed; target cooling down");
 		return false;
 	end;
@@ -10344,15 +10344,15 @@ end
 
 -- [6055]
 local function cannons(arg, arg2)
-	return function(arg3, arg4, arg5)
-		local allSettings2 = arg3.cannons[arg5];
+	return function(arg3, arg4, object)
+		local allSettings2 = arg3.cannons[object];
 		if allSettings2 ~= nil then
 			return allSettings2 or nil;
 		end;
-		allSettings2 = arg4.allSettings and arg4.allSettings[arg5];
-		arg4 = type(allSettings2) == "table" and not allSettings2.BeamFire and not arg5:FindFirstChild("RocketSettings") and type(allSettings2.BulletSpeed) == "number" and type(allSettings2.OverheatCount) == "number" and allSettings2.OverheatCount <= 3;
-		arg3.cannons[arg5] = arg4 and {gun = arg5, settings = allSettings2, charged = allSettings2.Charged == true} or false;
-		return arg3.cannons[arg5] or nil;
+		allSettings2 = arg4.allSettings and arg4.allSettings[object];
+		arg4 = type(allSettings2) == "table" and not allSettings2.BeamFire and not object:FindFirstChild("RocketSettings") and type(allSettings2.BulletSpeed) == "number" and type(allSettings2.OverheatCount) == "number" and allSettings2.OverheatCount <= 3;
+		arg3.cannons[object] = arg4 and {gun = object, settings = allSettings2, charged = allSettings2.Charged == true} or false;
+		return arg3.cannons[object] or nil;
 	end;
 end
 
@@ -10504,30 +10504,30 @@ local function forceField(env, arg, arg2)
 	local callback = env[6];
 	local callback2 = env[7];
 	local convert3 = env[8];
-	return function(arg3, instance, arg4)
-		if slot1:isPlayerLoading(arg3, instance) then
+	return function(part, instance, arg3)
+		if slot1:isPlayerLoading(part, instance) then
 			return "Loading";
 		end;
 		if getSetting("Friends") then
-			if convert(arg3) then
+			if convert(part) then
 				return "Friend";
 			end;
 		end;
 		if getSetting("Faction") then
-			if convert2(arg3) then
+			if convert2(part) then
 				return "Faction";
 			end;
 		end;
 		if getSetting("Team") then
 			if theTeam.Team then
-				if arg3.Team == theTeam.Team then
+				if part.Team == theTeam.Team then
 					return "Team";
 				end;
 			end;
 		end;
-		arg3 = instance:FindFirstChild("HumanoidRootPart");
-		if arg3 then
-			if callback(arg3.Position) then
+		part = instance:FindFirstChild("HumanoidRootPart");
+		if part then
+			if callback(part.Position) then
 				if getSetting("Base Shield") then
 					return "Base Shield";
 				elseif callback2() then
@@ -10546,20 +10546,20 @@ local function forceField(env, arg, arg2)
 			end;
 		end;
 		if getSetting("Vehicle") then
-			if arg4.SeatPart then
+			if arg3.SeatPart then
 				return "In Vehicle";
 			end;
 		end;
 		if getSetting("Void") then
-			if arg3 then
-				if arg3.Position.Magnitude > 900000000 then
+			if part then
+				if part.Position.Magnitude > 900000000 then
 					return "In Void";
 				end;
 			end;
 		end;
 		if getSetting("Base Shield") then
-			if arg3 then
-				if callback(arg3.Position) then
+			if part then
+				if callback(part.Position) then
 					return "Base Shield";
 				end;
 			end;
@@ -10594,49 +10594,49 @@ local function spawner(env, arg, arg2)
 	local theName = env[13];
 	local theSeatSince = env[14];
 	local convert2 = env[15];
-	return function(arg3, arg4, arg5)
+	return function(arg3, object, part)
 		if slot1[arg3] then
 			if slot1[arg3].remote then
 				local remote2 = slot1[arg3].remote;
-				return callback(remote2, arg5);
+				return callback(remote2, part);
 			end;
 		end;
-		local v2, v3 = callback2(arg3, arg4, arg5);
+		local v2, v3 = callback2(arg3, object, part);
 		if not(v2) then
 			return nil, v3;
 		end;
 		local v4 = slot1[arg3];
-		arg4, v3, arg5 = convert(function(arg6)
-			return arg6.ActionText == "Spawn" and arg6.ObjectText == v4.spawner;
+		object, v3, part = convert(function(arg4)
+			return arg4.ActionText == "Spawn" and arg4.ObjectText == v4.spawner;
 		end), callback3();
-		if not arg4 then
+		if not object then
 			return nil, "no " .. v4.spawner .. " spawner in your base";
 		end;
-		if not arg5 then
+		if not part then
 			return nil, "no character";
 		end;
 		callback4();
-		arg5 = nil;
-		arg5, arg5 = callback3();
-		if not arg5 then
+		part = nil;
+		part, part = callback3();
+		if not part then
 			return nil, "no character";
 		end;
-		arg5.CFrame = vector3.new(arg4.Parent.Position + vector32.new(0, 3, 0));
+		part.CFrame = vector3.new(object.Parent.Position + vector32.new(0, 3, 0));
 		task.wait(0.4);
-		fireproximityprompt(arg4);
+		fireproximityprompt(object);
 		task.wait(0.4);
 		callback5().Mount.SpawnMount:Fire(v2.name);
-		arg4 = v.clock() + 5;
+		object = v.clock() + 5;
 		while true do
 			task.wait(0.1);
-			arg5 = callback6({arg3}, theName.Name);
-			if arg5 then
+			part = callback6({arg3}, theName.Name);
+			if part then
 				task.wait(0.3);
-				theSeatSince.seatSince = convert2(arg5) and v.clock() or nil;
-				return arg5;
+				theSeatSince.seatSince = convert2(part) and v.clock() or nil;
+				return part;
 			end;
 			local v5 = v.clock();
-			if v5 > arg4 then
+			if v5 > object then
 				break;
 			end;
 		end;
@@ -11057,7 +11057,7 @@ local function ceil(env, arg)
 	local getSetting = env[2];
 	local callback = env[3];
 	local callback2 = env[4];
-	return function(arg2, arg3, arg4, arg5, arg6)
+	return function(arg2, arg3, arg4, arg5, humanoid)
 		local flag, TKKillMethod, n = math.max(1, math.floor(getSetting("TKMaxShots", 4))), getSetting("TKKillMethod", "Until Dead"), callback(arg3, arg5);
 		if n <= 0 then
 			return false, 0;
@@ -11067,7 +11067,7 @@ local function ceil(env, arg)
 			n2 = 1;
 		else
 			if TKKillMethod == "Until Dead" then
-				local health2 = arg6 and arg6.Health or 100;
+				local health2 = humanoid and humanoid.Health or 100;
 				n2 = math.min(flag, math.max(1, math.ceil(health2 / n)));
 			else
 				n2 = flag;
@@ -11075,8 +11075,8 @@ local function ceil(env, arg)
 		end;
 		flag, n = false, 0;
 		for i = 1, n2, 1 do
-			if arg6 then
-				if arg6.Health <= 0 then
+			if humanoid then
+				if humanoid.Health <= 0 then
 					if TKKillMethod ~= "Overkill" then
 						break;
 					end;
@@ -11187,29 +11187,29 @@ local function explosionSettings(arg, env, arg2)
 	local slot2 = env[2];
 	local convert = env[3];
 	local callback = env[4];
-	return function(arg3)
-		if slot1[arg3] ~= nil then
-			local v = slot1[arg3] or nil;
+	return function(object)
+		if slot1[object] ~= nil then
+			local v = slot1[object] or nil;
 			return v;
 		end;
-		local rocketSettings = arg3:FindFirstChild("RocketSettings") or arg3:FindFirstChild("Settings");
+		local rocketSettings = object:FindFirstChild("RocketSettings") or object:FindFirstChild("Settings");
 		if rocketSettings then
 			if not(rocketSettings:IsA("ModuleScript")) then
-				slot1[arg3] = false;
+				slot1[object] = false;
 				return nil;
 			end;
 		else
-			slot1[arg3] = false;
+			slot1[object] = false;
 			return nil;
 		end;
 		local ok, result = pcall(slot2, rocketSettings);
 		if ok then
 			if type(result) ~= "table" then
-				slot1[arg3] = false;
+				slot1[object] = false;
 				return nil;
 			end;
 		else
-			slot1[arg3] = false;
+			slot1[object] = false;
 			return nil;
 		end;
 		rocketSettings = type(result.ExplosionSettings) == "table" and result.ExplosionSettings or {};
@@ -11219,7 +11219,7 @@ local function explosionSettings(arg, env, arg2)
 		end;
 		ok = {settings = result, radius = callback(impact.Radius) or 0, damage = n, hdm = callback(result.HumanoidDamageMultiplier) or 1, amount = callback(result.RocketAmount) or 1};
 		ok.score = ok.damage * 100 + ok.radius;
-		slot1[arg3] = ok;
+		slot1[object] = ok;
 		return ok;
 	end;
 end
@@ -11406,25 +11406,25 @@ end
 -- [9503]
 local function createWeld(arg, env)
 	local convert = env[1];
-	return function(parent2, arg2, arg3)
-		local handle = arg3:FindFirstChild("Handle");
+	return function(object, arg2, object2)
+		local handle = object2:FindFirstChild("Handle");
 		if handle then
 			if not(handle:IsA("BasePart")) then
-				arg3.Parent = parent2;
+				object2.Parent = object;
 				return false;
 			end;
 		else
-			arg3.Parent = parent2;
+			object2.Parent = object;
 			return false;
 		end;
 		handle.CanCollide = false;
 		handle.CanTouch = false;
 		handle.Massless = true;
 		local ok = pcall(function()
-			arg2:AddAccessory(arg3);
+			arg2:AddAccessory(object2);
 		end);
-		if arg3.Parent ~= parent2 then
-			arg3.Parent = parent2;
+		if object2.Parent ~= object then
+			object2.Parent = object;
 		end;
 		local accessoryWeld = handle:FindFirstChild("AccessoryWeld");
 		if accessoryWeld then
@@ -11436,7 +11436,7 @@ local function createWeld(arg, env)
 		if not accessoryWeld then
 			return ok;
 		end;
-		local v = parent2:FindFirstChild(accessoryWeld.Name, true);
+		local v = object:FindFirstChild(accessoryWeld.Name, true);
 		if v then
 			if not(v:IsA("Attachment")) then
 				return ok;
@@ -11816,8 +11816,8 @@ end
 local function characterFindFirstChild(env)
 	local slot1 = env[1];
 	local slot2 = env[2];
-	return function(arg)
-		local flag = arg ~= slot1 and not slot2:isPlayerLoading(arg) and arg.Character ~= nil and arg.Character:FindFirstChild("HumanoidRootPart") ~= nil;
+	return function(player)
+		local flag = player ~= slot1 and not slot2:isPlayerLoading(player) and player.Character ~= nil and player.Character:FindFirstChild("HumanoidRootPart") ~= nil;
 		return flag;
 	end;
 end
@@ -11837,18 +11837,18 @@ local function failed(env, arg)
 	local theAlive = env[8];
 	local player = env[9];
 	local v = env[10];
-	return function(parent2)
-		if callback(parent2) then
-			if slot2[parent2] then
+	return function(object)
+		if callback(object) then
+			if slot2[object] then
 				return;
-			elseif callback2(parent2) ~= false then
+			elseif callback2(object) ~= false then
 				return;
 			end;
 		else
 			return;
 		end;
 		if type(slot4) == "function" then
-			local ok, result = pcall(slot4, parent2);
+			local ok, result = pcall(slot4, object);
 			if ok then
 				if type(result) ~= "thread" then
 					return;
@@ -11859,28 +11859,28 @@ local function failed(env, arg)
 				return;
 			end;
 		end;
-		local fireModuleClient = parent2:FindFirstChild("FireModuleClient");
+		local fireModuleClient = object:FindFirstChild("FireModuleClient");
 		if not fireModuleClient or not fireModuleClient:IsA("ModuleScript") then
 			return;
 		end;
-		slot2[parent2] = true;
+		slot2[object] = true;
 		local tbl;
 		local ok, result = pcall(function()
 			local clone = fireModuleClient:Clone();
 			assert(clone, "FireModuleClient clone unavailable");
 			clone.Name = "NobulemACSFireModule";
-			clone.Parent = parent2;
-			tbl = {acs = parent2, original = fireModuleClient, replacement = clone};
-			slot5[parent2] = tbl;
+			clone.Parent = object;
+			tbl = {acs = object, original = fireModuleClient, replacement = clone};
+			slot5[object] = tbl;
 			assert(type((convert(clone))) == "table", "FireModuleClient returned no weapon module");
-			if not(callback(parent2)) then
+			if not(callback(object)) then
 				error("character changed during ACS recovery");
 			end;
 			tbl.disabled = true;
-			parent2.Enabled = false;
+			object.Enabled = false;
 			task.wait(0.2);
 			if theAlive.alive then
-				if parent2.Parent ~= player.Character then
+				if object.Parent ~= player.Character then
 					error("ACS recovery cancelled");
 				end;
 			else
@@ -11889,17 +11889,17 @@ local function failed(env, arg)
 			fireModuleClient.Parent = nil;
 			tbl.swapped = true;
 			clone.Name = "FireModuleClient";
-			parent2.Enabled = true;
+			object.Enabled = true;
 			tbl.disabled = false;
 			clone = v.clock() + 10;
 			while true do
 				task.wait(0.1);
-				local flag = callback2(parent2) == true or not callback(parent2) or v.clock() >= clone;
+				local flag = callback2(object) == true or not callback(object) or v.clock() >= clone;
 				if flag then
 					break;
 				end;
 			end;
-			assert(callback(parent2) and callback2(parent2) == true, "ACS did not finish restarting");
+			assert(callback(object) and callback2(object) == true, "ACS did not finish restarting");
 			tbl.committed = true;
 			theRecovered.Recovered = theRecovered.Recovered + 1;
 		end);
@@ -11911,7 +11911,7 @@ local function failed(env, arg)
 			theRecovered.LastError = callback3(result);
 			warn("[War Tycoon] Delta weapon recovery failed: " .. callback3(result));
 		end;
-		slot5[parent2] = nil;
+		slot5[object] = nil;
 	end;
 end
 
@@ -12092,8 +12092,8 @@ end
 -- [9227]
 local function personalFactionData(arg, env, arg2)
 	local instance = env[1];
-	return function(arg3)
-		local personalFactionData2, personalFactionData3 = instance:FindFirstChild("PersonalFactionData"), arg3:FindFirstChild("PersonalFactionData");
+	return function(object)
+		local personalFactionData2, personalFactionData3 = instance:FindFirstChild("PersonalFactionData"), object:FindFirstChild("PersonalFactionData");
 		personalFactionData2, personalFactionData3 = personalFactionData2 and (personalFactionData2:FindFirstChild("PersonalFaction")), personalFactionData3 and (personalFactionData3:FindFirstChild("PersonalFaction"));
 		if personalFactionData2 then
 			if not(personalFactionData3) then
@@ -12151,8 +12151,8 @@ local function filterDescendantsInstances(env, arg, arg2, arg3)
 	local math = env[5];
 	local theAngles = env[6];
 	local slot7 = env[7];
-	return function(arg4, arg5, arg6)
-		local lookVector = arg5.CFrame.LookVector;
+	return function(arg4, part, arg5)
+		local lookVector = part.CFrame.LookVector;
 		local unit, raycastParams = vector3.new(lookVector.X, 0, lookVector.Z).Unit, RaycastParams.new();
 		raycastParams.FilterDescendantsInstances = callback();
 		local raycastParams2, filterDescendantsInstances2 = RaycastParams.new(), {};
@@ -12162,18 +12162,18 @@ local function filterDescendantsInstances(env, arg, arg2, arg3)
 			end;
 		end;
 		raycastParams2.FilterDescendantsInstances = filterDescendantsInstances2;
-		arg6 = math.max(arg6, 60);
-		lookVector = {arg6, arg6 + 30, arg6 + 70, arg6 + 120};
+		arg5 = math.max(arg5, 60);
+		lookVector = {arg5, arg5 + 30, arg5 + 70, arg5 + 120};
 		for k, v in callback2(lookVector) do
 			k = {0, 15, -15, 30, -30, 45, -45, 60, -60};
 			for k2, v2 in callback2(k) do
 				k2 = theAngles.Angles(0, math.rad(v2), 0):VectorToWorldSpace(unit);
-				v2 = arg5.Position + k2 * v;
-				k2 = slot7:Raycast(vector3.new(v2.X, arg5.Position.Y + 40, v2.Z), vector3.new(0, -120, 0), raycastParams);
+				v2 = part.Position + k2 * v;
+				k2 = slot7:Raycast(vector3.new(v2.X, part.Position.Y + 40, v2.Z), vector3.new(0, -120, 0), raycastParams);
 				if k2 then
 					if k2.Material ~= Enum.Material.Water then
 						v2 = k2.Position + vector3.new(0, 3, 0);
-						filterDescendantsInstances2 = slot7:Raycast(arg5.Position, v2 - arg5.Position, raycastParams2);
+						filterDescendantsInstances2 = slot7:Raycast(part.Position, v2 - part.Position, raycastParams2);
 						if filterDescendantsInstances2 then
 							if (filterDescendantsInstances2.Position - v2).Magnitude < 4 then
 								if not(filterDescendantsInstances2.Instance:IsDescendantOf(arg4)) then
@@ -12277,7 +12277,7 @@ local function hits(env, arg)
 	local theSetIcon = env[21];
 	local task = env[22];
 	local slot23 = env[23];
-	return function(arg2, arg3, arg4, arg5)
+	return function(arg2, humanoid, arg3, arg4)
 		local enabled2 = arg2 ~= nil and theGun.Enabled and theRagebotHUD.RagebotHUD and theRagebotHUD.RagebotHUD.Value;
 		theEnabled.Enabled = enabled2;
 		if not(enabled2) then
@@ -12286,58 +12286,58 @@ local function hits(env, arg)
 		enabled2 = convert(arg2) == "table" and arg2.IsVehicle;
 		if enabled2 then
 			textLabel.Text = arg2.Name;
-			textLabel2.Text = string.format("%.0f studs  |  %s  |  %s", arg5 or 0, string.lower(arg2.TargetType or "vehicle"), arg4 or "no gun");
+			textLabel2.Text = string.format("%.0f studs  |  %s  |  %s", arg4 or 0, string.lower(arg2.TargetType or "vehicle"), arg3 or "no gun");
 			theSize.Size = UDim2.new(1, 0, 1, 0);
 			theImageColor3.ImageColor3 = theScheme.Scheme.FontColor;
 		else
 			textLabel.Text = arg2.DisplayName .. " (@" .. arg2.Name .. ")";
-			textLabel2.Text = string.format("%.0f studs  |  %.0f hp  |  %s", arg5 or 0, arg3 and math.max(arg3.Health, 0) or 0, arg4 or "no gun");
+			textLabel2.Text = string.format("%.0f studs  |  %.0f hp  |  %s", arg4 or 0, humanoid and math.max(humanoid.Health, 0) or 0, arg3 or "no gun");
 			theImageColor3.ImageColor3 = vector3.new(1, 1, 1);
 			local n, n2 = 0, 100;
-			if arg3 then
-				n, n2 = (math.max(arg3.Health, 0)), math.max(arg3.MaxHealth, 1);
+			if humanoid then
+				n, n2 = (math.max(humanoid.Health, 0)), math.max(humanoid.MaxHealth, 1);
 			else
 			end;
 			local v = math.clamp(n / n2, 0, 1);
 			theSize.Size = UDim2.new(v, 0, 1, 0);
 		end;
-		arg5, arg4 = theGun.Gun and callback(theGun.Gun, theGun.GunSettings), {};
-		if arg5 then
+		arg4, arg3 = theGun.Gun and callback(theGun.Gun, theGun.GunSettings), {};
+		if arg4 then
 			if theGun.TargetPart then
-				local v, n = callback2(arg5, theGun.TargetPart), arg3 and math.max(arg3.Health, 1) or 100;
-				arg4[#arg4 + 1] = string.format("%.0f dmg/shot", v);
+				local v, n = callback2(arg4, theGun.TargetPart), humanoid and math.max(humanoid.Health, 1) or 100;
+				arg3[#arg3 + 1] = string.format("%.0f dmg/shot", v);
 				if v > 0 then
-					arg4[#arg4 + 1] = string.format("%d to kill", math.ceil(n / v));
+					arg3[#arg3 + 1] = string.format("%d to kill", math.ceil(n / v));
 				end;
-				if arg5.pellets > 1 then
-					arg4[#arg4 + 1] = arg5.pellets .. "x pellet";
+				if arg4.pellets > 1 then
+					arg3[#arg3 + 1] = arg4.pellets .. "x pellet";
 				end;
 			end;
 		end;
-		arg3 = theRagebotDamageMode.RagebotDamageMode and theRagebotDamageMode.RagebotDamageMode.Value;
-		if arg3 then
-			if arg3 ~= "Bullets" then
-				arg5 = theBestWeapon.BestWeapon();
-				if arg5 then
-					arg4[#arg4 + 1] = string.format("%s %.0f/%.0fr", arg5.name, arg5.damage, arg5.radius);
+		humanoid = theRagebotDamageMode.RagebotDamageMode and theRagebotDamageMode.RagebotDamageMode.Value;
+		if humanoid then
+			if humanoid ~= "Bullets" then
+				arg4 = theBestWeapon.BestWeapon();
+				if arg4 then
+					arg3[#arg3 + 1] = string.format("%s %.0f/%.0fr", arg4.name, arg4.damage, arg4.radius);
 				else
-					arg4[#arg4 + 1] = "no rocket source";
+					arg3[#arg3 + 1] = "no rocket source";
 				end;
 			end;
 		end;
 		if theGun.Hits > 0 then
-			arg4[#arg4 + 1] = theGun.Hits .. " hits";
+			arg3[#arg3 + 1] = theGun.Hits .. " hits";
 		end;
-		textLabel3.Text = table.concat(arg4, "  |  ");
-		arg3 = enabled2 and arg2.Model or arg2;
-		if slot19[5][slot19[4]] ~= arg3 then
-			slot19[5][slot19[4]] = arg3;
+		textLabel3.Text = table.concat(arg3, "  |  ");
+		humanoid = enabled2 and arg2.Model or arg2;
+		if slot19[5][slot19[4]] ~= humanoid then
+			slot19[5][slot19[4]] = humanoid;
 			theImageColor3.Image = "";
 			theImageColor3.ImageRectOffset = vector32.zero;
 			theImageColor3.ImageRectSize = vector32.zero;
 			if enabled2 then
-				arg4 = {Plane = "plane", Drone = "drone", APC = "plane", Vehicle = "car"};
-				theSetIcon.SetIcon(theImageColor3, arg4[arg2.TargetType] or "plane");
+				arg3 = {Plane = "plane", Drone = "drone", APC = "plane", Vehicle = "car"};
+				theSetIcon.SetIcon(theImageColor3, arg3[arg2.TargetType] or "plane");
 				return;
 			end;
 			task.spawn(function()
@@ -12474,25 +12474,25 @@ local function userInputState(env, arg)
 		arg2.touched = {};
 		arg2.touchFire = false;
 		arg2.touchController = touchController;
-		local function fn29(arg3, arg4, arg5)
-			if callback2(arg3) ~= "Instance" then
+		local function fn29(object, arg3, arg4)
+			if callback2(object) ~= "Instance" then
 				return;
-			elseif not(arg3:IsA("GuiObject")) then
+			elseif not(object:IsA("GuiObject")) then
 				return;
 			end;
-			table.insert(arg2.touchConnections, arg3.InputBegan:Connect(function(input)
-				if input.UserInputType ~= Enum.UserInputType.Touch then
+			table.insert(arg2.touchConnections, object.InputBegan:Connect(function(setting)
+				if setting.UserInputType ~= Enum.UserInputType.Touch then
 					return;
 				end;
-				arg4();
+				arg3();
 				local connection2;
 				local function fn30()
-					if input.UserInputState == Enum.UserInputState.End or input.UserInputState == Enum.UserInputState.Cancel then
+					if setting.UserInputState == Enum.UserInputState.End or setting.UserInputState == Enum.UserInputState.Cancel then
 						connection2:Disconnect();
-						arg5();
+						arg4();
 					end;
 				end;
-				connection2 = input:GetPropertyChangedSignal("UserInputState"):Connect(fn30);
+				connection2 = setting:GetPropertyChangedSignal("UserInputState"):Connect(fn30);
 				table.insert(arg2.touchConnections, connection2);
 			end));
 		end;
@@ -13416,15 +13416,15 @@ local function arrowSize(env, arg)
 	local theArrowRadius = env[2];
 	local getSetting = env[3];
 	local getSetting2 = env[4];
-	return function(arg2, arg3, arg4, arg5)
-		local v = arg3.CFrame:PointToObjectSpace(arg5);
-		arg5 = vector3.new(v.X, v.Z);
-		if arg5.Magnitude < 0.001 then
+	return function(arg2, part, arg3, arg4)
+		local v = part.CFrame:PointToObjectSpace(arg4);
+		arg4 = vector3.new(v.X, v.Z);
+		if arg4.Magnitude < 0.001 then
 			return;
 		end;
-		arg5 = arg5.Unit;
-		local n, n2, v2 = arg4 * 0.5 + arg5 * theArrowRadius.ArrowRadius, vector3.new(-arg5.Y, arg5.X) * theArrowRadius.ArrowSize * 0.5, getSetting(arg2, "arrow", "Triangle");
-		v2.PointA, v2.PointB, v2.PointC = n + arg5 * theArrowRadius.ArrowSize, n + n2, n - n2;
+		arg4 = arg4.Unit;
+		local n, n2, v2 = arg3 * 0.5 + arg4 * theArrowRadius.ArrowRadius, vector3.new(-arg4.Y, arg4.X) * theArrowRadius.ArrowSize * 0.5, getSetting(arg2, "arrow", "Triangle");
+		v2.PointA, v2.PointB, v2.PointC = n + arg4 * theArrowRadius.ArrowSize, n + n2, n - n2;
 		v2.Filled, v2.Color = true, getSetting2(arg2, "EnemyArrowColor");
 	end;
 end
@@ -13616,12 +13616,12 @@ end
 -- [11558]
 local function basicFactionData(arg, arg2, env, arg3)
 	local instance = env[1];
-	return function(arg4)
+	return function(object)
 		local factionSysRS = instance:FindFirstChild("FactionSysRS");
 		local factionData = factionSysRS and (factionSysRS:FindFirstChild("FactionData"));
-		factionSysRS = factionData and (factionData:FindFirstChild(arg4));
-		arg4 = factionSysRS and (factionSysRS:FindFirstChild("BasicFactionData"));
-		factionData, factionSysRS = arg4 and (arg4:FindFirstChild("FactionTag")), arg4 and (arg4:FindFirstChild("FactionName"));
+		factionSysRS = factionData and (factionData:FindFirstChild(object));
+		object = factionSysRS and (factionSysRS:FindFirstChild("BasicFactionData"));
+		factionData, factionSysRS = object and (object:FindFirstChild("FactionTag")), object and (object:FindFirstChild("FactionName"));
 		factionData, factionSysRS = factionData and factionData.Value ~= "" and factionData.Value or nil, factionSysRS and factionSysRS.Value ~= "" and factionSysRS.Value or nil;
 		if factionData then
 			if factionSysRS then
@@ -13879,10 +13879,10 @@ local function heat(env)
 					arg:setVehicle(nil);
 				end;
 			end);
-			arg:watch(instance.DescendantAdded, function(arg2)
-				if arg2:IsA("ModuleScript") then
+			arg:watch(instance.DescendantAdded, function(object)
+				if object:IsA("ModuleScript") then
 					task.defer(function()
-						arg:register(arg2, generation2);
+						arg:register(object, generation2);
 						arg:queue();
 					end);
 				end;
@@ -14058,12 +14058,12 @@ local function lookVector(env, arg, arg2)
 	local vector3 = env[1];
 	local callback = env[2];
 	local slot3 = env[3];
-	return function(arg3, arg4, arg5)
-		local lookVector2 = arg4.CFrame.LookVector;
-		local n, raycastParams = arg4.Position + vector3.new(lookVector2.X, 0, lookVector2.Z).Unit * arg5, RaycastParams.new();
+	return function(arg3, part, part2)
+		local lookVector2 = part.CFrame.LookVector;
+		local n, raycastParams = part.Position + vector3.new(lookVector2.X, 0, lookVector2.Z).Unit * part2, RaycastParams.new();
 		raycastParams.FilterDescendantsInstances = callback();
-		arg5 = slot3:Raycast(vector3.new(n.X, arg4.Position.Y + 6, n.Z), vector3.new(0, -60, 0), raycastParams);
-		lookVector2 = arg5 and arg5.Position or vector3.new(n.X, arg3:GetPivot().Position.Y - 2, n.Z);
+		part2 = slot3:Raycast(vector3.new(n.X, part.Position.Y + 6, n.Z), vector3.new(0, -60, 0), raycastParams);
+		lookVector2 = part2 and part2.Position or vector3.new(n.X, arg3:GetPivot().Position.Y - 2, n.Z);
 		return lookVector2;
 	end;
 end
@@ -14568,16 +14568,16 @@ end
 -- [13016]
 local function findFirstAncestor(arg, env, arg2, arg3)
 	local instance = env[1];
-	return function(arg4, instance2)
+	return function(object, instance2)
 		if not(instance2:IsA("BasePart")) then
 			return nil;
 		end;
-		local v = arg4.kinds[instance2.Name];
+		local v = object.kinds[instance2.Name];
 		if not(v) then
 			return nil;
 		end;
-		arg4 = instance:FindFirstChild("Tycoon");
-		local tycoons = arg4 and (arg4:FindFirstChild("Tycoons"));
+		object = instance:FindFirstChild("Tycoon");
+		local tycoons = object and (object:FindFirstChild("Tycoons"));
 		if tycoons ~= nil then
 			if instance2:IsDescendantOf(tycoons) then
 				if instance2:FindFirstAncestor("PurchasedObjects") ~= nil then
@@ -14654,33 +14654,33 @@ local function pause(env, arg, arg2)
 	local thePause = env[4];
 	local task = env[5];
 	local player = env[6];
-	return function(arg3, arg4, arg5, arg6)
-		if callback(arg4) then
+	return function(object, arg3, arg4, arg5)
+		if callback(arg3) then
 			return true;
 		end;
-		local n = v.clock() + (arg5 or 15);
-		slot3[arg3] = true;
+		local n = v.clock() + (arg4 or 15);
+		slot3[object] = true;
 		while true do
 			thePause.pause(1);
-			if arg6 then
-				if not(arg6()) then
+			if arg5 then
+				if not(arg5()) then
 					break;
 				end;
 			end;
 			pcall(function()
-				fireproximityprompt(arg3, 0);
+				fireproximityprompt(object, 0);
 			end);
 			pcall(function()
-				fireproximityprompt(arg3);
+				fireproximityprompt(object);
 			end);
 			task.wait(0.3);
-			arg5 = callback(arg4) or v.clock() >= n or not arg3 or not arg3.Parent or not player.Character;
-			if arg5 then
+			arg4 = callback(arg3) or v.clock() >= n or not object or not object.Parent or not player.Character;
+			if arg4 then
 				break;
 			end;
 		end;
-		slot3[arg3] = nil;
-		return callback(arg4);
+		slot3[object] = nil;
+		return callback(arg3);
 	end;
 end
 
@@ -14877,7 +14877,7 @@ end
 
 -- [2067]
 local function effectsActive(arg, arg2, arg3)
-	return function(arg4, arg5)
+	return function(arg4, object)
 		if arg4.alive then
 			if not(arg4.effectsActive) then
 				return;
@@ -14885,8 +14885,8 @@ local function effectsActive(arg, arg2, arg3)
 		else
 			return;
 		end;
-		if arg5:IsA("ParticleEmitter") or arg5:IsA("Trail") or arg5:IsA("Beam") or arg5:IsA("Smoke") or arg5:IsA("Fire") or arg5:IsA("Sparkles") or arg5:IsA("PostEffect") then
-			arg4:write(arg5, "Enabled", false, "graphics");
+		if object:IsA("ParticleEmitter") or object:IsA("Trail") or object:IsA("Beam") or object:IsA("Smoke") or object:IsA("Fire") or object:IsA("Sparkles") or object:IsA("PostEffect") then
+			arg4:write(object, "Enabled", false, "graphics");
 		end;
 	end;
 end
@@ -14937,17 +14937,17 @@ end
 -- [13600]
 local function largeDrone(arg, env, arg2)
 	local slot1 = env[1];
-	return function(arg3, arg4)
-		local parent2 = arg4 and arg4.Parent;
+	return function(arg3, object)
+		local parent2 = object and object.Parent;
 		if parent2 then
 			if parent2.Name == "Plane Workspace" then
-				if arg4:GetAttribute("LargeDrone") then
+				if object:GetAttribute("LargeDrone") then
 					return "UAV";
 				end;
 			end;
 		end;
-		arg4 = parent2 and slot1[parent2.Name] or "Other";
-		return arg4;
+		object = parent2 and slot1[parent2.Name] or "Other";
+		return object;
 	end;
 end
 
@@ -15317,20 +15317,20 @@ local function assemblyLinearVelocity(arg, env, arg2)
 	local callback = env[6];
 	local vector32 = env[7];
 	local task = env[8];
-	return function(ctx, arg3)
-		local v2 = thePickupPrompt.pickupPrompt(arg3);
+	return function(ctx, object)
+		local v2 = thePickupPrompt.pickupPrompt(object);
 		local v3 = v2 and convert(v2.Parent);
 		if if v2 then not v3 else not v2 then
-			ctx.failures[arg3] = v.clock() + 3;
+			ctx.failures[object] = v.clock() + 3;
 			return;
 		end;
 		ctx:status("tycoon", "Grabbing tutorial cash pile");
-		if not(thePickupPrompt.travelTo(v3 + vector3.new(0, 2, 0), {owner = "tycoon", snap = true, direct = true, loadedTarget = arg3})) then
+		if not(thePickupPrompt.travelTo(v3 + vector3.new(0, 2, 0), {owner = "tycoon", snap = true, direct = true, loadedTarget = object})) then
 			return;
 		end;
 		local function fn36()
-			local parent2 = arg3.Parent;
-			return if parent2 then arg3:GetAttribute("Claimed") == true else not parent2;
+			local parent2 = object.Parent;
+			return if parent2 then object:GetAttribute("Claimed") == true else not parent2;
 		end;
 		if type(fireproximityprompt) == "function" then
 			local v4, n = v.clock(), 0;
@@ -15357,7 +15357,7 @@ local function assemblyLinearVelocity(arg, env, arg2)
 			thePickupPrompt.fire(v2, "tycoon", fn36);
 		end;
 		if not(fn36()) then
-			ctx.failures[arg3] = v.clock() + 3;
+			ctx.failures[object] = v.clock() + 3;
 		end;
 	end;
 end
@@ -15402,8 +15402,8 @@ local function bSpeed(arg, env)
 	local math = env[8];
 	local convert2 = env[9];
 	local theShots = env[10];
-	return function(arg2, arg3, arg4, arg5)
-		if slot1:isLoadingTarget(arg5) then
+	return function(arg2, arg3, arg4, part)
+		if slot1:isLoadingTarget(part) then
 			return false, 0;
 		end;
 		if slot2 then
@@ -15419,8 +15419,8 @@ local function bSpeed(arg, env)
 		end;
 		local v, n = callback();
 		if n then
-			if arg5 then
-				if not(arg5.Parent) then
+			if part then
+				if not(part.Parent) then
 					return false, 0;
 				end;
 			else
@@ -15433,7 +15433,7 @@ local function bSpeed(arg, env)
 		if not v2 then
 			return false, 0;
 		end;
-		local position2 = arg5.Position;
+		local position2 = part.Position;
 		n = position2 - v2;
 		local magnitude2 = n.Magnitude;
 		if magnitude2 < 1 then
@@ -15459,10 +15459,10 @@ local function bSpeed(arg, env)
 			local v8, tbl3 = math.min(3, magnitude2 * 0.5), {};
 			H:Wm(tbl3, 0, position2 - n2 * v8, n2, magnitude2);
 			n3 = if pcall(function()
-				slot3:FireServer(arg2, arg5, position2, {tbl2, tbl3}, -n2, tbl);
+				slot3:FireServer(arg2, part, position2, {tbl2, tbl3}, -n2, tbl);
 			end) then n3 + 1 else n3;
 		end;
-		n = v6 * convert2(arg5) * n3;
+		n = v6 * convert2(part) * n3;
 		theShots.Shots = theShots.Shots + 1;
 		if n3 > 0 then
 			theShots.Hits = theShots.Hits + 1;
@@ -15477,26 +15477,26 @@ local function createAttachment(env, arg, arg2, arg3)
 	local getSetting = env[1];
 	local theFromRGB = env[2];
 	local task = env[3];
-	return function(parent2, worldPosition)
+	return function(object, worldPosition)
 		local attachment = Instance.new("Attachment");
 		attachment.Name = "NobulemHit";
-		attachment.Parent = parent2;
+		attachment.Parent = object;
 		if worldPosition then
 			attachment.WorldPosition = worldPosition;
 		end;
-		worldPosition, parent2 = ColorSequence.new(getSetting("HitEffectColor", theFromRGB.fromRGB(255, 100, 255))), Instance.new("ParticleEmitter");
-		parent2.Texture = "rbxassetid://1084991215";
-		parent2.Color = worldPosition;
-		parent2.LightEmission = 1;
-		parent2.LockedToPart = true;
-		parent2.Lifetime = NumberRange.new(0.45);
-		parent2.Speed = NumberRange.new(0);
-		parent2.Rate = 0;
-		parent2.ZOffset = 1;
-		parent2.Size = NumberSequence.new(0.5, 7);
-		parent2.Transparency = NumberSequence.new(0, 1);
-		parent2.Parent = attachment;
-		parent2:Emit(1);
+		worldPosition, object = ColorSequence.new(getSetting("HitEffectColor", theFromRGB.fromRGB(255, 100, 255))), Instance.new("ParticleEmitter");
+		object.Texture = "rbxassetid://1084991215";
+		object.Color = worldPosition;
+		object.LightEmission = 1;
+		object.LockedToPart = true;
+		object.Lifetime = NumberRange.new(0.45);
+		object.Speed = NumberRange.new(0);
+		object.Rate = 0;
+		object.ZOffset = 1;
+		object.Size = NumberSequence.new(0.5, 7);
+		object.Transparency = NumberSequence.new(0, 1);
+		object.Parent = attachment;
+		object:Emit(1);
 		task.delay(1, function()
 			attachment:Destroy();
 		end);
@@ -15653,16 +15653,16 @@ local function ready(env2, env, arg)
 	local theReady = env[4];
 	local convert = env[5];
 	local convert2 = env[6];
-	return function(arg2, arg3, arg4, arg5)
+	return function(arg2, arg3, object, arg4)
 		if arg3 then
 			if slot1:isLoadingTarget(arg3) then
 				return false;
 			end;
 		end;
 		local flag;
-		if arg4 then
+		if object then
 			local v = slot2[5][slot2[4]];
-			flag = v and v.weapon == arg4 and v or callback(arg4, arg5, arg4:IsA("Tool"));
+			flag = v and v.weapon == object and v or callback(object, arg4, object:IsA("Tool"));
 		else
 		end;
 		if theReady.Ready(flag) then
@@ -15672,8 +15672,8 @@ local function ready(env2, env, arg)
 					theReady.Reload(flag);
 				end;
 			end;
-			arg5 = arg4 and not arg4:IsA("Tool") and "Vehicle Turret" or nil;
-			local v = convert3(theReady.Launchers(arg5));
+			arg4 = object and not object:IsA("Tool") and "Vehicle Turret" or nil;
+			local v = convert3(theReady.Launchers(arg4));
 			flag = nil;
 			for k, v2 in convert(env2:Zm(v)) do
 				if theReady.Ready(v2) then
@@ -15685,8 +15685,8 @@ local function ready(env2, env, arg)
 		if not(flag) then
 			return false;
 		end;
-		arg5, arg4 = arg3 and convert2(arg3) or arg2, theReady.Launch;
-		return arg4(flag, arg3, arg5);
+		arg4, object = arg3 and convert2(arg3) or arg2, theReady.Launch;
+		return object(flag, arg3, arg4);
 	end;
 end
 
@@ -15731,17 +15731,17 @@ local function hint(arg, arg2, env, arg3)
 	local slot2 = env[2];
 	local convert = env[3];
 	local v = env[4];
-	return function(arg4, hint2, hintSource)
+	return function(object, hint2, hintSource)
 		if callback(hint2) ~= "Vector3" then
 			return;
-		elseif callback(arg4) ~= "Instance" then
+		elseif callback(object) ~= "Instance" then
 			return;
-		elseif arg4 == slot2 then
+		elseif object == slot2 then
 			return;
-		elseif not(arg4:IsA("Player")) then
+		elseif not(object:IsA("Player")) then
 			return;
 		end;
-		local v2 = convert(arg4);
+		local v2 = convert(object);
 		v2.Hint = hint2;
 		v2.HintAt = v.clock();
 		v2.HintSource = hintSource;
@@ -16014,8 +16014,8 @@ end
 -- [13284]
 local function smokePart(env)
 	local convert = env[1];
-	return function(arg)
-		local smokePart2 = convert(arg) == "Instance" and (arg:FindFirstChild("SmokePart") or arg:FindFirstChild("SmokePart1"));
+	return function(object)
+		local smokePart2 = convert(object) == "Instance" and (object:FindFirstChild("SmokePart") or object:FindFirstChild("SmokePart1"));
 		return smokePart2 or nil;
 	end;
 end
@@ -16034,8 +16034,8 @@ local function worldToViewportPoint(arg, env, arg2, arg3)
 	local math = env[10];
 	local slot11 = env[11];
 	local slot12 = env[12];
-	return function(arg4, arg5, arg6, arg7)
-		if theEnemySkeleton.EnemySkeleton and arg7 < 1500 then
+	return function(arg4, arg5, arg6, part)
+		if theEnemySkeleton.EnemySkeleton and part < 1500 then
 			local tbl = {};
 			for k, v in convert(slot3) do
 				local v2 = arg4.parts[v[1]];
@@ -16057,10 +16057,10 @@ local function worldToViewportPoint(arg, env, arg2, arg3)
 				end;
 			end;
 		end;
-		arg7 = arg4.parts.Head;
-		local enemyHeadDot = arg7 and arg7.Parent and (theEnemySkeleton.EnemyHeadDot or theEnemySkeleton.EnemyLookLine);
+		part = arg4.parts.Head;
+		local enemyHeadDot = part and part.Parent and (theEnemySkeleton.EnemyHeadDot or theEnemySkeleton.EnemyLookLine);
 		if enemyHeadDot then
-			local v = arg5:WorldToViewportPoint(arg7.Position);
+			local v = arg5:WorldToViewportPoint(part.Position);
 			local v2 = vector3.new(v.X, v.Y);
 			if theEnemySkeleton.EnemyHeadDot then
 				if v.Z > 0 then
@@ -16071,7 +16071,7 @@ local function worldToViewportPoint(arg, env, arg2, arg3)
 					v3.Radius, v3.Position, v3.Color = math.max(0.65 * arg6, 2), v2, getSetting2(arg4, "EnemyHeadDotColor");
 				end;
 			end;
-			local v3 = arg5:WorldToViewportPoint(arg7.Position + arg7.CFrame.LookVector * 10);
+			local v3 = arg5:WorldToViewportPoint(part.Position + part.CFrame.LookVector * 10);
 			if theEnemySkeleton.EnemyLookLine then
 				if v.Z > 0 then
 					if v3.Z > 0 then
@@ -16081,15 +16081,15 @@ local function worldToViewportPoint(arg, env, arg2, arg3)
 			end;
 		end;
 		if theEnemySkeleton.Enemy3DBox then
-			arg7, enemyHeadDot = {}, arg4.root.CFrame;
+			part, enemyHeadDot = {}, arg4.root.CFrame;
 			for k, v in callback(slot11) do
 				arg6 = arg5:WorldToViewportPoint(enemyHeadDot:PointToWorldSpace(v));
 				if arg6.Z > 0 then
-					arg7[k] = vector3.new(arg6.X, arg6.Y);
+					part[k] = vector3.new(arg6.X, arg6.Y);
 				end;
 			end;
 			for k, v in callback(slot12) do
-				local v2, v3 = arg7[v[1]], arg7[v[2]];
+				local v2, v3 = part[v[1]], part[v[2]];
 				if v2 then
 					if v3 then
 						getSetting(arg4, "edge" .. k, v2, v3, getSetting2(arg4, "Enemy3DBoxColor"));
@@ -16513,12 +16513,12 @@ local function fireServer(arg, arg2, arg3, env, arg4)
 	local math = env[8];
 	local theShots = env[9];
 	local table = env[7];
-	return function(arg5, arg6, arg7, arg8, arg9)
+	return function(arg5, arg6, arg7, object, arg8)
 		if slot1 then
 			if slot2 then
 				if arg6 then
-					if arg8 then
-						if not(arg8.Parent) then
+					if object then
+						if not(object.Parent) then
 							return false;
 						end;
 					else
@@ -16538,15 +16538,15 @@ local function fireServer(arg, arg2, arg3, env, arg4)
 		if not v2 then
 			return false;
 		end;
-		local v3, v4 = callback3(arg8, v2, arg9);
+		local v3, v4 = callback3(object, v2, arg8);
 		n = v3 - v2;
-		arg9 = n.Magnitude;
-		if arg9 < 1 then
+		arg8 = n.Magnitude;
+		if arg8 < 1 then
 			return false;
-		elseif arg9 ~= arg9 then
+		elseif arg8 ~= arg8 then
 			return false;
 		end;
-		local n2 = n / arg9;
+		local n2 = n / arg8;
 		local v5, v6 = convert(arg6);
 		local tbl = {};
 		tbl.FireRate = arg6.FireRate;
@@ -16560,11 +16560,11 @@ local function fireServer(arg, arg2, arg3, env, arg4)
 			slot1:FireServer(table.create(v6, n2), arg5, arg7, v2, false);
 		end), {v2, n2, 0}, {};
 		n = math.min;
-		H:Wm(tbl3, 0, v3 - n2 * n(3, arg9 * 0.5), n2, arg9);
+		H:Wm(tbl3, 0, v3 - n2 * n(3, arg8 * 0.5), n2, arg8);
 		n = 0;
 		for i = 1, v6, 1 do
 			n = if pcall(function()
-				slot2:FireServer(arg5, arg8, v3, {tbl2, tbl3}, v4 or -n2, tbl);
+				slot2:FireServer(arg5, object, v3, {tbl2, tbl3}, v4 or -n2, tbl);
 			end) then n + 1 else n;
 		end;
 		theShots.Shots = theShots.Shots + 1;
@@ -16863,9 +16863,9 @@ end
 -- [4618]
 local function canQuery(arg, env, arg2, arg3, arg4)
 	local convert = env[1];
-	return function(arg5)
-		local flag = arg5:IsA("BasePart") and (arg5.CanQuery ~= false or arg5.CanCollide == true);
-		local flag2 = flag and not convert(arg5);
+	return function(object)
+		local flag = object:IsA("BasePart") and (object.CanQuery ~= false or object.CanCollide == true);
+		local flag2 = flag and not convert(object);
 		return flag2;
 	end;
 end
@@ -16971,7 +16971,7 @@ local function anchored(arg, env, arg2)
 	local slot4 = env[4];
 	local slot5 = env[5];
 	local vector3 = env[6];
-	return function(arg3, arg4, arg5, arg6)
+	return function(arg3, arg4, part, arg5)
 		if slot1[5][slot1[4]] ~= arg4 then
 			slot1[5][slot1[4]] = arg4;
 			theFilterDescendantsInstances.FilterDescendantsInstances = {arg4};
@@ -16987,7 +16987,7 @@ local function anchored(arg, env, arg2)
 				end;
 			end;
 		end;
-		return arg3 + arg5.AssemblyLinearVelocity * arg6;
+		return arg3 + part.AssemblyLinearVelocity * arg5;
 	end;
 end
 
@@ -17138,23 +17138,23 @@ local function parentIsDescendantOf(env, arg, arg2)
 	local slot1 = env[1];
 	local callback = env[2];
 	local slot3 = env[3];
-	return function(arg3)
-		if arg3 then
-			if not(arg3.Parent) then
+	return function(object)
+		if object then
+			if not(object.Parent) then
 				return false;
 			end;
 		else
 			return false;
 		end;
-		if slot1:isLoadingTarget(arg3) then
+		if slot1:isLoadingTarget(object) then
 			return false;
 		end;
-		if callback(arg3.Parent) then
-			return arg3:IsDescendantOf(slot3);
-		elseif callback(arg3) then
-			return arg3:IsDescendantOf(slot3);
+		if callback(object.Parent) then
+			return object:IsDescendantOf(slot3);
+		elseif callback(object) then
+			return object:IsDescendantOf(slot3);
 		end;
-		local humanoid2 = arg3.Parent:FindFirstChild("Humanoid");
+		local humanoid2 = object.Parent:FindFirstChild("Humanoid");
 		if humanoid2 then
 			if humanoid2.Health <= 0 then
 				return false;
@@ -17190,10 +17190,10 @@ end
 -- [180]
 local function canCollideIsA(arg, arg2, arg3, env)
 	local slot1 = env[1];
-	return function(arg4)
-		if arg4 then
-			if arg4:IsA("BasePart") then
-				if not(arg4.Parent) then
+	return function(object)
+		if object then
+			if object:IsA("BasePart") then
+				if not(object.Parent) then
 					return;
 				end;
 			else
@@ -17202,11 +17202,11 @@ local function canCollideIsA(arg, arg2, arg3, env)
 		else
 			return;
 		end;
-		if slot1[arg4] == nil then
-			slot1[arg4] = arg4.CanCollide;
+		if slot1[object] == nil then
+			slot1[object] = object.CanCollide;
 		end;
-		if arg4.CanCollide then
-			arg4.CanCollide = false;
+		if object.CanCollide then
+			object.CanCollide = false;
 		end;
 	end;
 end
@@ -17493,8 +17493,8 @@ end
 local function aliveEnabled(env, arg, arg2)
 	local theAlive = env[1];
 	local player = env[2];
-	return function(arg3)
-		local enabled2 = theAlive.alive and arg3 and arg3.Parent == player.Character and arg3.Enabled;
+	return function(object)
+		local enabled2 = theAlive.alive and object and object.Parent == player.Character and object.Enabled;
 		return enabled2;
 	end;
 end
@@ -17624,9 +17624,9 @@ local function modelCache(env, arg)
 			end;
 			tbl2 = {folder = v, items = {}, connections = {}};
 			theModelCache.modelCache[arg2] = tbl2;
-			local function fn41(arg3)
-				if arg3:IsA("Model") then
-					tbl2.items[arg3] = true;
+			local function fn41(object)
+				if object:IsA("Model") then
+					tbl2.items[object] = true;
 				end;
 			end;
 			tbl2.connections[1] = theModelCache:connect(v.ChildAdded, fn41);
@@ -17950,8 +17950,8 @@ end
 -- [13014]
 local function findFirstChildValue(arg, env, arg2)
 	local instance = env[1];
-	return function(arg3)
-		local personalFactionData2, personalFactionData3 = instance:FindFirstChild("PersonalFactionData"), arg3:FindFirstChild("PersonalFactionData");
+	return function(object)
+		local personalFactionData2, personalFactionData3 = instance:FindFirstChild("PersonalFactionData"), object:FindFirstChild("PersonalFactionData");
 		personalFactionData2, personalFactionData3 = personalFactionData2 and (personalFactionData2:FindFirstChild("PersonalFaction")), personalFactionData3 and (personalFactionData3:FindFirstChild("PersonalFaction"));
 		if personalFactionData2 then
 			if not(personalFactionData3) then
@@ -17969,8 +17969,8 @@ local function equipAnim(env)
 	local slot1 = env[1];
 	local slot2 = env[2];
 	local convert = env[3];
-	return function(arg)
-		local ok, result = pcall(slot1, arg);
+	return function(object)
+		local ok, result = pcall(slot1, object);
 		if ok then
 			if type(result) ~= "table" then
 				return nil;
@@ -17984,7 +17984,7 @@ local function equipAnim(env)
 			return false;
 		end;
 		if type(slot2) == "function" then
-			result, ok = pcall(slot2, arg.Parent.ChildAdded);
+			result, ok = pcall(slot2, object.Parent.ChildAdded);
 			if result then
 				if type(ok) ~= "table" then
 					return nil;
@@ -17998,7 +17998,7 @@ local function equipAnim(env)
 						local ok2, result2 = pcall(getfenv, v.Function);
 						if ok2 then
 							if type(result2) == "table" then
-								if result2.script == arg then
+								if result2.script == object then
 									return true;
 								end;
 							end;
@@ -18237,19 +18237,19 @@ local function normal(arg, env, arg2)
 	local theFilterDescendantsInstances = env[2];
 	local slot3 = env[3];
 	local slot4 = env[4];
-	return function(arg3, arg4)
-		local position2 = arg3.Position;
-		local n = position2 - arg4;
+	return function(part, arg3)
+		local position2 = part.Position;
+		local n = position2 - arg3;
 		local magnitude2 = n.Magnitude;
 		if magnitude2 < 0.001 then
 			return position2, vector3.yAxis;
 		end;
 		local n2 = n / magnitude2;
-		theFilterDescendantsInstances.FilterDescendantsInstances = {arg3};
-		local ok, result = pcall(slot3, slot4, arg4, n2 * (magnitude2 + 50), theFilterDescendantsInstances);
+		theFilterDescendantsInstances.FilterDescendantsInstances = {part};
+		local ok, result = pcall(slot3, slot4, arg3, n2 * (magnitude2 + 50), theFilterDescendantsInstances);
 		if ok then
 			if result then
-				if result.Instance == arg3 then
+				if result.Instance == part then
 					return result.Position, result.Normal;
 				end;
 			end;
@@ -18489,11 +18489,11 @@ local function ancestryChanged(env, arg, arg2)
 	local thePromptTriggered = env[6];
 	local slot7 = env[7];
 	local convert2 = env[8];
-	return function(arg3)
+	return function(object)
 		if slot1[5][slot1[4]] then
 			return false;
 		end;
-		if not arg3 or not arg3.Parent then
+		if not object or not object.Parent then
 			return false;
 		end;
 		if callback() then
@@ -18501,16 +18501,16 @@ local function ancestryChanged(env, arg, arg2)
 		end;
 		slot1[5][slot1[4]] = true;
 		local flag, flag2, tbl = false, false, {};
-		local function fn44(arg4)
+		local function fn44(arg3)
 			if flag then
 				return;
 			end;
 			flag = true;
-			if arg4 then
+			if arg3 then
 				flag2 = true;
 			end;
-			arg4 = tbl;
-			for k, v in convert(arg4) do
+			arg3 = tbl;
+			for k, v in convert(arg3) do
 				pcall(function()
 					v:Disconnect();
 				end);
@@ -18518,32 +18518,32 @@ local function ancestryChanged(env, arg, arg2)
 			tbl = {};
 		end;
 		pcall(function()
-			table.insert(tbl, slot5:connect(thePromptTriggered.PromptTriggered, function(arg4, arg5)
-				if arg4 == arg3 then
-					if arg5 == slot7 then
+			table.insert(tbl, slot5:connect(thePromptTriggered.PromptTriggered, function(arg3, arg4)
+				if arg3 == object then
+					if arg4 == slot7 then
 						fn44(true);
 					end;
 				end;
 			end));
-			table.insert(tbl, slot5:connect(arg3.AncestryChanged, function()
-				if not(arg3.Parent) then
+			table.insert(tbl, slot5:connect(object.AncestryChanged, function()
+				if not(object.Parent) then
 					fn44(true);
 				end;
 			end));
 		end);
 		local n = 0;
 		pcall(function()
-			n = convert2(arg3.HoldDuration) or 0;
+			n = convert2(object.HoldDuration) or 0;
 		end);
 		local ok = pcall(function()
-			arg3:InputHoldBegin();
+			object:InputHoldBegin();
 		end);
 		if not(ok) then
 			fn44(false);
 			callback2();
 			slot1[5][slot1[4]] = false;
 			pcall(function()
-				fireproximityprompt(arg3);
+				fireproximityprompt(object);
 			end);
 			return false;
 		end;
@@ -18553,7 +18553,7 @@ local function ancestryChanged(env, arg, arg2)
 			if not flag3 then
 				break;
 			end;
-			if not(arg3.Parent) then
+			if not(object.Parent) then
 				break;
 			end;
 			if callback() then
@@ -18562,7 +18562,7 @@ local function ancestryChanged(env, arg, arg2)
 			task.wait(0.05);
 		end;
 		pcall(function()
-			arg3:InputHoldEnd();
+			object:InputHoldEnd();
 		end);
 		task.wait(0.05);
 		fn44(flag2);
@@ -18745,68 +18745,68 @@ local function fireGun(env, arg, arg2, arg3)
 			return;
 		end;
 		local fireGun2 = arg4.FireGun;
-		local function fn44(arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13)
+		local function fn44(arg5, arg6, object, arg7, arg8, arg9, part, arg10, arg11)
 			if theAlive.alive then
-				if arg10 ~= slot2 then
-					return arg8;
-				elseif arg12 ~= nil then
-					return arg8;
-				elseif arg13 ~= nil then
-					return arg8;
+				if arg9 ~= slot2 then
+					return arg7;
+				elseif arg10 ~= nil then
+					return arg7;
+				elseif arg11 ~= nil then
+					return arg7;
 				elseif theIsTargeting.Enabled then
 					if not(theIsTargeting.IsTargeting) then
-						return arg8;
+						return arg7;
 					end;
 				else
-					return arg8;
+					return arg7;
 				end;
 			else
-				return arg8;
+				return arg7;
 			end;
-			if callback(arg7) ~= "Instance" then
-				return arg8;
-			elseif arg7.Parent then
-				if callback(arg9) ~= "Vector3" then
-					return arg8;
-				elseif callback(arg8) ~= "Vector3" then
-					return arg8;
-				elseif arg8.Magnitude < 1.0E-6 then
-					return arg8;
+			if callback(object) ~= "Instance" then
+				return arg7;
+			elseif object.Parent then
+				if callback(arg8) ~= "Vector3" then
+					return arg7;
+				elseif callback(arg7) ~= "Vector3" then
+					return arg7;
+				elseif arg7.Magnitude < 1.0E-6 then
+					return arg7;
 				end;
 			else
-				return arg8;
+				return arg7;
 			end;
-			arg11 = theIsTargeting.Target;
-			if callback(arg11) ~= "Instance" then
-				return arg8;
-			elseif not(arg11.Parent) then
-				return arg8;
+			part = theIsTargeting.Target;
+			if callback(part) ~= "Instance" then
+				return arg7;
+			elseif not(part.Parent) then
+				return arg7;
 			end;
-			arg11 = convert(arg11);
-			if not(convert2(arg11)) then
-				return arg8;
+			part = convert(part);
+			if not(convert2(part)) then
+				return arg7;
 			end;
-			arg12, arg10 = arg11.Position, type(arg6) == "table" and callback2(arg6.BulletSpeed);
-			arg12 = if arg10 then if arg10 > 0 then if arg6.BeamFire then arg12 else if theSilentBallistics.SilentBallistics then if theSilentBallistics.SilentBallistics.Value then theIntercept.Intercept(arg11, arg12, arg9, arg10, callback2(arg6.BulletDrop) or 0, theSilentLead.SilentLead and theSilentLead.SilentLead.Value or 0) else arg12 else arg12 else arg12 else arg12;
-			arg10 = arg12 - arg9;
-			if arg10.Magnitude < 1.0E-6 then
-				return arg8;
+			arg10, arg9 = part.Position, type(arg6) == "table" and callback2(arg6.BulletSpeed);
+			arg10 = if arg9 then if arg9 > 0 then if arg6.BeamFire then arg10 else if theSilentBallistics.SilentBallistics then if theSilentBallistics.SilentBallistics.Value then theIntercept.Intercept(part, arg10, arg8, arg9, callback2(arg6.BulletDrop) or 0, theSilentLead.SilentLead and theSilentLead.SilentLead.Value or 0) else arg10 else arg10 else arg10 else arg10;
+			arg9 = arg10 - arg8;
+			if arg9.Magnitude < 1.0E-6 then
+				return arg7;
 			end;
-			arg11, arg12 = callback(arg5) == "Instance" and arg5.Name == "Mid Turret" and 5 or 30, math.clamp(arg10.Unit:Dot(arg8.Unit), -1, 1);
-			if math.deg(math.acos(arg12)) > arg11 then
-				return arg8;
+			part, arg10 = callback(arg5) == "Instance" and arg5.Name == "Mid Turret" and 5 or 30, math.clamp(arg9.Unit:Dot(arg7.Unit), -1, 1);
+			if math.deg(math.acos(arg10)) > part then
+				return arg7;
 			end;
 			if not(type(arg6) == "table" and arg6.ignoreVehicle == true) then
-				arg12 = RaycastParams.new();
-				arg12.FilterType = Enum.RaycastFilterType.Include;
-				arg12.FilterDescendantsInstances = {arg7};
-				if callback3(slot13 or slot14, arg9, arg10.Unit * math.min(arg10.Magnitude, 60), arg12) then
-					if not(callback3(slot13 or slot14, arg9, arg8.Unit * 60, arg12)) then
-						return arg8;
+				arg10 = RaycastParams.new();
+				arg10.FilterType = Enum.RaycastFilterType.Include;
+				arg10.FilterDescendantsInstances = {object};
+				if callback3(slot13 or slot14, arg8, arg9.Unit * math.min(arg9.Magnitude, 60), arg10) then
+					if not(callback3(slot13 or slot14, arg8, arg7.Unit * 60, arg10)) then
+						return arg7;
 					end;
 				end;
 			end;
-			return arg10.Unit;
+			return arg9.Unit;
 		end;
 		local function fireGun3(arg5, arg6, arg7, arg8, arg9, arg10, arg11, ...)
 			local ok, result = pcall(fn44, arg5, arg6, arg8, arg9, arg10, arg11, ...);
@@ -19143,11 +19143,11 @@ end
 local function fn48(env, arg, arg2)
 	local convert = env[1];
 	local table = env[2];
-	return function(arg3, arg4)
+	return function(object, arg3)
 		local tbl = {};
-		for k, v in convert(arg4) do
+		for k, v in convert(arg3) do
 			if v then
-				local v2 = arg3:FindFirstChild(k);
+				local v2 = object:FindFirstChild(k);
 				if v2 then
 					table.insert(tbl, v2);
 				end;
@@ -19987,17 +19987,17 @@ local function seenAt(env, arg, arg2)
 	local convert = env[2];
 	local v = env[3];
 	local getSetting = env[4];
-	return function(arg3, arg4)
-		if slot1:isPlayerLoading(arg3, arg4) then
+	return function(arg3, object)
+		if slot1:isPlayerLoading(arg3, object) then
 			return nil;
 		end;
-		local humanoidRootPart2 = arg4 and (arg4:FindFirstChild("HumanoidRootPart"));
+		local humanoidRootPart2 = object and (object:FindFirstChild("HumanoidRootPart"));
 		if not(humanoidRootPart2) then
 			return nil;
 		end;
-		arg4 = convert(arg3);
-		arg4.Seen = humanoidRootPart2.Position;
-		arg4.SeenAt = v.clock();
+		object = convert(arg3);
+		object.Seen = humanoidRootPart2.Position;
+		object.SeenAt = v.clock();
 		getSetting(arg3, humanoidRootPart2.Position, "Seen");
 		return humanoidRootPart2;
 	end;
@@ -20376,11 +20376,11 @@ local function killAllIgnore(env)
 	local slot1 = env[1];
 	local theKillAllIgnore = env[2];
 	local convert = env[3];
-	return function(arg)
-		if slot1:isPlayerLoading(arg) then
+	return function(player)
+		if slot1:isPlayerLoading(player) then
 			return true;
 		end;
-		local tbl, character2 = theKillAllIgnore.KillAllIgnore and theKillAllIgnore.KillAllIgnore.Value or {}, arg.Character;
+		local tbl, character2 = theKillAllIgnore.KillAllIgnore and theKillAllIgnore.KillAllIgnore.Value or {}, player.Character;
 		if tbl.ForceField then
 			if character2 then
 				if character2:FindFirstChildOfClass("ForceField") then
@@ -20389,7 +20389,7 @@ local function killAllIgnore(env)
 			end;
 		end;
 		if tbl.Shield then
-			if convert(arg) then
+			if convert(player) then
 				return true;
 			end;
 		end;
@@ -20740,11 +20740,11 @@ local function touch(arg, arg2, arg3, env, arg4, arg5)
 	local vector32 = env[7];
 	local theHeartbeat = env[8];
 	local slot9 = env[9];
-	return function(ctx, arg6, arg7, arg8, arg9, arg10, arg11)
+	return function(ctx, object, arg6, arg7, arg8, arg9, arg10)
 		local v2, v3 = callback();
 		if v2 then
-			if arg6 then
-				if not(arg6:IsA("BasePart")) then
+			if object then
+				if not(object:IsA("BasePart")) then
 					return false;
 				end;
 			else
@@ -20753,30 +20753,30 @@ local function touch(arg, arg2, arg3, env, arg4, arg5)
 		else
 			return false;
 		end;
-		local rotation = ctx.diagnostics.jobs[arg10 or "cash"];
+		local rotation = ctx.diagnostics.jobs[arg9 or "cash"];
 		if rotation then
-			if rotation.target ~= arg6 then
-				ctx:diagnosticTarget(arg10, arg6, "Touch");
+			if rotation.target ~= object then
+				ctx:diagnosticTarget(arg9, object, "Touch");
 			end;
 		else
-			ctx:diagnosticTarget(arg10, arg6, "Touch");
+			ctx:diagnosticTarget(arg9, object, "Touch");
 		end;
-		local generation2, n, v4 = ctx.generation, v.clock() + arg9, callback2(arg6);
+		local generation2, n, v4 = ctx.generation, v.clock() + arg8, callback2(object);
 		if not(v4) then
 			return false;
 		end;
-		local n2, PadRetryInterval, n3, n4 = arg7 - v4, getSetting("PadRetryInterval", 0.12, 0.05, 0.5), 0, 0;
+		local n2, PadRetryInterval, n3, n4 = arg6 - v4, getSetting("PadRetryInterval", 0.12, 0.05, 0.5), 0, 0;
 		while true do
-			if not(ctx:valid(arg10, v2, generation2)) then
+			if not(ctx:valid(arg9, v2, generation2)) then
 				return false;
 			end;
-			if arg8() then
+			if arg7() then
 				return true;
 			end;
-			if not(theEnsureOnFoot.ensureOnFoot(arg10)) then
+			if not(theEnsureOnFoot.ensureOnFoot(arg9)) then
 				return false;
 			end;
-			v4 = callback2(arg6);
+			v4 = callback2(object);
 			if v4 then
 				if v3.Anchored then
 					return false;
@@ -20784,28 +20784,28 @@ local function touch(arg, arg2, arg3, env, arg4, arg5)
 			else
 				return false;
 			end;
-			arg7 = v4 + n2;
-			if if arg11 then (v3.Position - arg7).Magnitude > 1 else not arg11 then
+			arg6 = v4 + n2;
+			if if arg10 then (v3.Position - arg6).Magnitude > 1 else not arg10 then
 				v3.AssemblyLinearVelocity, v3.AssemblyAngularVelocity = vector3.zero, vector3.zero;
-				v3.CFrame = vector32.new(arg7) * v3.CFrame.Rotation;
+				v3.CFrame = vector32.new(arg6) * v3.CFrame.Rotation;
 			end;
 			if v.clock() >= n3 then
 				n4 += 1;
 				n3 = v.clock() + PadRetryInterval;
-				if arg11 then
+				if arg10 then
 					if n4 >= 2 then
 						rotation = v3.CFrame.Rotation;
 						v3.AssemblyLinearVelocity, v3.AssemblyAngularVelocity = vector3.zero, vector3.zero;
-						v3.CFrame = vector32.new(arg7 + vector3.new(0, 3.5, 0)) * rotation;
+						v3.CFrame = vector32.new(arg6 + vector3.new(0, 3.5, 0)) * rotation;
 						theHeartbeat.Heartbeat:Wait();
-						if not(ctx:valid(arg10, v2, generation2)) then
+						if not(ctx:valid(arg9, v2, generation2)) then
 							return false;
 						end;
-						if arg8() then
+						if arg7() then
 							return true;
 						end;
-						arg9 = callback2(arg6);
-						if arg9 then
+						arg8 = callback2(object);
+						if arg8 then
 							if v3.Anchored then
 								return false;
 							end;
@@ -20814,26 +20814,26 @@ local function touch(arg, arg2, arg3, env, arg4, arg5)
 						end;
 						v3.AssemblyAngularVelocity = vector3.zero;
 						v3.AssemblyLinearVelocity = vector3.new(0, -18, 0);
-						v3.CFrame = vector32.new(arg9.X, arg9.Y + 1.4, arg9.Z) * rotation;
+						v3.CFrame = vector32.new(arg8.X, arg8.Y + 1.4, arg8.Z) * rotation;
 					end;
 				end;
-				ctx:touch(arg6, arg11);
-				if not(ctx:valid(arg10, v2, generation2)) then
+				ctx:touch(object, arg10);
+				if not(ctx:valid(arg9, v2, generation2)) then
 					return false;
 				end;
-				if arg8() then
+				if arg7() then
 					return true;
 				end;
 			else
 			end;
-			slot9:Touch(arg10);
+			slot9:Touch(arg9);
 			theHeartbeat.Heartbeat:Wait();
 			local v5 = v.clock();
 			if v5 >= n then
 				break;
 			end;
 		end;
-		return ctx:valid(arg10, v2, generation2) and arg8() == true;
+		return ctx:valid(arg9, v2, generation2) and arg7() == true;
 	end;
 end
 
@@ -20846,14 +20846,14 @@ local function boat(env, arg)
 	local callback = env[5];
 	local convert3 = env[6];
 	local slot7 = env[7];
-	return function(arg2, arg3)
-		local currentGun, name2 = arg3.controller.currentGun, arg2.Parent and arg2.Parent.Name;
-		currentGun = if name2 == thePlane.Plane.space or name2 == thePlane.Boat.space then convert(arg3.controller) or currentGun else currentGun;
-		arg3 = convert2(currentGun);
-		if not arg3 then
+	return function(object, part)
+		local currentGun, name2 = part.controller.currentGun, object.Parent and object.Parent.Name;
+		currentGun = if name2 == thePlane.Plane.space or name2 == thePlane.Boat.space then convert(part.controller) or currentGun else currentGun;
+		part = convert2(currentGun);
+		if not part then
 			return nil;
 		end;
-		local raycastParams, filterDescendantsInstances2, hit = RaycastParams.new(), {arg2, player.Character}, callback();
+		local raycastParams, filterDescendantsInstances2, hit = RaycastParams.new(), {object, player.Character}, callback();
 		for k, v in convert3(thePlane) do
 			name2 = hit and hit:FindFirstChild(v.space);
 			if name2 then
@@ -20861,8 +20861,8 @@ local function boat(env, arg)
 			end;
 		end;
 		raycastParams.FilterDescendantsInstances = filterDescendantsInstances2;
-		hit = slot7:Raycast(arg3.Position, arg3.CFrame.LookVector * 400, raycastParams);
-		return hit and hit.Position, arg3, currentGun;
+		hit = slot7:Raycast(part.Position, part.CFrame.LookVector * 400, raycastParams);
+		return hit and hit.Position, part, currentGun;
 	end;
 end
 
@@ -20900,23 +20900,23 @@ local function packed(env, arg)
 	local theShots = env[8];
 	local convert2 = env[9];
 	local string = env[10];
-	return function(arg2, arg3)
+	return function(object, arg2)
 		if checkcaller() then
 			return false;
 		end;
-		local v2, v3, v4, bulletHit = arg3[1], arg3[2], arg3[4], arg2.Parent and arg2.Parent:FindFirstChild("BulletHit");
+		local v2, v3, v4, bulletHit = arg2[1], arg2[2], arg2[4], object.Parent and object.Parent:FindFirstChild("BulletHit");
 		local n = callback(v2, v3, v4, bulletHit);
 		if not(n) then
 			return false;
 		end;
 		local target2, packed2, unit, settings2, range, velocity, origin2 = n.target, n.packed, n.unit, n.settings, n.range, n.velocity, n.origin;
-		getSetting(arg2, "FireServer", table.create(#v2, unit), table.unpack(arg3, 2, arg3.n));
+		getSetting(object, "FireServer", table.create(#v2, unit), table.unpack(arg2, 2, arg2.n));
 		n = #v2;
 		for i = 1, n, 1 do
 			pcall(slot4, bulletHit, packed2);
 		end;
-		arg2 = convert(settings2.BSpeed) or 0;
-		settings2 = (arg2 > 0 and math.min(range, 20000) / arg2 or 3) + 0.5;
+		object = convert(settings2.BSpeed) or 0;
+		settings2 = (object > 0 and math.min(range, 20000) / object or 3) + 0.5;
 		n = {muzzle = v4, slack = 0.25 + velocity.Magnitude * 0.04, expires = v.clock() + settings2};
 		table.insert(theShots.shots, n);
 		theShots.liveUntil = math.max(theShots.liveUntil, n.expires);
@@ -21089,15 +21089,15 @@ local function getChildrenTycoons(env)
 	local callback = env[1];
 	local theTycoons = env[2];
 	local convert = env[3];
-	return function(arg)
+	return function(object)
 		local tbl, v = {}, callback();
 		if v then
-			if not(arg) then
+			if not(object) then
 				tbl[1] = v;
 			end;
 		end;
-		arg = theTycoons.tycoons();
-		local children = arg and arg:GetChildren() or {};
+		object = theTycoons.tycoons();
+		local children = object and object:GetChildren() or {};
 		for k, child in convert(children) do
 			if child ~= v then
 				tbl[#tbl + 1] = child;
@@ -21145,12 +21145,12 @@ local function weapons(env2, arg, arg2, env, arg3, arg4, arg5)
 			arg6:unwatch();
 			arg6.folder = purchasedObjects2;
 			if purchasedObjects2 then
-				local function fn58(arg7)
-					if arg7:IsA("Model") then
+				local function fn58(object)
+					if object:IsA("Model") then
 						theDirty.dirty = true;
-					elseif arg7:IsA("ModuleScript") then
+					elseif object:IsA("ModuleScript") then
 						theDirty.dirty = true;
-					elseif arg7.Name:match("^SmokePart") then
+					elseif object.Name:match("^SmokePart") then
 						theDirty.dirty = true;
 					end;
 				end;
@@ -21443,7 +21443,7 @@ local function reload(arg, env, arg2)
 	local convert4 = env[8];
 	local math = env[9];
 	local slot10 = env[10];
-	return function(arg3, target2, arg4)
+	return function(arg3, object, arg4)
 		if arg3 then
 			if not(arg3.weapon.Parent) then
 				return false;
@@ -21451,9 +21451,9 @@ local function reload(arg, env, arg2)
 		else
 			return false;
 		end;
-		if target2 then
-			if target2.Parent then
-				if slot1:isLoadingTarget(target2) then
+		if object then
+			if object.Parent then
+				if slot1:isLoadingTarget(object) then
 					return false;
 				end;
 			else
@@ -21479,7 +21479,7 @@ local function reload(arg, env, arg2)
 			end;
 		end;
 		local v2, v3 = convert2(arg3);
-		local v4 = arg4 or target2 and (convert3(target2));
+		local v4 = arg4 or object and (convert3(object));
 		if callback2(v2) ~= "Vector3" then
 			return false;
 		elseif callback2(v4) ~= "Vector3" then
@@ -21495,8 +21495,8 @@ local function reload(arg, env, arg2)
 		local n, v5 = v2 + arg4.Unit * math.clamp(magnitude2 - 8, 0, 110), theReady.Ammo(arg3);
 		magnitude2 = {Origin = n, Direction = (v4 - n).Unit, Settings = arg3.settings, Rocket = v3, RocketName = arg3.rocket, Vehicle = arg3.vehicle or weapon, Weapon = weapon, PlrFired = slot10};
 		if arg3.guided then
-			if target2 then
-				magnitude2.Target = target2;
+			if object then
+				magnitude2.Target = object;
 			end;
 		end;
 		if not(pcall(v.Fire, v, magnitude2)) then
@@ -21720,18 +21720,18 @@ end
 local function allowedInWater(arg, env, arg2)
 	local slot1 = env[1];
 	local slot2 = env[2];
-	return function(arg3)
-		if arg3 then
-			if not(arg3:IsA("ModuleScript")) then
+	return function(object)
+		if object then
+			if not(object:IsA("ModuleScript")) then
 				return;
 			end;
 		else
 			return;
 		end;
-		if slot1[arg3] ~= nil then
+		if slot1[object] ~= nil then
 			return;
 		end;
-		local ok, result = pcall(slot2, arg3, true);
+		local ok, result = pcall(slot2, object, true);
 		if ok then
 			if type(result) ~= "table" then
 				return;
@@ -21739,8 +21739,8 @@ local function allowedInWater(arg, env, arg2)
 		else
 			return;
 		end;
-		if slot1[arg3] == nil then
-			slot1[arg3] = {hadValue = result.AllowedInWater ~= nil, value = result.AllowedInWater};
+		if slot1[object] == nil then
+			slot1[object] = {hadValue = result.AllowedInWater ~= nil, value = result.AllowedInWater};
 		end;
 		result.AllowedInWater = true;
 	end;
@@ -22017,16 +22017,16 @@ local function toObjectSpace(arg, arg2, env)
 	local slot1 = env[1];
 	local vector3 = env[2];
 	local vector32 = env[3];
-	return function(arg3, arg4, arg5, arg6)
-		if arg3 then
+	return function(part, object, arg3, part2)
+		if part then
 			if slot1[5][slot1[4]] then
-				local smokePart2 = slot1[5][slot1[4]]:FindFirstChild(arg3.Name);
-				local z = smokePart2 and smokePart2:FindFirstChild(arg3.Name);
+				local smokePart2 = slot1[5][slot1[4]]:FindFirstChild(part.Name);
+				local z = smokePart2 and smokePart2:FindFirstChild(part.Name);
 				smokePart2 = z and (z:FindFirstChild("SmokePart"));
 				if smokePart2 then
 					if smokePart2:IsA("BasePart") then
-						if arg6 then
-							z = smokePart2.CFrame:ToObjectSpace(arg6.CFrame).Z;
+						if part2 then
+							z = smokePart2.CFrame:ToObjectSpace(part2.CFrame).Z;
 							local n = smokePart2.CFrame * vector3.new(0, 0, z + 0.5);
 							return n.Position;
 						end;
@@ -22034,14 +22034,14 @@ local function toObjectSpace(arg, arg2, env)
 				end;
 			end;
 		end;
-		arg3 = arg4 and (arg4:FindFirstChild("SmokePart", true));
-		if arg3 then
-			if arg3:IsA("BasePart") then
-				return arg3.Position;
+		part = object and (object:FindFirstChild("SmokePart", true));
+		if part then
+			if part:IsA("BasePart") then
+				return part.Position;
 			end;
 		end;
-		arg4 = arg6 and arg6.Position + vector32.new(0, 1.5, 0) or nil;
-		return arg4;
+		object = part2 and part2.Position + vector32.new(0, 1.5, 0) or nil;
+		return object;
 	end;
 end
 
@@ -22107,9 +22107,9 @@ end
 -- [5237]
 local function ragebotHitPart(env, arg, arg2)
 	local theRagebotHitPart = env[1];
-	return function(arg3)
+	return function(object)
 		local str = theRagebotHitPart.RagebotHitPart and theRagebotHitPart.RagebotHitPart.Value or "Head";
-		return arg3:FindFirstChild(str) or arg3:FindFirstChild("UpperTorso") or arg3:FindFirstChild("Torso") or arg3:FindFirstChild("HumanoidRootPart");
+		return object:FindFirstChild(str) or object:FindFirstChild("UpperTorso") or object:FindFirstChild("Torso") or object:FindFirstChild("HumanoidRootPart");
 	end;
 end
 
@@ -22551,7 +22551,7 @@ local function duoMinHealth(env, arg, arg2, arg3)
 	local callback5 = env[12];
 	local getSetting2 = env[13];
 	local math = env[14];
-	return function(arg4, arg5)
+	return function(arg4, setting)
 		local v, n = callback(arg4.types, true);
 		if not(v) then
 			return n;
@@ -22571,9 +22571,9 @@ local function duoMinHealth(env, arg, arg2, arg3)
 			callback4(v, vector32.new(arg4));
 		end;
 		n = callback3(arg4 + vector3.new(0, 0, -65), {v, player.Character}) + vector3.new(0, 3, 0);
-		convert2({role = "quest", partner = arg5, task = "shoot", zone = callback5(arg4), stand = callback5(n), minHealth = getSetting2("DuoMinHealth", 700, 300, 3000)});
-		arg5 = v:FindFirstChild("Health");
-		getSetting("Taking fire in " .. v.Name .. " (" .. (arg5 and math.floor(arg5.Value) or 0) .. " HP)");
+		convert2({role = "quest", partner = setting, task = "shoot", zone = callback5(arg4), stand = callback5(n), minHealth = getSetting2("DuoMinHealth", 700, 300, 3000)});
+		setting = v:FindFirstChild("Health");
+		getSetting("Taking fire in " .. v.Name .. " (" .. (setting and math.floor(setting.Value) or 0) .. " HP)");
 		task.wait(0.3);
 	end;
 end
@@ -22588,21 +22588,21 @@ local function tool(env, arg, arg2)
 	return function()
 		local v;
 		local n, v2 = -1;
-		local function fn63(arg3)
-			if arg3 then
-				if not(arg3:IsA("Tool")) then
+		local function fn63(object)
+			if object then
+				if not(object:IsA("Tool")) then
 					return;
 				end;
 			else
 				return;
 			end;
-			local v3 = convert(arg3.Name);
+			local v3 = convert(object.Name);
 			if not(v3) then
 				return;
 			end;
-			local v4 = callback(v3, arg3.Name);
+			local v4 = callback(v3, object.Name);
 			if v4 > n then
-				v, n, v2 = arg3, v4, v3;
+				v, n, v2 = object, v4, v3;
 			end;
 		end;
 		local backpack2 = callback2();
@@ -22699,15 +22699,15 @@ local function set(env)
 	local slot8 = env[8];
 	local convert2 = env[9];
 	local theSet = env[10];
-	return function(arg, arg2, arg3)
-		local function fn63(arg4, arg5, arg6)
-			if arg2[arg4] == nil then
+	return function(arg, arg2, object)
+		local function fn63(arg3, arg4, arg5)
+			if arg2[arg3] == nil then
 				return;
 			end;
-			local v = arg:base(arg2, arg4, "weapons");
-			arg:write(arg2, arg4, arg5 and arg6 or v, "weapons");
+			local v = arg:base(arg2, arg3, "weapons");
+			arg:write(arg2, arg3, arg4 and arg5 or v, "weapons");
 		end;
-		local v = callback(arg3, arg2, arg.vehicle);
+		local v = callback(object, arg2, arg.vehicle);
 		if type(arg2.FireRate) == "number" then
 			local v2 = arg:base(arg2, "FireRate", "weapons");
 			fn63("FireRate", getSetting("VehicleGunRapidFire"), callback2(v2, getSetting2("VehicleGunFireRateMult", 3, 1, 20)));
@@ -22717,18 +22717,18 @@ local function set(env)
 		fn63 = v and (getSetting("VehicleGunRapidFire") or getSetting("VehicleGunNoSpread"));
 		if fn63 then
 			if callback3() then
-				callback4(arg3, arg.vehicle, v);
+				callback4(object, arg.vehicle, v);
 			end;
 		end;
-		if arg3 then
-			if arg3.Parent then
+		if object then
+			if object.Parent then
 				fn63 = getSetting("VehicleGunNoOverheat");
 				local v2 = fn63 and (convert(v));
-				slot8[arg3] = v2 and true or nil;
+				slot8[object] = v2 and true or nil;
 				if v2 then
-					convert2(arg3);
+					convert2(object);
 				end;
-				theSet.set(arg3, arg2, fn63 and theSet.supports(v));
+				theSet.set(object, arg2, fn63 and theSet.supports(v));
 			end;
 		end;
 	end;
@@ -23098,7 +23098,7 @@ local function ghosts(env)
 	local task = env[10];
 	local convert2 = env[11];
 	local slot12 = env[12];
-	return function(arg)
+	return function(object)
 		if getSetting("HitChamsOnlyLast") then
 			while true do
 				local ghosts2 = theGhosts.ghosts;
@@ -23120,7 +23120,7 @@ local function ghosts(env)
 		local tbl = {};
 		local kindNames = theGhosts.kindNames;
 		for k in convert(kindNames) do
-			local flag = k ~= "HumanoidRootPart" and arg:FindFirstChild(k);
+			local flag = k ~= "HumanoidRootPart" and object:FindFirstChild(k);
 			if flag then
 				if flag:IsA("BasePart") then
 					local part2 = Instance.new("Part");
@@ -23475,17 +23475,17 @@ end
 local function aFKDetection(arg, arg2, env, arg3, arg4, arg5)
 	local slot1 = env[1];
 	local slot2 = env[2];
-	return function(arg6)
-		if not arg6 or arg6.Name ~= "AFKDetection" then
+	return function(object)
+		if not object or object.Name ~= "AFKDetection" then
 			return;
-		elseif not(arg6:IsA("LocalScript")) then
+		elseif not(object:IsA("LocalScript")) then
 			return;
 		end;
-		if slot1[5][slot1[4]] ~= arg6 then
-			slot1[5][slot1[4]], slot2[5][slot2[4]] = arg6, arg6.Enabled;
+		if slot1[5][slot1[4]] ~= object then
+			slot1[5][slot1[4]], slot2[5][slot2[4]] = object, object.Enabled;
 		end;
 		pcall(function()
-			arg6.Enabled = false;
+			object.Enabled = false;
 		end);
 	end;
 end
@@ -23494,11 +23494,11 @@ end
 local function raycast(env, arg)
 	local slot1 = env[1];
 	local vector3 = env[2];
-	return function(arg2, filterDescendantsInstances2)
+	return function(arg2, part)
 		local raycastParams = RaycastParams.new();
-		raycastParams.FilterDescendantsInstances = filterDescendantsInstances2 or {};
-		filterDescendantsInstances2 = slot1:Raycast(arg2 + vector3.new(0, 80, 0), vector3.new(0, -250, 0), raycastParams);
-		return filterDescendantsInstances2 and filterDescendantsInstances2.Position or arg2;
+		raycastParams.FilterDescendantsInstances = part or {};
+		part = slot1:Raycast(arg2 + vector3.new(0, 80, 0), vector3.new(0, -250, 0), raycastParams);
+		return part and part.Position or arg2;
 	end;
 end
 
@@ -23576,20 +23576,20 @@ end
 local function parentIsA(env, arg)
 	local instance = env[1];
 	local slot2 = env[2];
-	return function(arg2, arg3)
-		local gameSystems, v = instance:FindFirstChild("Game Systems"), arg3;
+	return function(arg2, object)
+		local gameSystems, v = instance:FindFirstChild("Game Systems"), object;
 		while v and v ~= gameSystems do
-			arg3 = v.Parent;
-			if arg3 then
-				if arg3.Parent == gameSystems then
-					if slot2[arg3.Name] then
+			object = v.Parent;
+			if object then
+				if object.Parent == gameSystems then
+					if slot2[object.Name] then
 						if v:IsA("Model") then
 							return v;
 						end;
 					end;
 				end;
 			end;
-			v = arg3;
+			v = object;
 		end;
 	end;
 end
@@ -23671,8 +23671,8 @@ end
 -- [10882]
 local function smoke(arg, arg2, arg3, env)
 	local player = env[1];
-	return function(arg4, arg5, arg6)
-		local position2, position3 = arg5.smoke.Position, arg6.Position;
+	return function(arg4, arg5, part)
+		local position2, position3 = arg5.smoke.Position, part.Position;
 		local n = position3 - position2;
 		if n.Magnitude <= 0.01 then
 			return;
@@ -23680,7 +23680,7 @@ local function smoke(arg, arg2, arg3, env)
 		local unit, fireRemote, vehicle2, gun2, smoke2, tbl, vehicle3 = n.Unit, arg4.fireRemote, arg5.vehicle, arg5.gun, arg5.smoke, {}, arg5.vehicle;
 		H:Wm(tbl, 0, vehicle3, player.Character);
 		fireRemote:FireServer(vehicle2, gun2, smoke2, position2, unit, position3, tbl);
-		arg4.hitRemote:FireServer(arg5.gun, arg5.smoke, arg5.vehicle, {hitPart = arg6, hitPoint = position3, normal = -unit, origin = position2, direction = unit}, arg5.clientValues);
+		arg4.hitRemote:FireServer(arg5.gun, arg5.smoke, arg5.vehicle, {hitPart = part, hitPoint = position3, normal = -unit, origin = position2, direction = unit}, arg5.clientValues);
 		arg4.shots = arg4.shots + 1;
 	end;
 end
@@ -23727,16 +23727,16 @@ local function maxRecoilPower(arg, env, arg2, arg3)
 	local convert = env[10];
 	local theLastDamage = env[11];
 	local theTeleportHit = env[9];
-	return function(arg4, arg5, arg6, arg7, arg8)
-		if slot1:isLoadingTarget(arg7) then
+	return function(arg4, arg5, arg6, part, arg7)
+		if slot1:isLoadingTarget(part) then
 			return false, 0;
 		end;
-		arg8 = arg8 or {};
+		arg7 = arg7 or {};
 		local n = callback();
 		local humanoidRootPart2 = n and (n:FindFirstChild("HumanoidRootPart"));
 		if humanoidRootPart2 then
-			if arg7 then
-				if not(arg7.Parent) then
+			if part then
+				if not(part.Parent) then
 					return false, 0;
 				end;
 			else
@@ -23756,7 +23756,7 @@ local function maxRecoilPower(arg, env, arg2, arg3)
 		if not v then
 			return false, 0;
 		end;
-		local position2 = arg7.Position;
+		local position2 = part.Position;
 		n = position2 - v;
 		humanoidRootPart2 = n.Magnitude;
 		if humanoidRootPart2 < 1 then
@@ -23769,7 +23769,7 @@ local function maxRecoilPower(arg, env, arg2, arg3)
 		local n2 = n / humanoidRootPart2;
 		n = callback3(arg4, arg5);
 		local pellets2 = n.pellets;
-		pellets2 = if arg8.pelletOverride then math.max(1, math.floor(arg8.pelletOverride)) else pellets2;
+		pellets2 = if arg7.pelletOverride then math.max(1, math.floor(arg7.pelletOverride)) else pellets2;
 		local tbl = {};
 		tbl.FireRate = arg5.FireRate;
 		tbl.BSpeed = arg5.BSpeed;
@@ -23790,14 +23790,14 @@ local function maxRecoilPower(arg, env, arg2, arg3)
 			humanoidRootPart2, i = pcall(function()
 				if theTeleportHit.teleportHit then
 					local teleportHit = theTeleportHit.teleportHit;
-					return teleportHit(slot4, arg4, arg7, v, tbl);
+					return teleportHit(slot4, arg4, part, v, tbl);
 				end;
-				slot4:FireServer(arg4, arg7, position2, {tbl2, tbl2}, -n2, tbl);
+				slot4:FireServer(arg4, part, position2, {tbl2, tbl2}, -n2, tbl);
 				return true;
 			end);
 			n3 = if humanoidRootPart2 then if i then n3 + 1 else n3 else n3;
 		end;
-		humanoidRootPart2 = n.perBullet * convert(arg7) * n3;
+		humanoidRootPart2 = n.perBullet * convert(part) * n3;
 		theLastDamage.LastDamage = humanoidRootPart2;
 		return arg5 and n3 > 0, humanoidRootPart2;
 	end;
@@ -24043,8 +24043,8 @@ end
 -- [1733]
 local function findFirstChildPersonalFaction(env)
 	local instance = env[1];
-	return function(arg)
-		local personalFactionData2, personalFactionData3 = instance:FindFirstChild("PersonalFactionData"), arg:FindFirstChild("PersonalFactionData");
+	return function(object)
+		local personalFactionData2, personalFactionData3 = instance:FindFirstChild("PersonalFactionData"), object:FindFirstChild("PersonalFactionData");
 		personalFactionData2, personalFactionData3 = personalFactionData2 and (personalFactionData2:FindFirstChild("PersonalFaction")), personalFactionData3 and (personalFactionData3:FindFirstChild("PersonalFaction"));
 		if personalFactionData2 then
 			if not(personalFactionData3) then
@@ -24144,7 +24144,7 @@ local function equipTool(arg, arg2, arg3, env, arg4, arg5)
 	local player = env[1];
 	local v = env[2];
 	local task = env[3];
-	return function(arg6)
+	return function(object)
 		local character2 = player.Character;
 		local humanoid2 = character2 and (character2:FindFirstChildOfClass("Humanoid"));
 		if humanoid2 then
@@ -24154,19 +24154,19 @@ local function equipTool(arg, arg2, arg3, env, arg4, arg5)
 		else
 			return false;
 		end;
-		if arg6.Parent == character2 then
+		if object.Parent == character2 then
 			return true;
 		end;
-		pcall(humanoid2.EquipTool, humanoid2, arg6);
+		pcall(humanoid2.EquipTool, humanoid2, object);
 		humanoid2 = v.clock() + 1;
 		while true do
-			local flag = arg6.Parent ~= character2 and v.clock() < humanoid2;
+			local flag = object.Parent ~= character2 and v.clock() < humanoid2;
 			if not flag then
 				break;
 			end;
 			task.wait();
 		end;
-		return arg6.Parent == character2;
+		return object.Parent == character2;
 	end;
 end
 
@@ -24177,12 +24177,12 @@ local function ragebotIgnore(arg, arg2, env, arg3, arg4)
 	local theRagebotIgnore = env[3];
 	local convert = env[4];
 	local convert2 = env[5];
-	return function(arg5)
-		if arg5 == slot1 then
+	return function(player)
+		if player == slot1 then
 			return nil;
 		end;
-		local character2 = arg5.Character;
-		if slot2:isPlayerLoading(arg5, character2) then
+		local character2 = player.Character;
+		if slot2:isPlayerLoading(player, character2) then
 			return nil;
 		end;
 		if character2 then
@@ -24206,12 +24206,12 @@ local function ragebotIgnore(arg, arg2, env, arg3, arg4)
 		local value2 = theRagebotIgnore.RagebotIgnore and theRagebotIgnore.RagebotIgnore.Value;
 		if value2 then
 			if value2.Friends then
-				if convert(arg5) then
+				if convert(player) then
 					return nil;
 				end;
 			end;
 			if value2.Faction then
-				if convert2(arg5) then
+				if convert2(player) then
 					return nil;
 				end;
 			end;
@@ -24290,44 +24290,44 @@ local function executeAction(arg, arg2, env)
 			end;
 			return nil;
 		end;
-		local function fn70(arg3, arg4, arg5, arg6)
-			local n2, v2, position2, n3 = -arg6.Y, thePartVelocity.PartVelocity(arg4), arg4.Position;
+		local function fn70(arg3, part, arg4, arg5)
+			local n2, v2, position2, n3 = -arg5.Y, thePartVelocity.PartVelocity(part), part.Position;
 			for i = 1, 3, 1 do
 				i = position2 - arg3;
-				arg6 = vector3.new(i.X, 0, i.Z);
-				local magnitude2 = arg6.Magnitude;
+				arg5 = vector3.new(i.X, 0, i.Z);
+				local magnitude2 = arg5.Magnitude;
 				if magnitude2 < 0.5 then
 					return i.Unit;
 				elseif n2 <= 0 then
 					return i.Unit;
 				end;
-				local n4 = arg5 ^ 4 - n2 * (n2 * magnitude2 * magnitude2 + 2 * i.Y * arg5 * arg5);
-				i = n4 >= 0 and math.atan((arg5 * arg5 - math.sqrt(n4)) / (n2 * magnitude2)) or math.rad(45);
-				n3 = arg6.Unit * math.cos(i) + vector3.yAxis * math.sin(i);
-				position2 = arg4.Position + v2 * (magnitude2 / (arg5 * math.cos(i)));
+				local n4 = arg4 ^ 4 - n2 * (n2 * magnitude2 * magnitude2 + 2 * i.Y * arg4 * arg4);
+				i = n4 >= 0 and math.atan((arg4 * arg4 - math.sqrt(n4)) / (n2 * magnitude2)) or math.rad(45);
+				n3 = arg5.Unit * math.cos(i) + vector3.yAxis * math.sin(i);
+				position2 = part.Position + v2 * (magnitude2 / (arg4 * math.cos(i)));
 			end;
 			return n3;
 		end;
-		local function fn71(arg3, arg4)
+		local function fn71(object, arg3)
 			local n2 = callback();
 			local humanoidRootPart2 = n2 and (n2:FindFirstChild("HumanoidRootPart"));
 			if not(humanoidRootPart2) then
 				return;
 			end;
 			local position2, v2 = humanoidRootPart2.Position;
-			humanoidRootPart2, n2 = theCleanups:connect(theChildAdded.ChildAdded, function(arg5)
+			humanoidRootPart2, n2 = theCleanups:connect(theChildAdded.ChildAdded, function(part2)
 				if not(v2) then
-					if arg5.Name == "BodyAttach" then
-						if arg5:IsA("BasePart") then
-							if (arg5.Position - position2).Magnitude < 30 then
-								v2 = arg5;
+					if part2.Name == "BodyAttach" then
+						if part2:IsA("BasePart") then
+							if (part2.Position - position2).Magnitude < 30 then
+								v2 = part2;
 							end;
 						end;
 					end;
 				end;
 			end), v.clock() + 2;
 			while true do
-				local flag = not v2 and v.clock() < n2 and arg4 == n;
+				local flag = not v2 and v.clock() < n2 and arg3 == n;
 				if not flag then
 					break;
 				end;
@@ -24339,9 +24339,9 @@ local function executeAction(arg, arg2, env)
 			end;
 			local n3, v3 = v.clock() + 12;
 			v3 = theCleanups:connect(theHeartbeat.Heartbeat, function()
-				local parent2 = arg3 and arg3.Parent and arg3 or theTarget.Target;
+				local parent2 = object and object.Parent and object or theTarget.Target;
 				if v2.Parent then
-					if arg4 ~= n then
+					if arg3 ~= n then
 						v3:Disconnect();
 						return;
 					elseif v.clock() > n3 then
@@ -24621,15 +24621,15 @@ end
 -- [11020]
 local function positionFindFirstAncestorOfClass(env, arg)
 	local vector3 = env[1];
-	return function(arg2)
-		local model2 = arg2:FindFirstAncestorOfClass("Model");
+	return function(part)
+		local model2 = part:FindFirstAncestorOfClass("Model");
 		if model2 then
 			if model2:FindFirstChildOfClass("Humanoid") then
-				local position2, v = (model2:FindFirstChild("HumanoidRootPart") or arg2).Position, vector3.new(0, 2.8, 0);
+				local position2, v = (model2:FindFirstChild("HumanoidRootPart") or part).Position, vector3.new(0, 2.8, 0);
 				return position2 - v;
 			end;
 		end;
-		return arg2.Position;
+		return part.Position;
 	end;
 end
 
@@ -24821,8 +24821,8 @@ end
 -- [8004]
 local function tKHitPart(env, arg)
 	local getSetting = env[1];
-	return function(arg2)
-		local head2 = arg2:FindFirstChild((getSetting("TKHitPart", "Head"))) or arg2:FindFirstChild("Head") or arg2:FindFirstChild("UpperTorso") or arg2:FindFirstChild("Torso") or arg2:FindFirstChild("HumanoidRootPart");
+	return function(object)
+		local head2 = object:FindFirstChild((getSetting("TKHitPart", "Head"))) or object:FindFirstChild("Head") or object:FindFirstChild("UpperTorso") or object:FindFirstChild("Torso") or object:FindFirstChild("HumanoidRootPart");
 		return head2;
 	end;
 end
@@ -25114,7 +25114,7 @@ local function bulletDrop(arg, env, arg2, arg3)
 	local callback = env[2];
 	local callback2 = env[3];
 	local theGravity = env[4];
-	return function(arg4, arg5, arg6)
+	return function(object, arg4, arg5)
 		local aimGun = theAimGun.AimGun;
 		local controller2, gun2, cf = aimGun.controller, aimGun.gun, aimGun.cf;
 		if type(controller2) ~= "table" then
@@ -25124,8 +25124,8 @@ local function bulletDrop(arg, env, arg2, arg3)
 		elseif callback(cf) ~= "CFrame" then
 			return nil;
 		end;
-		if arg4 then
-			if not(arg4.Parent) then
+		if object then
+			if not(object.Parent) then
 				return nil;
 			end;
 		else
@@ -25157,14 +25157,14 @@ local function bulletDrop(arg, env, arg2, arg3)
 		cf = if callback(controller2.SmokePartOffset) == "CFrame" then cf * controller2.SmokePartOffset else cf;
 		if theAimGun.ArtilleryEnabled() then
 			if theAimGun.IsArtillery(controller2, gun2) then
-				local v = theAimGun.HighArc(cf.Position, arg5, theAimGun.PartVelocity(arg4), aimGun, theGravity.Gravity * (callback2(controller2.BulletDrop) or 1), 0, nil, false, controller2.Distance);
+				local v = theAimGun.HighArc(cf.Position, arg4, theAimGun.PartVelocity(object), aimGun, theGravity.Gravity * (callback2(controller2.BulletDrop) or 1), 0, nil, false, controller2.Distance);
 				if v then
 					return cf.Position + v * 2000;
 				end;
 			end;
 		end;
 		local intercept, position2, n = theAimGun.Intercept, cf.Position, callback2(controller2.BulletDrop) or 0;
-		return intercept(arg4, arg5, position2, aimGun, n, arg6 or 0);
+		return intercept(object, arg4, position2, aimGun, n, arg5 or 0);
 	end;
 end
 
@@ -25211,8 +25211,8 @@ end
 
 -- [4746]
 local function findFirstChildSmokePart(arg, arg2)
-	return function(arg3)
-		local smokePart2 = arg3:FindFirstChild("SmokePart") or arg3:FindFirstChild("SmokePart1");
+	return function(object)
+		local smokePart2 = object:FindFirstChild("SmokePart") or object:FindFirstChild("SmokePart1");
 		return smokePart2 and smokePart2:IsA("BasePart") and smokePart2 or nil;
 	end;
 end
@@ -25326,24 +25326,24 @@ local function hipHeight(env)
 	local vector3 = env[2];
 	local convert = env[3];
 	local math = env[1];
-	return function(instance, arg, arg2, arg3, arg4)
-		local n = arg.Position.Y - arg.Size.Y / 2;
-		local n2, v = arg.Position.Y + arg.Size.Y / 2;
-		local function fn74(arg5)
-			if arg5:IsA("BasePart") then
-				if not(arg5.CanCollide) then
+	return function(instance, part, object, arg, arg2)
+		local n = part.Position.Y - part.Size.Y / 2;
+		local n2, v = part.Position.Y + part.Size.Y / 2;
+		local function fn74(part2)
+			if part2:IsA("BasePart") then
+				if not(part2.CanCollide) then
 					return;
 				end;
 			else
 				return;
 			end;
-			local v2 = arg5.CFrame:PointToObjectSpace(arg.Position);
-			if math.abs(v2.X) > arg5.Size.X / 2 + 0.05 then
+			local v2 = part2.CFrame:PointToObjectSpace(part.Position);
+			if math.abs(v2.X) > part2.Size.X / 2 + 0.05 then
 				return;
-			elseif math.abs(v2.Z) > arg5.Size.Z / 2 + 0.05 then
+			elseif math.abs(v2.Z) > part2.Size.Z / 2 + 0.05 then
 				return;
 			end;
-			local y = arg5.CFrame:PointToWorldSpace(vector3.new(v2.X, arg5.Size.Y / 2, v2.Z)).Y;
+			local y = part2.CFrame:PointToWorldSpace(vector3.new(v2.X, part2.Size.Y / 2, v2.Z)).Y;
 			if y >= n - 2 then
 				if y <= n2 + 0.1 then
 					if v then
@@ -25360,14 +25360,14 @@ local function hipHeight(env)
 		for k, descendant in convert(instance:GetDescendants()) do
 			fn74(descendant);
 		end;
-		fn74 = arg3.Size.Y / 2 + arg4.HipHeight;
-		if arg4.RigType == Enum.HumanoidRigType.R6 then
-			instance = arg2:FindFirstChild("Left Leg") or arg2:FindFirstChild("Right Leg");
+		fn74 = arg.Size.Y / 2 + arg2.HipHeight;
+		if arg2.RigType == Enum.HumanoidRigType.R6 then
+			instance = object:FindFirstChild("Left Leg") or object:FindFirstChild("Right Leg");
 			fn74 = if instance then if instance:IsA("BasePart") then fn74 + instance.Size.Y else fn74 else fn74;
 		else
 		end;
-		instance, arg3, arg2 = vector3.new, arg.Position.X, (v or n) + fn74 + 0.05;
-		return instance(arg3, arg2, arg.Position.Z);
+		instance, arg, object = vector3.new, part.Position.X, (v or n) + fn74 + 0.05;
+		return instance(arg, object, part.Position.Z);
 	end;
 end
 
@@ -25428,9 +25428,9 @@ local function holdCFrame(arg, arg2, env, arg3, arg4)
 	local vector3 = env[6];
 	local getSetting2 = env[7];
 	local theRenderStepped = env[8];
-	return function(arg5)
-		if arg5 then
-			if not(arg5.Parent) then
+	return function(part)
+		if part then
+			if not(part.Parent) then
 				return false;
 			end;
 		else
@@ -25438,8 +25438,8 @@ local function holdCFrame(arg, arg2, env, arg3, arg4)
 		end;
 		if getSetting("TKVoidMode", "Desync") == "Hard" then
 			if not(theSavedCFrame.SavedCFrame) then
-				theSavedCFrame.SavedCFrame = arg5.CFrame;
-				theSavedCFrame.SavedVelocity = arg5.AssemblyLinearVelocity;
+				theSavedCFrame.SavedCFrame = part.CFrame;
+				theSavedCFrame.SavedVelocity = part.AssemblyLinearVelocity;
 			end;
 			theSavedCFrame.HardVoided = true;
 			local v2, holdCFrame2 = v.clock(), theSavedCFrame.HoldCFrame;
@@ -25447,11 +25447,11 @@ local function holdCFrame(arg, arg2, env, arg3, arg4)
 				theSavedCFrame.HoldAt = v2;
 				theSavedCFrame.HoldCFrame = callback(nil);
 			end;
-			arg5.CFrame = theSavedCFrame.HoldCFrame;
-			arg5.AssemblyLinearVelocity = vector3.zero;
+			part.CFrame = theSavedCFrame.HoldCFrame;
+			part.AssemblyLinearVelocity = vector3.zero;
 			return true;
 		end;
-		local cFrame2, assemblyLinearVelocity2, flag = arg5.CFrame, arg5.AssemblyLinearVelocity, true;
+		local cFrame2, assemblyLinearVelocity2, flag = part.CFrame, part.AssemblyLinearVelocity, true;
 		if getSetting2("TKVoidSpam", false) then
 			local v2, v3, v4 = v.clock(), math.max(0.01, getSetting("TKVoidTime", 0.47)), math.max(0.01, getSetting("TKVoidReturnTime", 0.1));
 			local n = v2 - theSavedCFrame.LastVoid;
@@ -25464,12 +25464,12 @@ local function holdCFrame(arg, arg2, env, arg3, arg4)
 		else
 		end;
 		if flag then
-			arg5.CFrame = callback(cFrame2.Position);
+			part.CFrame = callback(cFrame2.Position);
 		end;
 		theRenderStepped.RenderStepped:Wait();
-		if arg5.Parent then
-			arg5.CFrame = cFrame2;
-			arg5.AssemblyLinearVelocity = assemblyLinearVelocity2;
+		if part.Parent then
+			part.CFrame = cFrame2;
+			part.AssemblyLinearVelocity = assemblyLinearVelocity2;
 		end;
 		return flag;
 	end;
@@ -25588,32 +25588,32 @@ local function typeEnabled(env, arg, arg2, arg3)
 	local slot3 = env[3];
 	local convert = env[4];
 	local callback2 = env[5];
-	return function(arg4, arg5)
-		arg5 = if arg4 then if arg4.Parent then if arg4.Parent.Name == "PartCrate" then if arg4.Parent.Parent then if arg4.Parent.Parent.Name == "Collectibles Workspace" then "Crate Workspace" else arg5 else arg5 else arg5 else arg5 else arg5;
+	return function(object, arg4)
+		arg4 = if object then if object.Parent then if object.Parent.Name == "PartCrate" then if object.Parent.Parent then if object.Parent.Parent.Name == "Collectibles Workspace" then "Crate Workspace" else arg4 else arg4 else arg4 else arg4 else arg4;
 		if theEnabled.enabled then
-			if not(theEnabled.typeEnabled[arg5]) then
+			if not(theEnabled.typeEnabled[arg4]) then
 				return;
 			end;
 		else
 			return;
 		end;
-		if arg4 then
-			if not(arg4:IsA("Model")) then
+		if object then
+			if not(object:IsA("Model")) then
 				return;
 			end;
 		else
 			return;
 		end;
-		if callback(arg4, arg5) then
+		if callback(object, arg4) then
 			return;
 		end;
-		if slot3[arg4] then
-			if slot3[arg4].typeKey == arg5 then
+		if slot3[object] then
+			if slot3[object].typeKey == arg4 then
 				return;
 			end;
-			convert(arg4);
+			convert(object);
 		end;
-		slot3[arg4] = callback2(arg4, arg5);
+		slot3[object] = callback2(object, arg4);
 	end;
 end
 
@@ -25761,31 +25761,31 @@ end
 local function partVelocity(arg, arg2, env)
 	local theProfile = env[1];
 	local vector3 = env[2];
-	return function(arg3, arg4, arg5)
-		if arg3 then
-			if not(arg3.Parent) then
+	return function(part, arg3, arg4)
+		if part then
+			if not(part.Parent) then
 				return nil;
 			end;
 		else
 			return nil;
 		end;
-		local position2 = arg3.Position;
-		arg5 = arg5 or 0;
+		local position2 = part.Position;
+		arg4 = arg4 or 0;
 		local v, v2 = theProfile.Profile();
 		if not(v) then
-			if arg5 <= 0 then
+			if arg4 <= 0 then
 				return position2;
 			end;
-			local n = theProfile.PartVelocity(arg3) * arg5;
+			local n = theProfile.PartVelocity(part) * arg4;
 			return position2 + n;
 		end;
-		local v3, n = theProfile.PartVelocity(arg3), (position2 - arg4).Magnitude / v;
+		local v3, n = theProfile.PartVelocity(part), (position2 - arg3).Magnitude / v;
 		for i = 1, 3, 1 do
-			n = (position2 + v3 * (n + arg5) - arg4).Magnitude / v;
+			n = (position2 + v3 * (n + arg4) - arg3).Magnitude / v;
 		end;
-		arg4 = position2 + v3 * (n + arg5);
-		arg4 = if v2 > 0 then arg4 + vector3.new(0, 0.5 * v2 * n * n, 0) else arg4;
-		return arg4;
+		arg3 = position2 + v3 * (n + arg4);
+		arg3 = if v2 > 0 then arg3 + vector3.new(0, 0.5 * v2 * n * n, 0) else arg3;
+		return arg3;
 	end;
 end
 
@@ -26104,18 +26104,18 @@ local function unit(arg, arg2, env, arg3)
 	local slot2 = env[2];
 	local vector3 = env[3];
 	local math = env[4];
-	return function(arg4, arg5, arg6)
-		theFilterDescendantsInstances.FilterDescendantsInstances = {arg4};
-		local n = arg6 - arg5;
-		arg6 = n.Magnitude > 1 and slot2:Raycast(arg5, n, theFilterDescendantsInstances);
-		if arg6 then
-			if arg6.Instance == arg4 then
-				return arg6.Position, arg6.Normal;
+	return function(part, arg4, part2)
+		theFilterDescendantsInstances.FilterDescendantsInstances = {part};
+		local n = part2 - arg4;
+		part2 = n.Magnitude > 1 and slot2:Raycast(arg4, n, theFilterDescendantsInstances);
+		if part2 then
+			if part2.Instance == part then
+				return part2.Position, part2.Normal;
 			end;
 		end;
-		arg6 = vector3.new(arg5.X - arg4.Position.X, 0, arg5.Z - arg4.Position.Z);
-		n, arg5 = arg6.Magnitude > 1 and arg6.Unit or vector3.new(1, 0, 0), math.max(arg4.Size.X, arg4.Size.Z) * 0.5 - 2;
-		local n2, v = arg4.Position + n * arg5, vector3.new(0, 2, 0);
+		part2 = vector3.new(arg4.X - part.Position.X, 0, arg4.Z - part.Position.Z);
+		n, arg4 = part2.Magnitude > 1 and part2.Unit or vector3.new(1, 0, 0), math.max(part.Size.X, part.Size.Z) * 0.5 - 2;
+		local n2, v = part.Position + n * arg4, vector3.new(0, 2, 0);
 		return n2 + v, n;
 	end;
 end
@@ -26197,10 +26197,10 @@ end
 -- [7433]
 local function findFirstChildLeaderstats(env)
 	local convert = env[1];
-	return function(arg, arg2)
-		local leaderstats2 = arg:FindFirstChild("leaderstats");
-		arg = leaderstats2 and (leaderstats2:FindFirstChild(arg2));
-		leaderstats2 = arg and convert(arg.Value) or 0;
+	return function(setting, arg)
+		local leaderstats2 = setting:FindFirstChild("leaderstats");
+		setting = leaderstats2 and (leaderstats2:FindFirstChild(arg));
+		leaderstats2 = setting and convert(setting.Value) or 0;
 		return leaderstats2;
 	end;
 end
@@ -26993,8 +26993,8 @@ local function aim(arg, arg2, env, arg3, arg4)
 	local callback = env[4];
 	local theLookAt = env[5];
 	local slot6 = env[6];
-	return function(arg5, arg6, arg7, arg8, arg9, target2)
-		local allSettings2 = arg6.controller.allSettings and arg6.controller.allSettings[arg8];
+	return function(arg5, arg6, part, arg7, arg8, target2)
+		local allSettings2 = arg6.controller.allSettings and arg6.controller.allSettings[arg7];
 		if not(allSettings2) then
 			return nil;
 		end;
@@ -27003,11 +27003,11 @@ local function aim(arg, arg2, env, arg3, arg4)
 			theToken.Target, theToken.ExpiresAt = target2, v.clock() + 0.6;
 			theToken.Active = true;
 		end;
-		callback(arg6, arg8, arg9);
-		target2 = theLookAt.lookAt(arg7.Position, arg9);
-		local v2, v3 = arg6.aim.CastAimRay(arg6.controller, arg8, target2, target2.LookVector);
+		callback(arg6, arg7, arg8);
+		target2 = theLookAt.lookAt(part.Position, arg8);
+		local v2, v3 = arg6.aim.CastAimRay(arg6.controller, arg7, target2, target2.LookVector);
 		if v2 then
-			pcall(arg6.fire.FireGun, arg8, allSettings2, arg7, arg5, v2, v3, slot6);
+			pcall(arg6.fire.FireGun, arg7, allSettings2, part, arg5, v2, v3, slot6);
 		end;
 		return allSettings2;
 	end;
@@ -27018,29 +27018,29 @@ local function collisionGroup(env, arg)
 	local slot1 = env[1];
 	local slot2 = env[2];
 	local slot3 = env[3];
-	return function(arg2)
-		if not(arg2:IsA("BasePart")) then
+	return function(object)
+		if not(object:IsA("BasePart")) then
 			return true;
 		end;
-		if arg2.MaterialVariant == "Water" then
+		if object.MaterialVariant == "Water" then
 			return true;
 		end;
-		if slot1[arg2.Name] then
+		if slot1[object.Name] then
 			return false;
 		end;
-		if slot2[arg2.Name] then
+		if slot2[object.Name] then
 			return true;
 		end;
-		if slot3[arg2.CollisionGroup] then
+		if slot3[object.CollisionGroup] then
 			return true;
 		end;
-		local model2 = arg2:FindFirstAncestorOfClass("Model");
+		local model2 = object:FindFirstAncestorOfClass("Model");
 		if model2 then
 			if model2:FindFirstChild("Humanoid") then
-				return arg2:FindFirstAncestorOfClass("Accessory") ~= nil;
+				return object:FindFirstAncestorOfClass("Accessory") ~= nil;
 			end;
 		end;
-		return arg2.CanCollide == false and arg2.Transparency == 1 and arg2.Material ~= Enum.Material.ForceField;
+		return object.CanCollide == false and object.Transparency == 1 and object.Material ~= Enum.Material.ForceField;
 	end;
 end
 
@@ -27262,15 +27262,15 @@ local function getPropertyChangedSignal(env, arg)
 		slot2[5][slot2[4]] = {};
 		theSeatHint:setVehicle(nil);
 		theSeatHint.seatHint = nil;
-		local function fn86(arg3)
+		local function fn86(setting)
 			if player.Character ~= arg2 then
 				return;
 			end;
-			table.insert(slot2[5][slot2[4]], slot6:connect(arg3:GetPropertyChangedSignal("SeatPart"), function()
+			table.insert(slot2[5][slot2[4]], slot6:connect(setting:GetPropertyChangedSignal("SeatPart"), function()
 				theSeatHint:setVehicle(theSeatHint:seatedVehicle());
 			end));
-			table.insert(slot2[5][slot2[4]], slot6:connect(arg3.Seated, function(arg4, arg5)
-				theSeatHint.seatHint = arg4 and arg5 or nil;
+			table.insert(slot2[5][slot2[4]], slot6:connect(setting.Seated, function(arg3, arg4)
+				theSeatHint.seatHint = arg3 and arg4 or nil;
 				theSeatHint:setVehicle(theSeatHint:seatedVehicle());
 			end));
 			theSeatHint:setVehicle(theSeatHint:seatedVehicle());
@@ -27280,10 +27280,10 @@ local function getPropertyChangedSignal(env, arg)
 			fn86(humanoid2);
 		else
 			local v;
-			v = slot6:connect(arg2.ChildAdded, function(arg3)
-				if arg3:IsA("Humanoid") then
+			v = slot6:connect(arg2.ChildAdded, function(object)
+				if object:IsA("Humanoid") then
 					v:Disconnect();
-					fn86(arg3);
+					fn86(object);
 				end;
 			end);
 			table.insert(slot2[5][slot2[4]], v);
@@ -27442,9 +27442,9 @@ end
 -- [92]
 local function assemblyLinearVelocityZero(env)
 	local vector3 = env[1];
-	return function(arg)
+	return function(part)
 		local ok, result = pcall(function()
-			return arg.AssemblyLinearVelocity;
+			return part.AssemblyLinearVelocity;
 		end);
 		local zero2 = ok and result or vector3.zero;
 		return zero2;
@@ -27470,20 +27470,20 @@ local function modDetectorCategories(env, arg)
 	local callback = env[6];
 	local getSetting = env[7];
 	local callback2 = env[8];
-	return function(arg2, arg3)
-		if arg2 == slot1 then
+	return function(object, arg2)
+		if object == slot1 then
 			return;
-		elseif theChecking.checking[arg2] then
+		elseif theChecking.checking[object] then
 			return;
 		elseif not(theChecking.alive) then
 			return;
 		end;
-		theChecking.checking[arg2] = true;
+		theChecking.checking[object] = true;
 		task.spawn(function()
-			local v = convert(arg2);
-			theChecking.checking[arg2] = nil;
+			local v = convert(object);
+			theChecking.checking[object] = nil;
 			if theChecking.alive then
-				if not(arg2.Parent) then
+				if not(object.Parent) then
 					return;
 				end;
 			else
@@ -27492,16 +27492,16 @@ local function modDetectorCategories(env, arg)
 			local tbl = theModDetectorCategories.ModDetectorCategories and theModDetectorCategories.ModDetectorCategories.Value or {};
 			local flag = v and (tbl[v.category] or v.category == "Watchlist" or v.category == "Roblox Staff");
 			if flag then
-				tbl = theChecking.staff[arg2];
-				theChecking.staff[arg2] = v;
+				tbl = theChecking.staff[object];
+				theChecking.staff[object] = v;
 				callback();
 				if not tbl then
 					if getSetting("ModDetector") then
-						callback2(arg2, v, arg3);
+						callback2(object, v, arg2);
 					end;
 				end;
-			elseif theChecking.staff[arg2] then
-				theChecking.staff[arg2] = nil;
+			elseif theChecking.staff[object] then
+				theChecking.staff[object] = nil;
 				callback();
 			end;
 		end);
@@ -27608,24 +27608,24 @@ local function closest(arg, env, arg2)
 	local getSetting = env[1];
 	local getSetting2 = env[2];
 	local math = env[3];
-	return function(arg3, arg4, arg5, arg6)
+	return function(arg3, humanoid, arg4, arg5)
 		local TKRampagePriority = getSetting("TKRampagePriority", "Closest");
 		if TKRampagePriority == "Lowest Health" then
-			return arg4 and arg4.Health or 100000;
+			return humanoid and humanoid.Health or 100000;
 		end;
 		if TKRampagePriority == "Most Kills" then
-			arg4 = getSetting2(arg3, "Kills");
-			return-arg4;
+			humanoid = getSetting2(arg3, "Kills");
+			return-humanoid;
 		end;
 		if TKRampagePriority == "Richest" then
-			arg4 = getSetting2(arg3, "Cash");
-			return-arg4;
+			humanoid = getSetting2(arg3, "Cash");
+			return-humanoid;
 		end;
 		if TKRampagePriority == "Random" then
 			arg3 = math.random;
 			return arg3();
 		end;
-		arg3 = arg5 and arg6 and (arg5 - arg6).Magnitude or 4096;
+		arg3 = arg4 and arg5 and (arg4 - arg5).Magnitude or 4096;
 		if TKRampagePriority == "Farthest" then
 			return-arg3;
 		end;
@@ -27660,21 +27660,21 @@ end
 
 -- [4553]
 local function driversSeat(arg)
-	return function(arg2)
-		if not(arg2) then
+	return function(object)
+		if not(object) then
 			return nil;
 		end;
-		local driveSeat = arg2:FindFirstChild("DriveSeat", true);
+		local driveSeat = object:FindFirstChild("DriveSeat", true);
 		if driveSeat then
 			return driveSeat;
 		end;
-		driveSeat = arg2:FindFirstChild("Seats");
+		driveSeat = object:FindFirstChild("Seats");
 		if driveSeat then
 			if driveSeat:FindFirstChild("DriversSeat") then
 				return driveSeat.DriversSeat;
 			end;
 		end;
-		driveSeat = arg2:FindFirstChild("Functionality");
+		driveSeat = object:FindFirstChild("Functionality");
 		return driveSeat and (driveSeat:FindFirstChild("Pilot") or driveSeat:FindFirstChild("PilotSeat"));
 	end;
 end
@@ -28066,13 +28066,13 @@ end
 local function revivePart(env, arg)
 	local convert = env[1];
 	local instance = env[2];
-	return function(arg2)
+	return function(part)
 		local v, v2;
 		for k, child in convert(instance:GetChildren()) do
 			k = child.Name == "RevivePart" and child:IsA("BasePart") and child:FindFirstChild("RevivePrompt");
 			if k then
 				if k:IsA("ProximityPrompt") then
-					local magnitude2 = (child.Position - arg2.Position).Magnitude;
+					local magnitude2 = (child.Position - part.Position).Magnitude;
 					if magnitude2 < 20 then
 						if v then
 							if magnitude2 < v then
@@ -28112,19 +28112,19 @@ local function loadingBoundsAt(env)
 	local vector3 = env[3];
 	local vector32 = env[4];
 	local math = env[5];
-	return function(arg, arg2, arg3)
-		if not(arg2) then
+	return function(arg, player, arg2)
+		if not(player) then
 			return false;
 		end;
-		if arg2.Team then
-			if arg2.Team.Name == "Loading" then
+		if player.Team then
+			if player.Team.Name == "Loading" then
 				return true;
 			end;
 		end;
-		arg3 = arg3 or arg2.Character;
-		arg2 = arg3 and (arg3:FindFirstChild("HumanoidRootPart") or arg3:FindFirstChild("Torso") or arg3:FindFirstChild("Head"));
-		if arg2 then
-			if not(arg2:IsA("BasePart")) then
+		arg2 = arg2 or player.Character;
+		player = arg2 and (arg2:FindFirstChild("HumanoidRootPart") or arg2:FindFirstChild("Torso") or arg2:FindFirstChild("Head"));
+		if player then
+			if not(player:IsA("BasePart")) then
 				return false;
 			end;
 		else
@@ -28144,7 +28144,7 @@ local function loadingBoundsAt(env)
 			end;
 		end;
 		loadingBoxCFrame, loadingBoundsAt2 = arg.LoadingBoxCFrame or vector3.new(-1437.5751, -317.4738, -1502.494), arg.LoadingBoxSize or vector32.new(44, 51.2, 42);
-		arg = loadingBoxCFrame:PointToObjectSpace(arg2.Position);
+		arg = loadingBoxCFrame:PointToObjectSpace(player.Position);
 		loadingBoxCFrame = math.abs(arg.X) <= loadingBoundsAt2.X * 0.5 + 4 and math.abs(arg.Y) <= loadingBoundsAt2.Y * 0.5 + 4 and math.abs(arg.Z) <= loadingBoundsAt2.Z * 0.5 + 4;
 		return loadingBoxCFrame;
 	end;
@@ -28391,15 +28391,15 @@ end
 -- [13081]
 local function positionGetPivot(env)
 	local math = env[1];
-	return function(arg, arg2)
+	return function(object, part)
 		local ok, result = pcall(function()
-			local parent2 = arg.Parent;
+			local parent2 = object.Parent;
 			if parent2 then
 				if parent2:IsA("BasePart") then
 					return parent2.Position;
 				end;
 			end;
-			parent2 = arg:FindFirstAncestorOfClass("Model");
+			parent2 = object:FindFirstAncestorOfClass("Model");
 			if parent2 then
 				return parent2:GetPivot().Position;
 			end;
@@ -28407,7 +28407,7 @@ local function positionGetPivot(env)
 		end);
 		if ok then
 			if result then
-				return (arg2.Position - result).Magnitude;
+				return (part.Position - result).Magnitude;
 			end;
 		end;
 		return math.huge;
@@ -28445,24 +28445,24 @@ local function machineGuns(env, arg)
 	local convert2 = env[2];
 	local convert3 = env[3];
 	local math = env[4];
-	return function(arg2, arg3, arg4)
-		local pc = arg2.machineGuns[arg4];
+	return function(arg2, arg3, object)
+		local pc = arg2.machineGuns[object];
 		if pc ~= nil then
 			return pc or nil;
 		end;
-		local allSettings2, weaponBinds = arg3.allSettings and arg3.allSettings[arg4], arg3.WeaponBinds and arg3.WeaponBinds[arg4];
+		local allSettings2, weaponBinds = arg3.allSettings and arg3.allSettings[object], arg3.WeaponBinds and arg3.WeaponBinds[object];
 		pc = weaponBinds and type(weaponBinds.Trigger) == "table" and (weaponBinds.Trigger[arg3.device] or weaponBinds.Trigger.PC);
-		weaponBinds = type(allSettings2) == "table" and not allSettings2.BeamFire and not allSettings2.Charged and not arg4:FindFirstChild("RocketSettings") and type(allSettings2.BulletSpeed) == "number" and type(allSettings2.FireRate) == "number" and type(allSettings2.OverheatCount) == "number" and allSettings2.OverheatCount > 3 and convert(pc) == "EnumItem";
+		weaponBinds = type(allSettings2) == "table" and not allSettings2.BeamFire and not allSettings2.Charged and not object:FindFirstChild("RocketSettings") and type(allSettings2.BulletSpeed) == "number" and type(allSettings2.FireRate) == "number" and type(allSettings2.OverheatCount) == "number" and allSettings2.OverheatCount > 3 and convert(pc) == "EnumItem";
 		local gunList = weaponBinds and arg3.mainSettings and arg3.mainSettings.GunList;
 		local tbl, flag = type(gunList) == "table" and gunList or {}, false;
 		for k, v in convert2(tbl) do
-			flag = if type(v) == "table" then if v.Gun == arg4 then if v.PCSwitch then true else flag else flag else flag;
+			flag = if type(v) == "table" then if v.Gun == object then if v.PCSwitch then true else flag else flag else flag;
 		end;
 		gunList = weaponBinds and (convert3(allSettings2));
 		tbl = gunList and gunList.FireRate or weaponBinds and allSettings2.FireRate;
 		gunList = weaponBinds and math.max(60, math.min(tbl * 1.6, 1200)) or nil;
-		arg2.machineGuns[arg4] = weaponBinds and {gun = arg4, settings = allSettings2, trigger = pc, switch = flag, cap = gunList} or false;
-		return arg2.machineGuns[arg4] or nil;
+		arg2.machineGuns[object] = weaponBinds and {gun = object, settings = allSettings2, trigger = pc, switch = flag, cap = gunList} or false;
+		return arg2.machineGuns[object] or nil;
 	end;
 end
 
@@ -28537,7 +28537,7 @@ end
 -- [4226]
 local function radius(arg, env, arg2)
 	local convert = env[1];
-	return function(arg3, arg4, arg5)
+	return function(arg3, arg4, part)
 		local v = arg3[arg4];
 		if v then
 			if not(v.Main) then
@@ -28546,8 +28546,8 @@ local function radius(arg, env, arg2)
 		else
 			return;
 		end;
-		if arg5 then
-			if not(arg5.Enabled) then
+		if part then
+			if not(part.Enabled) then
 				arg3:Hide(arg4);
 				return;
 			end;
@@ -28555,40 +28555,40 @@ local function radius(arg, env, arg2)
 			arg3:Hide(arg4);
 			return;
 		end;
-		if convert(arg5.Position) ~= "Vector2" then
+		if convert(part.Position) ~= "Vector2" then
 			arg3:Hide(arg4);
 			return;
-		elseif arg5.Radius == nil then
+		elseif part.Radius == nil then
 			arg3:Hide(arg4);
 			return;
 		end;
 		v.Hidden = false;
-		if arg5.Spinning then
-			v.Rotation = v.Rotation + (arg5.SpinSpeed or 2) * (arg5.DeltaTime or 0.016666666666666666) * 0.3;
+		if part.Spinning then
+			v.Rotation = v.Rotation + (part.SpinSpeed or 2) * (part.DeltaTime or 0.016666666666666666) * 0.3;
 		else
 			v.Rotation = 0;
 		end;
-		if arg5.Shape == "Circle" then
+		if part.Shape == "Circle" then
 			arg3:ClearShapes(arg4);
 			v.Main.Visible = true;
-			v.Main.Radius = arg5.Radius;
-			v.Main.Color = arg5.Color;
-			v.Main.Position = arg5.Position;
+			v.Main.Radius = part.Radius;
+			v.Main.Color = part.Color;
+			v.Main.Position = part.Position;
 			v.Main.NumSides = 60;
 		else
 			v.Main.Visible = false;
-			if arg5.Shape == "Square" then
-				arg3:DrawPolygon(arg4, arg5.Position, arg5.Radius, 4, v.Rotation, arg5.Color);
-			elseif arg5.Shape == "Hexagon" then
-				arg3:DrawPolygon(arg4, arg5.Position, arg5.Radius, 6, v.Rotation, arg5.Color);
-			elseif arg5.Shape == "Triangle" then
-				arg3:DrawPolygon(arg4, arg5.Position, arg5.Radius, 3, v.Rotation, arg5.Color);
-			elseif arg5.Shape == "Octagon" then
-				arg3:DrawPolygon(arg4, arg5.Position, arg5.Radius, 8, v.Rotation, arg5.Color);
-			elseif arg5.Shape == "Pentagon" then
-				arg3:DrawPolygon(arg4, arg5.Position, arg5.Radius, 5, v.Rotation, arg5.Color);
-			elseif arg5.Shape == "Dot Circle" then
-				arg3:DrawDotCircle(arg4, arg5.Position, arg5.Radius, arg5.DotCount or 24, v.Rotation, arg5.Color);
+			if part.Shape == "Square" then
+				arg3:DrawPolygon(arg4, part.Position, part.Radius, 4, v.Rotation, part.Color);
+			elseif part.Shape == "Hexagon" then
+				arg3:DrawPolygon(arg4, part.Position, part.Radius, 6, v.Rotation, part.Color);
+			elseif part.Shape == "Triangle" then
+				arg3:DrawPolygon(arg4, part.Position, part.Radius, 3, v.Rotation, part.Color);
+			elseif part.Shape == "Octagon" then
+				arg3:DrawPolygon(arg4, part.Position, part.Radius, 8, v.Rotation, part.Color);
+			elseif part.Shape == "Pentagon" then
+				arg3:DrawPolygon(arg4, part.Position, part.Radius, 5, v.Rotation, part.Color);
+			elseif part.Shape == "Dot Circle" then
+				arg3:DrawDotCircle(arg4, part.Position, part.Radius, part.DotCount or 24, v.Rotation, part.Color);
 			else
 				arg3:ClearShapes(arg4);
 			end;
@@ -29352,46 +29352,46 @@ local function enemyInfoColor(env)
 	local theEnemyInfoColor = env[15];
 	local convert = env[16];
 	local callback3 = env[17];
-	return function(arg, arg2, arg3, arg4, arg5)
+	return function(arg, part, arg2, arg3, arg4)
 		local hum, position2 = arg.hum, arg.root.Position;
-		local magnitude2 = (arg2.CFrame.Position - position2).Magnitude;
+		local magnitude2 = (part.CFrame.Position - position2).Magnitude;
 		if theLimitDistance.LimitDistance then
 			if magnitude2 > theMaxDistance.MaxDistance then
 				return false;
 			end;
 		end;
-		local v, n = arg2:WorldToViewportPoint(position2 - vector3.new(0, 0.2, 0));
+		local v, n = part:WorldToViewportPoint(position2 - vector3.new(0, 0.2, 0));
 		if if n then v.Z <= 0 else not n then
 			if theLimitDistance.EnemyOffScreenArrow then
-				callback(arg, arg2, arg3, position2);
+				callback(arg, part, arg2, position2);
 			end;
 			return true;
 		end;
-		n = arg4 / v.Z;
-		arg4, position2 = math.max(6 * n, 6), math.max(3.8 * n, 4);
-		local n2, n3, n4 = v.X - position2 * 0.5, v.Y - arg4 * 0.5, theMaxDistance.TextSize + 1;
+		n = arg3 / v.Z;
+		arg3, position2 = math.max(6 * n, 6), math.max(3.8 * n, 4);
+		local n2, n3, n4 = v.X - position2 * 0.5, v.Y - arg3 * 0.5, theMaxDistance.TextSize + 1;
 		if theLimitDistance.EnemyBoxFill then
 			local v2 = getSetting(arg, "fill", "Square");
 			v2.Filled = true;
 			v2.Transparency = 0.25;
-			v2.Position, v2.Size, v2.Color = vector32.new(n2, n3), vector32.new(position2, arg4), getSetting2(arg, "EnemyBoxFillColor");
+			v2.Position, v2.Size, v2.Color = vector32.new(n2, n3), vector32.new(position2, arg3), getSetting2(arg, "EnemyBoxFillColor");
 		end;
 		if theLimitDistance.EnemyBox then
-			callback2(arg, n2, n3, position2, arg4);
+			callback2(arg, n2, n3, position2, arg3);
 		end;
 		local tags = math.clamp(hum.Health / math.max(hum.MaxHealth, 1), 0, 1);
 		local n5 = theFromRGB.fromRGB(255, 60, 60):Lerp(theFromRGB.fromRGB(80, 255, 100), tags);
 		if theLimitDistance.EnemyHealthBar then
-			getSetting3(arg, "barBack", vector32.new(n2 - 6, n3 - 1), vector32.new(n2 - 6, n3 + arg4 + 1), slot12, 4);
-			getSetting3(arg, "bar", vector32.new(n2 - 6, n3 + arg4), vector32.new(n2 - 6, n3 + arg4 * (1 - tags)), n5, 2);
+			getSetting3(arg, "barBack", vector32.new(n2 - 6, n3 - 1), vector32.new(n2 - 6, n3 + arg3 + 1), slot12, 4);
+			getSetting3(arg, "bar", vector32.new(n2 - 6, n3 + arg3), vector32.new(n2 - 6, n3 + arg3 * (1 - tags)), n5, 2);
 		end;
 		if theLimitDistance.EnemyHealthText then
-			getSetting4(arg, "health", string.format("%.0f", hum.Health), vector32.new(n2 - 22, n3 + arg4 * (1 - tags) - n4 * 0.5), n5, true);
+			getSetting4(arg, "health", string.format("%.0f", hum.Health), vector32.new(n2 - 22, n3 + arg3 * (1 - tags) - n4 * 0.5), n5, true);
 		end;
 		if theLimitDistance.EnemyName then
 			getSetting4(arg, "name", arg.name, vector32.new(v.X, n3 - n4 - 3), getSetting2(arg, "EnemyNameColor"), true);
 		end;
-		n5 = n3 + arg4 + 2;
+		n5 = n3 + arg3 + 2;
 		if theLimitDistance.EnemyWeapon then
 			if arg.weapon then
 				getSetting4(arg, "weapon", arg.weapon, vector32.new(v.X, n5), theEnemyInfoColor.EnemyInfoColor, true);
@@ -29416,11 +29416,11 @@ local function enemyInfoColor(env)
 			getSetting4(arg, "tag" .. k, tag, vector32.new(n2 + position2 + 5, n3 + (k - 1) * n4), theEnemyInfoColor.EnemyInfoColor, false);
 		end;
 		if theLimitDistance.EnemyTracer then
-			n2 = vector32.new(arg3.X * 0.5, arg3.Y);
-			n2 = if theMaxDistance.TracerOrigin == "Top" then vector32.new(arg3.X * 0.5, 0) else if theMaxDistance.TracerOrigin == "Middle" then arg3 * 0.5 else if theMaxDistance.TracerOrigin == "Mouse" then arg5 else n2;
-			getSetting3(arg, "tracer", n2, vector32.new(v.X, n3 + arg4), getSetting2(arg, "EnemyTracerColor"));
+			n2 = vector32.new(arg2.X * 0.5, arg2.Y);
+			n2 = if theMaxDistance.TracerOrigin == "Top" then vector32.new(arg2.X * 0.5, 0) else if theMaxDistance.TracerOrigin == "Middle" then arg2 * 0.5 else if theMaxDistance.TracerOrigin == "Mouse" then arg4 else n2;
+			getSetting3(arg, "tracer", n2, vector32.new(v.X, n3 + arg3), getSetting2(arg, "EnemyTracerColor"));
 		end;
-		callback3(arg, arg2, n, magnitude2);
+		callback3(arg, part, n, magnitude2);
 		return true;
 	end;
 end
@@ -29446,14 +29446,14 @@ local function multi(env)
 	local convert2 = env[3];
 	local callback = env[4];
 	local convert3 = env[5];
-	return function(arg, values, arg2)
-		if type(arg) ~= "table" then
+	return function(setting, values, arg)
+		if type(setting) ~= "table" then
 			return;
 		elseif type(values) ~= "table" then
 			return;
 		end;
-		local value2, tbl, v = arg.Value;
-		if arg.Multi then
+		local value2, tbl, v = setting.Value;
+		if setting.Multi then
 			tbl = {};
 			if type(value2) == "table" then
 				for k, value3 in convert(values) do
@@ -29468,7 +29468,7 @@ local function multi(env)
 			if v2 then
 				tbl = v2;
 			else
-				tbl = arg2 or values[1];
+				tbl = arg or values[1];
 			end;
 			if tbl then
 				if theFind.find(values, tbl) then
@@ -29480,8 +29480,8 @@ local function multi(env)
 			end;
 			v = tbl;
 		end;
-		arg2 = value2 ~= v;
-		if arg.Multi then
+		arg = value2 ~= v;
+		if setting.Multi then
 			if type(value2) == "table" then
 				local flag = false;
 				for k, v2 in convert2(value2) do
@@ -29490,33 +29490,33 @@ local function multi(env)
 						break;
 					end;
 				end;
-				arg2 = flag;
+				arg = flag;
 			else
 			end;
 		else
 		end;
-		local v2 = callback(convert3(arg), values);
+		local v2 = callback(convert3(setting), values);
 		if v2 then
-			if not arg2 then
+			if not arg then
 				return;
 			end;
 		end;
 		if not(v2) then
-			if type(arg.SetValues) == "function" then
+			if type(setting.SetValues) == "function" then
 				pcall(function()
-					arg:SetValues(values);
+					setting:SetValues(values);
 				end);
 			else
-				arg.Values = values;
+				setting.Values = values;
 			end;
 		end;
-		if arg2 or arg.Value ~= value2 then
-			if type(arg.SetValue) == "function" then
+		if arg or setting.Value ~= value2 then
+			if type(setting.SetValue) == "function" then
 				pcall(function()
-					arg:SetValue(v);
+					setting:SetValue(v);
 				end);
 			else
-				arg.Value = v;
+				setting.Value = v;
 			end;
 		end;
 	end;
@@ -29808,22 +29808,22 @@ local function broken(arg, env)
 	local slot1 = env[1];
 	local callback = env[2];
 	local convert = env[3];
-	return function(arg2)
-		local tbl = slot1[arg2];
+	return function(setting)
+		local tbl = slot1[setting];
 		if tbl == nil then
-			tbl = {model = arg2};
-			slot1[arg2] = tbl;
+			tbl = {model = setting};
+			slot1[setting] = tbl;
 		else
 		end;
-		arg2 = tbl.broken;
-		if arg2 ~= nil then
-			if not(arg2.Parent ~= nil) then
+		setting = tbl.broken;
+		if setting ~= nil then
+			if not(setting.Parent ~= nil) then
 				return callback(tbl);
 			end;
 		else
 			return callback(tbl);
 		end;
-		if arg2.Value then
+		if setting.Value then
 			local prompt2 = tbl.prompt;
 			if prompt2 ~= nil then
 				if prompt2.Parent ~= nil then
@@ -29931,16 +29931,16 @@ local function findFirstChildCFrame(arg, env, arg2)
 	local slot1 = env[1];
 	local vector3 = env[2];
 	local vector32 = env[3];
-	return function(arg3, arg4, arg5)
-		if arg3 then
+	return function(part, object, part2)
+		if part then
 			if slot1[5][slot1[4]] then
-				local smokePart2 = slot1[5][slot1[4]]:FindFirstChild(arg3.Name);
-				local z = smokePart2 and smokePart2:FindFirstChild(arg3.Name);
+				local smokePart2 = slot1[5][slot1[4]]:FindFirstChild(part.Name);
+				local z = smokePart2 and smokePart2:FindFirstChild(part.Name);
 				smokePart2 = z and (z:FindFirstChild("SmokePart"));
 				if smokePart2 then
 					if smokePart2:IsA("BasePart") then
-						if arg5 then
-							z = smokePart2.CFrame:ToObjectSpace(arg5.CFrame).Z;
+						if part2 then
+							z = smokePart2.CFrame:ToObjectSpace(part2.CFrame).Z;
 							local n = smokePart2.CFrame * vector3.new(0, 0, z + 0.5);
 							return n.Position;
 						end;
@@ -29948,14 +29948,14 @@ local function findFirstChildCFrame(arg, env, arg2)
 				end;
 			end;
 		end;
-		arg3 = arg4 and (arg4:FindFirstChild("SmokePart", true));
-		if arg3 then
-			if arg3:IsA("BasePart") then
-				return arg3.Position;
+		part = object and (object:FindFirstChild("SmokePart", true));
+		if part then
+			if part:IsA("BasePart") then
+				return part.Position;
 			end;
 		end;
-		arg4 = arg5 and arg5.Position + vector32.new(0, 1.5, 0) or nil;
-		return arg4;
+		object = part2 and part2.Position + vector32.new(0, 1.5, 0) or nil;
+		return object;
 	end;
 end
 
@@ -30057,13 +30057,13 @@ local function brokenParent(env)
 	local callback = env[1];
 	local convert = env[2];
 	local task = env[3];
-	return function(arg, arg2)
-		local n, n2 = callback() + (arg2 or 4), 0;
+	return function(arg, setting)
+		local n, n2 = callback() + (setting or 4), 0;
 		while true do
 			n2 = 0;
 			for k, v in convert(arg) do
-				arg2 = v.broken;
-				n2 = if arg2 == nil then n2 + 1 else if arg2.Parent == nil then n2 + 1 else if arg2.Value then n2 else n2 + 1;
+				setting = v.broken;
+				n2 = if setting == nil then n2 + 1 else if setting.Parent == nil then n2 + 1 else if setting.Value then n2 else n2 + 1;
 			end;
 			if n2 >= #arg then
 				return n2;
@@ -30583,14 +30583,14 @@ local function healthCharacter(env, arg, arg2, arg3)
 	local callback = env[3];
 	local theReady = env[4];
 	local task = env[5];
-	return function(arg4)
-		local character2 = arg4 and arg4 ~= slot1 and arg4.Character;
+	return function(player)
+		local character2 = player and player ~= slot1 and player.Character;
 		local humanoidRootPart2, humanoid2 = character2 and (character2:FindFirstChild("HumanoidRootPart")), character2 and (character2:FindFirstChildOfClass("Humanoid"));
 		if humanoidRootPart2 then
 			if humanoid2 then
 				if humanoid2.Health <= 0 then
 					return false;
-				elseif slot2:isPlayerLoading(arg4) then
+				elseif slot2:isPlayerLoading(player) then
 					return false;
 				end;
 			else
@@ -30599,8 +30599,8 @@ local function healthCharacter(env, arg, arg2, arg3)
 		else
 			return false;
 		end;
-		arg4 = callback();
-		if not arg4 then
+		player = callback();
+		if not player then
 			return false;
 		end;
 		local flag = false;
@@ -30612,12 +30612,12 @@ local function healthCharacter(env, arg, arg2, arg3)
 			elseif not(humanoidRootPart2.Parent) then
 				break;
 			end;
-			if not(theReady.Ready(arg4)) then
-				if not(theReady.ReloadNow(arg4)) then
+			if not(theReady.Ready(player)) then
+				if not(theReady.ReloadNow(player)) then
 					break;
 				end;
 			end;
-			if theReady.Detonate(humanoidRootPart2.Position, humanoidRootPart2, arg4.weapon, arg4.vehicle) then
+			if theReady.Detonate(humanoidRootPart2.Position, humanoidRootPart2, player.weapon, player.vehicle) then
 				flag = true;
 			else
 				break;
@@ -30643,12 +30643,12 @@ local function baseSpawn(arg, env, arg2)
 	local instance = env[1];
 	local vector3 = env[2];
 	local vector32 = env[3];
-	return function(arg3, arg4)
-		if type(arg4) ~= "string" then
+	return function(arg3, part)
+		if type(part) ~= "string" then
 			return nil;
-		elseif arg4 == "" then
+		elseif part == "" then
 			return nil;
-		elseif arg4 == "Loading" then
+		elseif part == "Loading" then
 			return nil;
 		end;
 		local tycoon2 = instance:FindFirstChild("Tycoon");
@@ -30656,7 +30656,7 @@ local function baseSpawn(arg, env, arg2)
 			return nil;
 		end;
 		local tycoons2 = tycoon2:FindFirstChild("Tycoons");
-		local baseSpawn2 = tycoons2 and (tycoons2:FindFirstChild(arg4));
+		local baseSpawn2 = tycoons2 and (tycoons2:FindFirstChild(part));
 		tycoons2 = baseSpawn2 and (baseSpawn2:FindFirstChild("Essentials"));
 		baseSpawn2 = tycoons2 and (tycoons2:FindFirstChild("BaseSpawn"));
 		if baseSpawn2 then
@@ -30666,10 +30666,10 @@ local function baseSpawn(arg, env, arg2)
 			end;
 		end;
 		baseSpawn2 = tycoon2:FindFirstChild("TycoonFloor");
-		tycoons2 = baseSpawn2 and (baseSpawn2:FindFirstChild(arg4));
-		arg4 = tycoons2 and (tycoons2:IsA("BasePart") and tycoons2 or tycoons2.PrimaryPart);
-		if arg4 then
-			tycoons2, baseSpawn2 = arg4.CFrame, vector32.new(45.606, 12.17, -53.861);
+		tycoons2 = baseSpawn2 and (baseSpawn2:FindFirstChild(part));
+		part = tycoons2 and (tycoons2:IsA("BasePart") and tycoons2 or tycoons2.PrimaryPart);
+		if part then
+			tycoons2, baseSpawn2 = part.CFrame, vector32.new(45.606, 12.17, -53.861);
 			return tycoons2 * baseSpawn2;
 		end;
 		return nil;
@@ -30920,13 +30920,13 @@ end
 
 -- [3203]
 local function findFirstChildGmatch(arg)
-	return function(arg2, arg3)
+	return function(arg2, object)
 		local attribute, flag = arg2:GetAttribute("Objects"), false;
 		if type(attribute) == "string" then
 			for match in attribute:gmatch("[^,]+") do
 				match = match:match("^%s*(.-)%s*$");
 				if match ~= "" then
-					if not(arg3:FindFirstChild(match)) then
+					if not(object:FindFirstChild(match)) then
 						return false;
 					end;
 					flag = true;
@@ -30937,7 +30937,7 @@ local function findFirstChildGmatch(arg)
 				return true;
 			end;
 		end;
-		return arg3:FindFirstChild(arg2.Name) ~= nil;
+		return object:FindFirstChild(arg2.Name) ~= nil;
 	end;
 end
 
@@ -30953,9 +30953,9 @@ local function paintWorld(arg, arg2, env, arg3, arg4)
 		if not arg5 then
 			return;
 		end;
-		table.insert(theConnections.connections, slot3:connect(arg5.ChildAdded, function(arg6)
-			if arg6:IsA("Model") then
-				if arg6.Name:sub(1, 1) == "S" then
+		table.insert(theConnections.connections, slot3:connect(arg5.ChildAdded, function(object)
+			if object:IsA("Model") then
+				if object.Name:sub(1, 1) == "S" then
 					if getSetting("SK_Enable") then
 						if not(getSetting("SK_World")) then
 							return;
@@ -30973,8 +30973,8 @@ local function paintWorld(arg, arg2, env, arg3, arg4)
 			for k, v in convert(tbl) do
 				task.delay(v, function()
 					if theConnections.alive then
-						if arg6.Parent == arg5 then
-							theConnections:paintWorld(arg6);
+						if object.Parent == arg5 then
+							theConnections:paintWorld(object);
 						end;
 					end;
 				end);
@@ -31000,10 +31000,10 @@ end
 local function style(arg, arg2, env, arg3)
 	local convert = env[1];
 	local math = env[2];
-	return function(adornee2, parent2, arg4, arg5)
-		local str = arg4 .. "|" .. convert(parent2);
-		local highlight, flag = adornee2.highlights[str], arg5 and arg5.style ~= "Material";
-		if if flag then arg4 == "Arms" else not flag then
+	return function(adornee2, object, object2, arg4)
+		local str = object2 .. "|" .. convert(object);
+		local highlight, flag = adornee2.highlights[str], arg4 and arg4.style ~= "Material";
+		if if flag then object2 == "Arms" else not flag then
 			if highlight then
 				highlight:Destroy();
 				adornee2.highlights[str] = nil;
@@ -31014,17 +31014,17 @@ local function style(arg, arg2, env, arg3)
 			highlight = Instance.new("Highlight");
 			highlight.Name = "NobulemWeaponGlow";
 			highlight.DepthMode = Enum.HighlightDepthMode.Occluded;
-			highlight.Parent = parent2;
+			highlight.Parent = object;
 			adornee2.highlights[str] = highlight;
 		else
 		end;
-		arg4 = parent2:FindFirstChild(parent2.Name);
-		adornee2 = arg4 and arg4:IsA("Model") and arg4 or parent2;
+		object2 = object:FindFirstChild(object.Name);
+		adornee2 = object2 and object2:IsA("Model") and object2 or object;
 		if highlight.Adornee ~= adornee2 then
 			highlight.Adornee = adornee2;
 		end;
-		highlight.FillColor, highlight.OutlineColor = arg5.color, arg5.color;
-		highlight.FillTransparency = math.clamp(arg5.transparency, 0, 1);
+		highlight.FillColor, highlight.OutlineColor = arg4.color, arg4.color;
+		highlight.FillTransparency = math.clamp(arg4.transparency, 0, 1);
 		highlight.OutlineTransparency = 0;
 	end;
 end
@@ -31051,14 +31051,14 @@ local function positionGetDescendants(env2, arg, env, arg2, arg3, arg4)
 	local slot3 = env[3];
 	local callback2 = env[4];
 	local convert2 = env[5];
-	return function(arg5)
-		if callback(arg5) ~= "Instance" then
-			return arg5;
+	return function(part)
+		if callback(part) ~= "Instance" then
+			return part;
 		end;
-		local model2, v = convert(arg5) or arg5:FindFirstAncestorOfClass("Model"), slot3[arg5];
+		local model2, v = convert(part) or part:FindFirstAncestorOfClass("Model"), slot3[part];
 		if v == true then
-			if callback2(arg5) then
-				return arg5;
+			if callback2(part) then
+				return part;
 			end;
 		end;
 		if callback(v) == "Instance" then
@@ -31072,18 +31072,18 @@ local function positionGetDescendants(env2, arg, env, arg2, arg3, arg4)
 				end;
 			end;
 		end;
-		if callback2(arg5) then
-			slot3[arg5] = true;
-			return arg5;
+		if callback2(part) then
+			slot3[part] = true;
+			return part;
 		end;
 		if not(model2) then
-			return arg5;
+			return part;
 		end;
 		v = convert3(model2:GetDescendants());
 		local v2, v3;
 		for k, v4 in convert2(env2:Zm(v)) do
 			if callback2(v4) then
-				model2 = (v4.Position - arg5.Position).Magnitude;
+				model2 = (v4.Position - part.Position).Magnitude;
 				if v2 then
 					if model2 < v2 then
 						v2, v3 = model2, v4;
@@ -31095,8 +31095,8 @@ local function positionGetDescendants(env2, arg, env, arg2, arg3, arg4)
 			else
 			end;
 		end;
-		slot3[arg5] = v3;
-		return v3 or arg5;
+		slot3[part] = v3;
+		return v3 or part;
 	end;
 end
 
@@ -31211,11 +31211,11 @@ end
 local function findFirstChildAllTycoons(arg, env, arg2)
 	local convert = env[1];
 	local theAllTycoons = env[2];
-	return function(arg3, arg4)
-		local str, allTycoons2 = arg3 .. " Giver", theAllTycoons.allTycoons;
-		for k, v in convert(allTycoons2(arg4)) do
-			arg3 = v:FindFirstChild("PurchasedObjects");
-			k = arg3 and (arg3:FindFirstChild(str, true));
+	return function(object, arg3)
+		local str, allTycoons2 = object .. " Giver", theAllTycoons.allTycoons;
+		for k, v in convert(allTycoons2(arg3)) do
+			object = v:FindFirstChild("PurchasedObjects");
+			k = object and (object:FindFirstChild(str, true));
 			if k then
 				return k, v;
 			end;
@@ -31623,9 +31623,9 @@ local function skipTeam(arg, arg2, env, arg3, arg4)
 	local theUserId = env[1];
 	local theSkipTeam = env[2];
 	local instance = env[3];
-	return function(instance2, arg5)
+	return function(instance2, setting)
 		if instance2.Parent then
-			if instance2 == arg5.vehicle then
+			if instance2 == setting.vehicle then
 				return false;
 			elseif instance2:GetAttribute("Destroyed") then
 				return false;
@@ -31633,30 +31633,30 @@ local function skipTeam(arg, arg2, env, arg3, arg4)
 		else
 			return false;
 		end;
-		arg5 = instance2:FindFirstChild("Broken");
-		if arg5 then
-			if arg5:IsA("BoolValue") then
-				if arg5.Value then
+		setting = instance2:FindFirstChild("Broken");
+		if setting then
+			if setting:IsA("BoolValue") then
+				if setting.Value then
 					return false;
 				end;
 			end;
 		end;
-		arg5 = instance2:FindFirstChild("Health");
-		if arg5 then
-			if arg5:IsA("NumberValue") then
-				if arg5.Value <= 0 then
+		setting = instance2:FindFirstChild("Health");
+		if setting then
+			if setting:IsA("NumberValue") then
+				if setting.Value <= 0 then
 					return false;
 				end;
-			elseif arg5:IsA("IntValue") then
-				if arg5.Value <= 0 then
+			elseif setting:IsA("IntValue") then
+				if setting.Value <= 0 then
 					return false;
 				end;
 			end;
 		end;
-		arg5 = instance2:GetAttribute("Owner");
-		if arg5 == theUserId.Name then
+		setting = instance2:GetAttribute("Owner");
+		if setting == theUserId.Name then
 			return false;
-		elseif arg5 == theUserId.UserId then
+		elseif setting == theUserId.UserId then
 			return false;
 		end;
 		if theSkipTeam.skipTeam then
@@ -31665,7 +31665,7 @@ local function skipTeam(arg, arg2, env, arg3, arg4)
 				if attribute == theUserId.Team.Name then
 					return false;
 				end;
-				attribute = type(arg5) == "string" and instance:FindFirstChild(arg5);
+				attribute = type(setting) == "string" and instance:FindFirstChild(setting);
 				if attribute then
 					if attribute.Team == theUserId.Team then
 						return false;
@@ -31995,9 +31995,9 @@ end
 local function dirtyIsA(arg, arg2, env, arg3)
 	local convert = env[1];
 	local theDirty = env[2];
-	return function(arg4)
-		if arg4:IsA("Backpack") then
-			convert(arg4);
+	return function(object)
+		if object:IsA("Backpack") then
+			convert(object);
 			theDirty.dirty = true;
 		end;
 	end;
@@ -32114,10 +32114,10 @@ local function isAModel(arg, env)
 	local task = env[1];
 	local callback = env[2];
 	local slot3 = env[3];
-	return function(arg2)
-		if arg2:IsA("Model") then
+	return function(object)
+		if object:IsA("Model") then
 			task.wait(0.05);
-			callback(arg2, slot3);
+			callback(object, slot3);
 		end;
 	end;
 end
@@ -32371,33 +32371,33 @@ end
 local function left(env)
 	local callback = env[1];
 	local theHeartbeat = env[2];
-	return function(arg, arg2, arg3)
+	return function(arg, object, arg2)
 		local v, v2 = callback();
 		if v2 then
-			if arg2 then
-				if arg2:IsA("BasePart") then
-					if arg2.CanTouch then
+			if object then
+				if object:IsA("BasePart") then
+					if object.CanTouch then
 						if type(firetouchinterest) == "function" then
-							local leftFoot = arg3 and (v:FindFirstChild("LeftFoot") or v:FindFirstChild("Left Leg")) or nil;
+							local leftFoot = arg2 and (v:FindFirstChild("LeftFoot") or v:FindFirstChild("Left Leg")) or nil;
 							if leftFoot then
 								if leftFoot:IsA("BasePart") then
 									if leftFoot ~= v2 then
-										pcall(firetouchinterest, leftFoot, arg2, 0);
+										pcall(firetouchinterest, leftFoot, object, 0);
 									end;
 								end;
 							end;
-							pcall(firetouchinterest, v2, arg2, 0);
-							if arg3 then
+							pcall(firetouchinterest, v2, object, 0);
+							if arg2 then
 								theHeartbeat.Heartbeat:Wait();
 							end;
 							if leftFoot then
 								if leftFoot:IsA("BasePart") then
 									if leftFoot ~= v2 then
-										pcall(firetouchinterest, leftFoot, arg2, 1);
+										pcall(firetouchinterest, leftFoot, object, 1);
 									end;
 								end;
 							end;
-							pcall(firetouchinterest, v2, arg2, 1);
+							pcall(firetouchinterest, v2, object, 1);
 						end;
 					end;
 				end;
@@ -32559,28 +32559,28 @@ local function alignTarget(arg, env, arg2)
 	local math = env[5];
 	local v = env[6];
 	local theHeartbeat = env[7];
-	return function(prompt2, arg3, arg4, arg5)
+	return function(object, arg3, arg4, arg5)
 		local tbl = arg5 or {};
 		local v2, v3, promptConnection2 = callback();
-		if not v2 or not prompt2 then
+		if not v2 or not object then
 			return false;
-		elseif not(prompt2.Parent) then
+		elseif not(object.Parent) then
 			return false;
 		end;
 		local side = arg3 or theSide.side;
 		local generation2 = ctx.generation;
 		local ok = ctx.diagnostics.jobs[side or "cash"];
 		if (if ok then not ok.target else not ok) or not ok.target.Parent then
-			ctx:diagnosticTarget(side, prompt2.Parent, "Interaction");
+			ctx:diagnosticTarget(side, object.Parent, "Interaction");
 		end;
 		local function fn112()
-			local alignTarget2, parent2, v4 = theAlignTarget.alignTarget, prompt2.Parent, math.min(2, prompt2.MaxActivationDistance * 0.5);
+			local alignTarget2, parent2, v4 = theAlignTarget.alignTarget, object.Parent, math.min(2, object.MaxActivationDistance * 0.5);
 			return alignTarget2(parent2, side, v2, generation2, v4, tbl.shouldRun);
 		end;
 		if arg4 and (arg4()) then
 			return true;
 		end;
-		if prompt2.Enabled then
+		if object.Enabled then
 			if not(fn112()) then
 				return false;
 			end;
@@ -32589,14 +32589,14 @@ local function alignTarget(arg, env, arg2)
 		end;
 		promptConnection2:UnequipTools();
 		local flag2, flag3 = false, false;
-		promptConnection2 = ctx:connect(prompt2.Triggered, function()
+		promptConnection2 = ctx:connect(object.Triggered, function()
 			flag2 = true;
 		end);
 		ctx.promptConnection = promptConnection2;
-		ctx.prompt = prompt2;
+		ctx.prompt = object;
 		ok = pcall(function()
-			prompt2:InputHoldBegin();
-			local n = v.clock() + math.max(prompt2.HoldDuration, 0.05) + 0.35;
+			object:InputHoldBegin();
+			local n = v.clock() + math.max(object.HoldDuration, 0.05) + 0.35;
 			local n2 = n + (arg4 and (tbl.confirmTimeout or 3) or 0);
 			while true do
 				if arg4 then
@@ -32615,16 +32615,16 @@ local function alignTarget(arg, env, arg2)
 				if not(fn112()) then
 					return;
 				end;
-				if not(prompt2.Parent) then
+				if not(object.Parent) then
 					return;
 				end;
-				if prompt2.Enabled then
+				if object.Enabled then
 					if not(flag2) then
 						if not(flag3) then
 							if v.clock() >= n then
 								if type(fireproximityprompt) == "function" then
 									flag3 = true;
-									fireproximityprompt(prompt2);
+									fireproximityprompt(object);
 								end;
 							end;
 						end;
@@ -32642,9 +32642,9 @@ local function alignTarget(arg, env, arg2)
 			ctx.promptConnection = nil;
 		end;
 		pcall(function()
-			prompt2:InputHoldEnd();
+			object:InputHoldEnd();
 		end);
-		if ctx.prompt == prompt2 then
+		if ctx.prompt == object then
 			ctx.prompt = nil;
 		end;
 		promptConnection2 = ok and ctx:valid(side, v2, generation2) and (arg4 and arg4() == true or not arg4 and flag2);
@@ -33375,25 +33375,25 @@ local function acs(arg, env, arg2, arg3, arg4)
 	local slot1 = env[1];
 	local math = env[2];
 	local callback = env[3];
-	return function(arg5, arg6, arg7, arg8, setup)
-		local tbl = {tool = arg7, model = setup, entry = arg8, acs = arg6:FindFirstChild("ACS_Client")};
-		setup = tbl.acs and arg5:setupFor(tbl.acs, arg6);
+	return function(arg5, object, setting, arg6, setup)
+		local tbl = {tool = setting, model = setup, entry = arg6, acs = object:FindFirstChild("ACS_Client")};
+		setup = tbl.acs and arg5:setupFor(tbl.acs, object);
 		if not setup then
 			tbl.failed = slot1 and "ACS client not found" or "executor lacks debug APIs";
 			return tbl;
 		end;
-		local v, v2, v3 = arg5:layout(setup, arg7, arg8.settings);
+		local v, v2, v3 = arg5:layout(setup, setting, arg6.settings);
 		if not(v) then
 			tbl.failed = "weapon layout not recognised";
 			return tbl;
 		end;
-		arg7 = arg8.config:FindFirstChild("Ammo");
+		setting = arg6.config:FindFirstChild("Ammo");
 		tbl.setup = setup;
 		tbl.layout = v;
 		tbl.stock = v2;
 		tbl.ammo = v3;
-		setup, arg6 = math.max, callback(arg8.settings.Ammo) or arg7 and callback(arg7.Value);
-		tbl.mag = setup(1, arg6 or 30);
+		setup, object = math.max, callback(arg6.settings.Ammo) or setting and callback(setting.Value);
+		tbl.mag = setup(1, object or 30);
 		return tbl;
 	end;
 end
@@ -33438,22 +33438,22 @@ local function pointToWorldSpace(arg, arg2, env, arg3)
 	local slot1 = env[1];
 	local slot2 = env[2];
 	local callback = env[3];
-	return function(arg4, arg5, arg6)
-		if not(arg6) then
+	return function(arg4, part, arg5)
+		if not(arg5) then
 			return true, nil;
 		end;
 		if arg4 then
-			if not(arg5) then
+			if not(part) then
 				return false, nil;
 			end;
 		else
 			return false, nil;
 		end;
-		local position2, cFrame2, size2, n = slot1[5][slot1[4]].CFrame.Position, arg5.CFrame, arg5.Size, #slot2;
+		local position2, cFrame2, size2, n = slot1[5][slot1[4]].CFrame.Position, part.CFrame, part.Size, #slot2;
 		for i = 1, n, 1 do
-			arg6 = slot2[i] * size2 * 0.4;
-			if callback(position2, cFrame2:PointToWorldSpace(arg6), arg4) then
-				return true, i > 1 and arg6 or nil;
+			arg5 = slot2[i] * size2 * 0.4;
+			if callback(position2, cFrame2:PointToWorldSpace(arg5), arg4) then
+				return true, i > 1 and arg5 or nil;
 			end;
 		end;
 		return false, nil;
@@ -33627,22 +33627,22 @@ local function cramAuraInfiniteDistance(env, arg)
 	local getSetting = env[3];
 	local math = env[4];
 	local getSetting2 = env[5];
-	return function(arg2, arg3, arg4)
-		if arg3 then
-			if arg3 == theTeam then
+	return function(arg2, player, arg3)
+		if player then
+			if player == theTeam then
 				return;
-			elseif slot2:isPlayerLoading(arg3) then
+			elseif slot2:isPlayerLoading(player) then
 				return;
 			end;
 		else
 			return;
 		end;
 		if theTeam.Team then
-			if arg3.Team == theTeam.Team then
+			if player.Team == theTeam.Team then
 				return;
 			end;
 		end;
-		local character2 = arg3.Character;
+		local character2 = player.Character;
 		local humanoid2, upperTorso = character2 and (character2:FindFirstChildOfClass("Humanoid")), character2 and (character2:FindFirstChild("UpperTorso") or character2:FindFirstChild("Torso") or character2:FindFirstChild("HumanoidRootPart"));
 		if humanoid2 then
 			if humanoid2.Health <= 0 then
@@ -33659,13 +33659,13 @@ local function cramAuraInfiniteDistance(env, arg)
 		else
 			return;
 		end;
-		arg3 = (upperTorso.Position - arg4.smoke.Position).Magnitude;
+		player = (upperTorso.Position - arg3.smoke.Position).Magnitude;
 		if not(getSetting("CramAuraInfiniteDistance")) then
-			if arg3 > math.min(getSetting2("CramAuraRadius", 300, 25, 1500), arg4.settings.Distance or math.huge) then
+			if player > math.min(getSetting2("CramAuraRadius", 300, 25, 1500), arg3.settings.Distance or math.huge) then
 				return;
 			end;
 		end;
-		return upperTorso, arg3;
+		return upperTorso, player;
 	end;
 end
 
@@ -33760,9 +33760,9 @@ local function ignore(arg, arg2, arg3, env, arg4)
 		else
 			return;
 		end;
-		arg5.models[instance] = slot1:connect(instance.DescendantAdded, function(arg6)
-			if arg6:IsA("BasePart") then
-				slot2:track(arg6);
+		arg5.models[instance] = slot1:connect(instance.DescendantAdded, function(object)
+			if object:IsA("BasePart") then
+				slot2:track(object);
 			end;
 		end);
 		for k, descendant in convert(instance:GetDescendants()) do
@@ -34090,16 +34090,16 @@ local function animBase(env)
 	local slot1 = env[1];
 	local theCurrentCamera = env[2];
 	local slot3 = env[3];
-	return function(arg)
-		if arg.Name == "HumanoidRootPart" then
+	return function(object)
+		if object.Name == "HumanoidRootPart" then
 			return nil;
-		elseif arg.Name == "AnimBase" then
+		elseif object.Name == "AnimBase" then
 			return nil;
 		end;
-		if slot1[arg.Name] then
+		if slot1[object.Name] then
 			return "Arms";
 		end;
-		local parent2 = arg.Parent;
+		local parent2 = object.Parent;
 		while true do
 			local flag2 = parent2 and (parent2:IsA("Model")) and parent2.Parent ~= theCurrentCamera.CurrentCamera;
 			if not flag2 then
@@ -34110,9 +34110,9 @@ local function animBase(env)
 			end;
 			parent2 = parent2.Parent;
 		end;
-		if slot3[arg.Name] then
+		if slot3[object.Name] then
 			return nil;
-		elseif arg.Name:find("Lens", 1, true) then
+		elseif object.Name:find("Lens", 1, true) then
 			return nil;
 		end;
 		return "Gun";
@@ -34169,9 +34169,9 @@ end
 
 -- [2249]
 local function body()
-	return function(arg)
-		local body2, functionality, seats = arg:FindFirstChild("Body"), arg:FindFirstChild("Functionality"), arg:FindFirstChild("Seats");
-		return body2 and body2:FindFirstChild("TargetPart") or functionality and (functionality:FindFirstChild("TargetPart") or functionality:FindFirstChild("Engine")) or seats and (seats:FindFirstChild("DriversSeat")) or arg:FindFirstChild("MainPart") or arg:FindFirstChild("TargetPart") or arg:FindFirstChild("BoatPivot");
+	return function(object)
+		local body2, functionality, seats = object:FindFirstChild("Body"), object:FindFirstChild("Functionality"), object:FindFirstChild("Seats");
+		return body2 and body2:FindFirstChild("TargetPart") or functionality and (functionality:FindFirstChild("TargetPart") or functionality:FindFirstChild("Engine")) or seats and (seats:FindFirstChild("DriversSeat")) or object:FindFirstChild("MainPart") or object:FindFirstChild("TargetPart") or object:FindFirstChild("BoatPivot");
 	end;
 end
 
@@ -34181,19 +34181,19 @@ local function healthMax(arg, env, arg2, arg3)
 	local callback2 = env[2];
 	local math = env[3];
 	local callback3 = env[4];
-	return function(arg4, arg5, arg6, arg7, arg8, arg9)
+	return function(arg4, arg5, arg6, arg7, humanoid, arg8)
 		local health2 = callback(arg4, arg5);
 		local n = callback2(health2, arg7);
 		if n <= 0 then
 			return false, 0;
 		end;
-		health2 = arg8 and arg8.Health or 100;
+		health2 = humanoid and humanoid.Health or 100;
 		local v = math.max(1, math.ceil(health2 / n));
-		v = math.min(v, math.max(1, arg9 or 4));
-		arg9, n = false, 0;
+		v = math.min(v, math.max(1, arg8 or 4));
+		arg8, n = false, 0;
 		for i = 1, v, 1 do
-			if arg8 then
-				if arg8.Health <= 0 then
+			if humanoid then
+				if humanoid.Health <= 0 then
 					break;
 				end;
 			end;
@@ -34205,9 +34205,9 @@ local function healthMax(arg, env, arg2, arg3)
 				break;
 			end;
 			i, health2 = callback3(arg4, arg5, arg6, arg7);
-			arg9, n = if i then true else arg9, n + (health2 or 0);
+			arg8, n = if i then true else arg8, n + (health2 or 0);
 		end;
-		return arg9, n;
+		return arg8, n;
 	end;
 end
 
@@ -34516,22 +34516,22 @@ local function cameraYaw(env, arg)
 		theCameraBound.CameraGen = theCameraBound.CameraGen + 1;
 		local cameraGen2 = theCameraBound.CameraGen;
 		theCameraBound.CameraBound = true;
-		slot13[5][slot13[4]] = slot9:connect(theMouseBehavior.InputBegan, function(arg2, arg3)
+		slot13[5][slot13[4]] = slot9:connect(theMouseBehavior.InputBegan, function(part, arg2)
 			if cameraGen2 ~= theCameraBound.CameraGen then
 				return;
 			elseif not(theCameraBound.CameraBound) then
 				return;
 			end;
-			if arg3 then
+			if arg2 then
 				return;
 			elseif theMouseBehavior:GetFocusedTextBox() then
 				return;
 			end;
-			if arg2.UserInputType == Enum.UserInputType.MouseButton2 then
+			if part.UserInputType == Enum.UserInputType.MouseButton2 then
 				slot10[5][slot10[4]] = true;
 				theMouseBehavior.MouseBehavior = Enum.MouseBehavior.LockCurrentPosition;
-			elseif arg2.UserInputType == Enum.UserInputType.Touch then
-				slot11[5][slot11[4]][arg2] = arg2.Position;
+			elseif part.UserInputType == Enum.UserInputType.Touch then
+				slot11[5][slot11[4]][part] = part.Position;
 				slot12[5][slot12[4]] = nil;
 			end;
 		end);
@@ -34549,31 +34549,31 @@ local function cameraYaw(env, arg)
 				slot12[5][slot12[4]] = nil;
 			end;
 		end);
-		slot16[5][slot16[4]] = slot9:connect(theMouseBehavior.InputChanged, function(arg2, arg3)
+		slot16[5][slot16[4]] = slot9:connect(theMouseBehavior.InputChanged, function(part2, arg2)
 			if cameraGen2 ~= theCameraBound.CameraGen then
 				return;
 			elseif not(theCameraBound.CameraBound) then
 				return;
 			end;
-			if arg2.UserInputType == Enum.UserInputType.MouseMovement then
+			if part2.UserInputType == Enum.UserInputType.MouseMovement then
 				if not slot10[5][slot10[4]] then
 					return;
 				end;
-				theCameraBound.CameraYaw = theCameraBound.CameraYaw - arg2.Delta.X * 0.004;
-				theCameraBound.CameraPitch = math.clamp(theCameraBound.CameraPitch - arg2.Delta.Y * 0.004, -1.15, 1.05);
-			elseif arg2.UserInputType == Enum.UserInputType.MouseWheel then
-				if arg3 then
+				theCameraBound.CameraYaw = theCameraBound.CameraYaw - part2.Delta.X * 0.004;
+				theCameraBound.CameraPitch = math.clamp(theCameraBound.CameraPitch - part2.Delta.Y * 0.004, -1.15, 1.05);
+			elseif part2.UserInputType == Enum.UserInputType.MouseWheel then
+				if arg2 then
 					return;
 				elseif theMouseBehavior:GetFocusedTextBox() then
 					return;
 				end;
-				theCameraBound.CameraDist = math.clamp(theCameraBound.CameraDist - arg2.Position.Z * 3, 4, 250);
-			elseif arg2.UserInputType == Enum.UserInputType.Touch then
-				local v2 = slot11[5][slot11[4]][arg2];
+				theCameraBound.CameraDist = math.clamp(theCameraBound.CameraDist - part2.Position.Z * 3, 4, 250);
+			elseif part2.UserInputType == Enum.UserInputType.Touch then
+				local v2 = slot11[5][slot11[4]][part2];
 				if not(v2) then
 					return;
 				end;
-				slot11[5][slot11[4]][arg2] = arg2.Position;
+				slot11[5][slot11[4]][part2] = part2.Position;
 				local tbl, magnitude2 = {}, slot11[5][slot11[4]];
 				for k, v3 in convert(magnitude2) do
 					if k.UserInputState ~= Enum.UserInputState.End then
@@ -34587,7 +34587,7 @@ local function cameraYaw(env, arg)
 					end;
 					slot12[5][slot12[4]] = magnitude2;
 				elseif v2 then
-					local n = arg2.Position - v2;
+					local n = part2.Position - v2;
 					theCameraBound.CameraYaw = theCameraBound.CameraYaw - n.X * 0.006;
 					theCameraBound.CameraPitch = math.clamp(theCameraBound.CameraPitch - n.Y * 0.006, -1.15, 1.05);
 					slot12[5][slot12[4]] = nil;
@@ -34680,34 +34680,34 @@ local function cache(env)
 	local theCache = env[1];
 	local instance = env[2];
 	local slot3 = env[3];
-	return function(arg)
-		if arg then
-			if not(arg:IsA("Tool")) then
+	return function(object)
+		if object then
+			if not(object:IsA("Tool")) then
 				return nil;
 			end;
 		else
 			return nil;
 		end;
-		local configurations2 = theCache.cache[arg.Name];
+		local configurations2 = theCache.cache[object.Name];
 		if configurations2 ~= nil then
 			return configurations2 or nil;
 		end;
 		configurations2 = instance:FindFirstChild("Configurations");
 		local acsGuns = configurations2 and (configurations2:FindFirstChild("ACS_Guns"));
-		configurations2 = acsGuns and acsGuns:FindFirstChild(arg.Name);
+		configurations2 = acsGuns and acsGuns:FindFirstChild(object.Name);
 		acsGuns = configurations2 and (configurations2:FindFirstChild("Settings"));
 		if acsGuns then
 			if acsGuns:IsA("ModuleScript") then
 				local ok, result = pcall(slot3, acsGuns);
 				if ok then
 					if type(result) == "table" then
-						theCache.cache[arg.Name] = result;
+						theCache.cache[object.Name] = result;
 						return result;
 					end;
 				end;
 			end;
 		end;
-		theCache.cache[arg.Name] = false;
+		theCache.cache[object.Name] = false;
 		return nil;
 	end;
 end
