@@ -9,9 +9,10 @@ const path = require('path');
 const { tokenize } = require(path.join(process.cwd(), 'src/node/luaformat'));
 
 const KEY = 'dumps/dumps/stage_late_5_luarmor.lua';
-const CHUNK = 'dumps/dumps/stage_1_plain.lua';
+const CHUNK = process.env.DIRECT === '1' ? 'nobulem_direct.luau' : 'dumps/dumps/stage_1_plain.lua';
 const BUFFER = 'dumps/dumps/dump_chunk3_arg1.bin';
-const OUT = 'nobulem.luau';
+const DIRECT = process.env.DIRECT === '1';
+const OUT = DIRECT ? 'nobulem_full.luau' : 'nobulem.luau';
 
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 
@@ -166,7 +167,7 @@ key = key.slice(0, tailAt) + 'OpenWindow()\n';
 key = stripComments(key);
 
 const chunk = fs.readFileSync(CHUNK, 'latin1').replace(/\n+$/, '');
-if (!chunk.endsWith(':am(...);')) throw new Error('chunk does not end with the entry call');
+if (!DIRECT && !chunk.endsWith(':am(...);')) throw new Error('chunk does not end with the entry call');
 const bufferB64 = b64(fs.readFileSync(BUFFER));
 
 function fenceFor(text) {
@@ -343,8 +344,19 @@ const payload = DECODER
   + '    return result\n'
   + 'end\n\n';
 
-fs.writeFileSync(OUT, payload + key, 'utf8');
-fs.writeFileSync('real_test.lua', payload + '\nlocal ok, err = pcall(RunMain)\n'
+let directPayload = payload;
+if (DIRECT) {
+  const f = fenceFor(chunk);
+  directPayload = 'local MAIN_SCRIPT = ' + f.open + '\n' + chunk + '\n' + f.close + '\n\n'
+    + 'local function RunMain()\n'
+    + '    local loader = loadstring or load\n'
+    + '    local chunk, err = loader(MAIN_SCRIPT)\n'
+    + '    if not chunk then error("main script: " .. tostring(err), 0) end\n'
+    + '    return chunk()\n'
+    + 'end\n\n';
+}
+fs.writeFileSync(OUT, directPayload + key, 'utf8');
+fs.writeFileSync('real_test.lua', directPayload + '\nlocal ok, err = pcall(RunMain)\n'
   + 'print("PROBE ok=" .. tostring(ok) .. " err=" .. tostring(err))\n', 'utf8');
 
 console.log('wrote', OUT, (payload + key).length, 'bytes');
