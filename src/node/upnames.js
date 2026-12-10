@@ -320,8 +320,12 @@ function rewriteMaker(source, starts, lines, inner) {
   }
 
   // Parameters used as an object (`x:status(...)`, `x:IsA(...)`, `x.Character`).
-  vmmap.walkAst(inner, (fn) => {
-    if (fn.type !== 'AstExprFunction') return;
+  const allParams = new Map();
+  const collect = (fn) => {
+    for (const a of fn.args || []) allParams.set(a.location, a);
+  };
+  const nameFnParams = (fn) => {
+    collect(fn);
     for (const arg of fn.args || []) {
       if (!/^(?:arg\d*|[A-Za-z]$|H|p|j)$/.test(arg.name)) continue;
       if (stateParam && arg.location === stateParam.location) continue;
@@ -348,16 +352,27 @@ function rewriteMaker(source, starts, lines, inner) {
       else if (feat.props.includes('Health') || feat.props.includes('MaxHealth')) name = 'humanoid';
       else if (methods.has('FireServer') || methods.has('InvokeServer')
         || methods.has('FireClient') || methods.has('InvokeClient')) name = 'remote';
+      else if (feat.props.includes('Mode') || feat.props.includes('MaxZoom')
+        || feat.props.includes('CameraType')) name = 'camera';
+      else if (feat.props.includes('Ammo') || feat.props.includes('FireRate')) name = 'weapon';
       else if (feat.props.includes('Parent') || methods.has('FindFirstChild')
         || methods.has('IsA') || methods.has('GetChildren')) name = 'object';
       else if (feat.props.includes('Text')) name = 'label';
+      else if (feat.calls && !feat.props.length && !feat.methods.length) name = 'value';
+      else if (!feat.props.length && !feat.methods.length) name = '_';
       if (name && !taken.has(name) && !paramFeatures.has(arg.location)) {
         paramFeatures.set(arg.location, name);
       }
     }
+  };
+  // The maker's own closure is the recovered function, so its parameter list is
+  // the one the reader sees first: name it, not only the nested functions.
+  nameFnParams(inner);
+  vmmap.walkAst(inner, (fn) => {
+    if (fn.type === 'AstExprFunction') nameFnParams(fn);
   });
   for (const [loc, name] of paramFeatures) {
-    const arg = [...allLocals(inner)].find((a) => a.location === loc);
+    const arg = allParams.get(loc) || [...allLocals(inner)].find((a) => a.location === loc);
     if (!arg) continue;
     if (used.has(name)) {
       const alt = uniqueName(name, used);

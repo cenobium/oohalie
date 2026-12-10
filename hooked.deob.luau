@@ -12,15 +12,15 @@ local function cameraMode(arg, env, arg2, arg3)
 	local callback = env[1];
 	local theCameraMode = env[2];
 	local theMouseBehavior = env[3];
-	return function(arg4)
-		if arg4 == nil then
+	return function(camera)
+		if camera == nil then
 			callback();
 			return;
-		elseif arg4.Mode == Enum.CameraMode.LockFirstPerson then
+		elseif camera.Mode == Enum.CameraMode.LockFirstPerson then
 			callback();
 			return;
 		else
-			local maxZoom = arg4.MaxZoom;
+			local maxZoom = camera.MaxZoom;
 			if maxZoom then
 				if maxZoom <= 1 then
 					callback();
@@ -28,10 +28,10 @@ local function cameraMode(arg, env, arg2, arg3)
 				end;
 			end;
 		end;
-		theCameraMode.CameraMode = arg4.Mode;
-		theCameraMode.CameraMinZoomDistance = arg4.MinZoom;
-		theCameraMode.CameraMaxZoomDistance = arg4.MaxZoom;
-		theMouseBehavior.MouseBehavior = arg4.MouseBehavior;
+		theCameraMode.CameraMode = camera.Mode;
+		theCameraMode.CameraMinZoomDistance = camera.MinZoom;
+		theCameraMode.CameraMaxZoomDistance = camera.MaxZoom;
+		theMouseBehavior.MouseBehavior = camera.MouseBehavior;
 	end;
 end
 
@@ -52,11 +52,11 @@ local function clamp(arg, env)
 	local slot1 = env[1];
 	local convert = env[2];
 	local math = env[3];
-	return function(arg2, arg3, arg4, arg5)
-		local v = slot1[arg2] and convert(slot1[arg2].Value) or arg3;
-		v = if v then if v ~= v then arg3 else v else arg3;
-		arg3 = math.clamp;
-		return arg3(v, arg4, arg5);
+	return function(arg2, value, arg3, arg4)
+		local v = slot1[arg2] and convert(slot1[arg2].Value) or value;
+		v = if v then if v ~= v then value else v else value;
+		value = math.clamp;
+		return value(v, arg3, arg4);
 	end;
 end
 
@@ -398,10 +398,10 @@ end
 -- [8611]
 local function huge(env)
 	local math = env[1];
-	return function(arg)
-		local overheatCount, fireRate = arg and arg.OverheatCount, arg and arg.FireRate;
-		arg = type(overheatCount) == "number" and overheatCount > 1 and overheatCount < math.huge and type(fireRate) == "number" and fireRate > 0 and fireRate < math.huge;
-		return arg;
+	return function(weapon)
+		local overheatCount, fireRate = weapon and weapon.OverheatCount, weapon and weapon.FireRate;
+		weapon = type(overheatCount) == "number" and overheatCount > 1 and overheatCount < math.huge and type(fireRate) == "number" and fireRate > 0 and fireRate < math.huge;
+		return weapon;
 	end;
 end
 
@@ -620,11 +620,11 @@ local function done(env, arg, arg2)
 	local table = env[2];
 	local task = env[3];
 	local v = env[4];
-	return function(object, arg3, ...)
+	return function(object, value, ...)
 		if not object or not object:IsA("RemoteFunction") then
 			return false, "remote unavailable";
 		end;
-		if not(arg3()) then
+		if not(value()) then
 			return false, "cancelled";
 		end;
 		if slot1[object] then
@@ -643,13 +643,13 @@ local function done(env, arg, arg2)
 		local n = v.clock() + 10;
 		while true do
 			local done2 = tbl.done;
-			local flag = (if done2 then not done2 else arg3()) and v.clock() < n;
+			local flag = (if done2 then not done2 else value()) and v.clock() < n;
 			if not flag then
 				break;
 			end;
 			task.wait(0.05);
 		end;
-		if not(arg3()) then
+		if not(value()) then
 			return false, "cancelled";
 		end;
 		if not(tbl.done) then
@@ -1505,7 +1505,7 @@ local function completed(arg, env)
 	local textLabel = env[12];
 	local convert = env[13];
 	local callback7 = env[14];
-	return function(arg2, arg3, arg4)
+	return function(arg2, arg3, value)
 		local v = callback(callback2(arg2, arg3), arg3);
 		local v2 = callback3();
 		if v2 then
@@ -1530,7 +1530,7 @@ local function completed(arg, env)
 				end;
 			end;
 		end;
-		arg4(false);
+		value(false);
 		if flag and not(arg3.kind == "drone" and theHeldJob.isHolding("Drone")) then
 			textLabel:SetText("Quest Status: Completed");
 			convert({Title = "Auto Quest", Description = arg3.label .. " quest completed", Time = 4});
@@ -1878,32 +1878,32 @@ local function generation(env, arg)
 	local slot3 = env[3];
 	local theHeartbeat = env[4];
 	local task = env[5];
-	return function(ctx, arg2, arg3, arg4, arg5)
-		local n, character2, generation2 = v.clock() + arg3, player.Character, ctx.generation;
+	return function(ctx, value, arg2, arg3, value2)
+		local n, character2, generation2 = v.clock() + arg2, player.Character, ctx.generation;
 		while true do
-			if not(ctx:valid(arg4, character2, generation2)) then
+			if not(ctx:valid(arg3, character2, generation2)) then
 				return false;
 			end;
-			if arg2() then
+			if value() then
 				return true;
 			end;
-			if arg5 then
-				if arg5() == false then
+			if value2 then
+				if value2() == false then
 					return false;
 				end;
 			end;
-			slot3:Touch(arg4);
-			if arg5 then
+			slot3:Touch(arg3);
+			if value2 then
 				theHeartbeat.Heartbeat:Wait();
 			else
 				task.wait(0.1);
 			end;
-			arg3 = v.clock();
-			if arg3 >= n then
+			arg2 = v.clock();
+			if arg2 >= n then
 				break;
 			end;
 		end;
-		return ctx:valid(arg4, character2, generation2) and arg2() == true;
+		return ctx:valid(arg3, character2, generation2) and value() == true;
 	end;
 end
 
@@ -2226,8 +2226,8 @@ end
 local function max(env, arg)
 	local callback = env[1];
 	local math = env[2];
-	return function(arg2)
-		local n, v, v2 = arg2 and callback(arg2.HumanoidDamageMultiplier) or 1, math.max(1, math.floor(arg2 and callback(arg2.Bullets) or 1)), math.max(15, arg2 and callback(arg2.FireRate) or 600);
+	return function(weapon)
+		local n, v, v2 = weapon and callback(weapon.HumanoidDamageMultiplier) or 1, math.max(1, math.floor(weapon and callback(weapon.Bullets) or 1)), math.max(15, weapon and callback(weapon.FireRate) or 600);
 		return n, v, v2, 10 * n;
 	end;
 end
@@ -2484,12 +2484,12 @@ end
 local function floor(env, arg, arg2)
 	local math = env[1];
 	local string = env[2];
-	return function(arg3)
-		local v = math.floor(arg3 / 60);
-		local v2, n, n2 = math.floor(v / 60), arg3 % 60, v % 60;
+	return function(value)
+		local v = math.floor(value / 60);
+		local v2, n, n2 = math.floor(v / 60), value % 60, v % 60;
 		if v2 >= 1 then
-			arg3 = string.format;
-			return arg3("%d hr %d min", v2, n2);
+			value = string.format;
+			return value("%d hr %d min", v2, n2);
 		elseif v >= 1 then
 			local format = string.format;
 			return format("%d min %d sec", v, n);
@@ -3642,8 +3642,8 @@ local function activeLease(env, arg)
 	local convert = env[6];
 	local vector3 = env[7];
 	local vector32 = env[8];
-	return function(arg2, arg3, arg4, arg5, arg6, arg7)
-		if not(theEnsureOnFoot.ensureOnFoot(arg3, arg7)) then
+	return function(arg2, arg3, arg4, arg5, arg6, value)
+		if not(theEnsureOnFoot.ensureOnFoot(arg3, value)) then
 			return false;
 		end;
 		local v, v2, v3 = callback();
@@ -3658,8 +3658,8 @@ local function activeLease(env, arg)
 				return false;
 			elseif arg2 then
 				if arg2:IsDescendantOf(slot5) then
-					if arg7 then
-						if not(arg7()) then
+					if value then
+						if not(value()) then
 							return false;
 						end;
 					end;
@@ -4085,13 +4085,13 @@ end
 -- [489]
 local function bestWeapon(arg, env, arg2, arg3)
 	local theBestWeapon = env[1];
-	return function(arg4)
-		if arg4 == "Own Launcher" or arg4 == "Vehicle Turret" then
+	return function(value)
+		if value == "Own Launcher" or value == "Vehicle Turret" then
 			local bestWeapon2 = theBestWeapon.BestWeapon;
-			return bestWeapon2(true, arg4);
+			return bestWeapon2(true, value);
 		end;
-		arg4 = theBestWeapon.BestWeapon;
-		return arg4();
+		value = theBestWeapon.BestWeapon;
+		return value();
 	end;
 end
 
@@ -5244,22 +5244,22 @@ local function magnitude(env, arg, arg2)
 	local theSilentMagicRange = env[8];
 	local theOutOfRange = env[9];
 	local callback4 = env[10];
-	return function(arg3, arg4, arg5, object)
+	return function(camera, arg3, arg4, object)
 		local v = callback();
 		if not(v) then
 			return nil;
 		end;
-		if type(arg3) ~= "table" then
+		if type(camera) ~= "table" then
 			return nil;
-		elseif#arg3 == 0 then
+		elseif#camera == 0 then
 			return nil;
-		elseif callback2(arg4) ~= "Instance" then
+		elseif callback2(arg3) ~= "Instance" then
 			return nil;
-		elseif callback2(arg5) ~= "Vector3" then
+		elseif callback2(arg4) ~= "Vector3" then
 			return nil;
 		end;
-		arg3 = convert(arg4);
-		if arg3 then
+		camera = convert(arg3);
+		if camera then
 			if not(object) then
 				return nil;
 			end;
@@ -5269,19 +5269,19 @@ local function magnitude(env, arg, arg2)
 		object = player.Character;
 		local humanoidRootPart = object and (object:FindFirstChild("HumanoidRootPart"));
 		object = humanoidRootPart and humanoidRootPart.AssemblyLinearVelocity or vector3.zero;
-		local n, huge2 = arg5 + object * 0.035, callback3(arg4:GetAttribute("Distance")) or callback3(arg3.Distance) or math.huge;
+		local n, huge2 = arg4 + object * 0.035, callback3(arg3:GetAttribute("Distance")) or callback3(camera.Distance) or math.huge;
 		if (v.Position - n).Magnitude > huge2 then
 			if not(theSilentMagicRange.SilentMagicRange and theSilentMagicRange.SilentMagicRange.Value) then
 				theOutOfRange.outOfRange = theOutOfRange.outOfRange + 1;
 				return nil;
 			end;
 		end;
-		humanoidRootPart = {FireRate = arg3.FireRate, BSpeed = arg3.BSpeed, Magnitude = arg3.Magnitude, Distance = arg3.Distance, MaxSpread = arg3.MaxSpread, MaxRecoilPower = arg3.MaxRecoilPower, Mode = arg3.Mode};
-		local v2, v3 = callback4(arg4, v, n, humanoidRootPart);
+		humanoidRootPart = {FireRate = camera.FireRate, BSpeed = camera.BSpeed, Magnitude = camera.Magnitude, Distance = camera.Distance, MaxSpread = camera.MaxSpread, MaxRecoilPower = camera.MaxRecoilPower, Mode = camera.Mode};
+		local v2, v3 = callback4(arg3, v, n, humanoidRootPart);
 		if not(v2) then
 			return nil;
 		end;
-		return {target = v, packed = v2, unit = v3, settings = arg3, range = huge2, velocity = object, origin = n};
+		return {target = v, packed = v2, unit = v3, settings = camera, range = huge2, velocity = object, origin = n};
 	end;
 end
 
@@ -5649,10 +5649,10 @@ local function fireRate(arg, arg2, env, arg3, arg4)
 	local convert = env[1];
 	local string = env[2];
 	local convert2 = env[3];
-	return function(object, arg5, arg6)
+	return function(object, weapon, arg5)
 		if convert(object) == "Instance" then
 			if object.Parent then
-				if not(type(arg5) == "table") then
+				if not(type(weapon) == "table") then
 					return nil;
 				end;
 			else
@@ -5669,10 +5669,10 @@ local function fireRate(arg, arg2, env, arg3, arg4)
 		else
 			return nil;
 		end;
-		local v, n = string.lower(object.Name), convert2(arg5.FireRate) or 1;
+		local v, n = string.lower(object.Name), convert2(weapon.FireRate) or 1;
 		n = if string.find(v, "machine", 1, true) or string.find(v, "minigun", 1, true) then n + 1000000 else if string.find(v, "coax", 1, true) then n + 1000000 else if string.find(v, "12.7", 1, true) then n + 1000000 else if string.find(v, "7.62", 1, true) then n + 1000000 else if string.find(v, "50 cal", 1, true) then n + 1000000 else if string.match(v, "^mg") then n + 1000000 else n;
 		n = if string.find(v, "125", 1, true) then n - 100000 else if string.find(v, "120", 1, true) then n - 100000 else if string.find(v, "cannon", 1, true) then n - 100000 else if string.find(v, "main gun", 1, true) then n - 100000 else n;
-		return if object == arg6 then n + 10 else n, smokePart;
+		return if object == arg5 then n + 10 else n, smokePart;
 	end;
 end
 
@@ -6253,12 +6253,12 @@ local function bullets(arg, env)
 	local convert2 = env[2];
 	local slot3 = env[3];
 	local math = env[4];
-	return function(arg2, arg3)
+	return function(arg2, weapon)
 		local name2 = convert(arg2) == "Instance" and arg2.Name or convert2(arg2);
 		arg2 = slot3[name2];
-		local humanoidDamageMultiplier, bullets2, fireRate2 = arg3 and arg3.HumanoidDamageMultiplier or arg2 and arg2.h or 1, arg3 and arg3.Bullets or arg2 and arg2.b or 1, arg3 and arg3.FireRate or arg2 and arg2.r or 600;
-		arg3 = {name = name2, hdm = humanoidDamageMultiplier, pellets = math.max(1, math.floor(bullets2)), rpm = fireRate2, class = arg2 and arg2.c or "?", perBullet = 10 * humanoidDamageMultiplier};
-		return arg3;
+		local humanoidDamageMultiplier, bullets2, fireRate2 = weapon and weapon.HumanoidDamageMultiplier or arg2 and arg2.h or 1, weapon and weapon.Bullets or arg2 and arg2.b or 1, weapon and weapon.FireRate or arg2 and arg2.r or 600;
+		weapon = {name = name2, hdm = humanoidDamageMultiplier, pellets = math.max(1, math.floor(bullets2)), rpm = fireRate2, class = arg2 and arg2.c or "?", perBullet = 10 * humanoidDamageMultiplier};
+		return weapon;
 	end;
 end
 
@@ -7143,13 +7143,13 @@ local function pack(arg, arg2, env, arg3)
 	local task = env[2];
 	local task2 = env[3];
 	local theAlive = env[4];
-	return function(arg4, arg5, ...)
+	return function(arg4, value, ...)
 		local v = table.pack(...);
 		local spawn = task.spawn;
 		local function fn14()
 			task2.wait(arg4);
 			if theAlive.alive then
-				arg5(table.unpack(v, 1, v.n));
+				value(table.unpack(v, 1, v.n));
 			end;
 		end;
 		return spawn(fn14);
@@ -7388,10 +7388,10 @@ end
 -- [7629]
 local function cooldownTime(env, arg)
 	local math = env[1];
-	return function(arg2)
-		local overheatCount, fireRate2, cooldownTime2 = arg2 and arg2.OverheatCount, arg2 and arg2.FireRate, arg2 and arg2.CooldownTime;
-		arg2 = type(overheatCount) == "number" and overheatCount > 0 and overheatCount <= 1 and type(fireRate2) == "number" and fireRate2 > 0 and fireRate2 < math.huge and type(cooldownTime2) == "number" and cooldownTime2 > 0;
-		return arg2;
+	return function(weapon)
+		local overheatCount, fireRate2, cooldownTime2 = weapon and weapon.OverheatCount, weapon and weapon.FireRate, weapon and weapon.CooldownTime;
+		weapon = type(overheatCount) == "number" and overheatCount > 0 and overheatCount <= 1 and type(fireRate2) == "number" and fireRate2 > 0 and fireRate2 < math.huge and type(cooldownTime2) == "number" and cooldownTime2 > 0;
+		return weapon;
 	end;
 end
 
@@ -9410,11 +9410,11 @@ local function fn20(arg, arg2, arg3, env, arg4, arg5)
 	local convert = env[1];
 	local callback = env[2];
 	local math = env[3];
-	return function(arg6, arg7, arg8, arg9)
-		local v = convert(callback(arg6, arg7)) or arg7;
-		v = if v ~= v then arg7 else v;
-		arg6 = math.clamp;
-		return arg6(v, arg8, arg9);
+	return function(value, arg6, arg7, arg8)
+		local v = convert(callback(value, arg6)) or arg6;
+		v = if v ~= v then arg6 else v;
+		value = math.clamp;
+		return value(v, arg7, arg8);
 	end;
 end
 
@@ -9496,7 +9496,7 @@ local function requestStreamAroundAsync(arg, env, arg2)
 	local convert = env[3];
 	local theRequestStreamAroundAsync = env[4];
 	local task = env[5];
-	return function(arg3)
+	return function(value)
 		local v2 = callback();
 		local purchasedObjects = v2 and (v2:FindFirstChild("PurchasedObjects"));
 		if not(purchasedObjects) then
@@ -9506,7 +9506,7 @@ local function requestStreamAroundAsync(arg, env, arg2)
 		while true do
 			for k, descendant in convert(purchasedObjects:GetDescendants()) do
 				if descendant:IsA("ProximityPrompt") then
-					if arg3(descendant) then
+					if value(descendant) then
 						return descendant;
 					end;
 				end;
@@ -9526,11 +9526,11 @@ local function clampValue(arg, env, arg2)
 	local slot1 = env[1];
 	local convert = env[2];
 	local math = env[3];
-	return function(arg3, arg4, arg5, arg6)
-		local v = slot1[arg3] and convert(slot1[arg3].Value) or arg4;
-		v = if v then if v ~= v then arg4 else v else arg4;
-		arg3 = math.clamp;
-		return arg3(v, arg5, arg6);
+	return function(value, arg3, arg4, arg5)
+		local v = slot1[value] and convert(slot1[value].Value) or arg3;
+		v = if v then if v ~= v then arg3 else v else arg3;
+		value = math.clamp;
+		return value(v, arg4, arg5);
 	end;
 end
 
@@ -10173,7 +10173,7 @@ local function clickablePrompt(env)
 	local theHeartbeat = env[10];
 	local callback2 = env[11];
 	local convert3 = env[12];
-	return function(arg, arg2, arg3)
+	return function(arg, arg2, value)
 		thePause.pause(3);
 		local v2, v3 = callback();
 		local v4 = convert(arg);
@@ -10197,8 +10197,8 @@ local function clickablePrompt(env)
 			if not(clock2() - arg2 < 3) then
 				break;
 			end;
-			if arg3 then
-				if not(arg3()) then
+			if value then
+				if not(value()) then
 					if v3.Parent then
 						if player.Character == v2 then
 							v3.CFrame = cFrame2;
@@ -10225,7 +10225,7 @@ local function clickablePrompt(env)
 		pcall(function()
 			v5.HoldDuration, v5.Enabled, v5.MaxActivationDistance, v5.ClickablePrompt = 0, true, 1000, true;
 		end);
-		v4 = callback2(v5, convert3(arg), 15, arg3);
+		v4 = callback2(v5, convert3(arg), 15, value);
 		pcall(function()
 			v5.HoldDuration, v5.Enabled, v5.MaxActivationDistance, v5.ClickablePrompt = tbl[1], tbl[2], tbl[3], tbl[4];
 		end);
@@ -11231,7 +11231,7 @@ local function heartbeat(env, arg)
 	local v = env[3];
 	local slot4 = env[4];
 	local theHeartbeat = env[5];
-	return function(arg2, arg3)
+	return function(arg2, value)
 		local v2 = callback();
 		if not(v2) then
 			return false;
@@ -11239,8 +11239,8 @@ local function heartbeat(env, arg)
 		local generation2, n = ctx.generation, v.clock() + 2;
 		while true do
 			if ctx:valid(arg2, v2, generation2) then
-				if arg3 then
-					if not(arg3()) then
+				if value then
+					if not(value()) then
 						return false;
 					end;
 				end;
@@ -12474,7 +12474,7 @@ local function userInputState(env, arg)
 		arg2.touched = {};
 		arg2.touchFire = false;
 		arg2.touchController = touchController;
-		local function fn29(object, arg3, arg4)
+		local function fn29(object, value, value2)
 			if callback2(object) ~= "Instance" then
 				return;
 			elseif not(object:IsA("GuiObject")) then
@@ -12484,12 +12484,12 @@ local function userInputState(env, arg)
 				if setting.UserInputType ~= Enum.UserInputType.Touch then
 					return;
 				end;
-				arg3();
+				value();
 				local connection2;
 				local function fn30()
 					if setting.UserInputState == Enum.UserInputState.End or setting.UserInputState == Enum.UserInputState.Cancel then
 						connection2:Disconnect();
-						arg4();
+						value2();
 					end;
 				end;
 				connection2 = setting:GetPropertyChangedSignal("UserInputState"):Connect(fn30);
@@ -14654,7 +14654,7 @@ local function pause(env, arg, arg2)
 	local thePause = env[4];
 	local task = env[5];
 	local player = env[6];
-	return function(object, arg3, arg4, arg5)
+	return function(object, arg3, arg4, value)
 		if callback(arg3) then
 			return true;
 		end;
@@ -14662,8 +14662,8 @@ local function pause(env, arg, arg2)
 		slot3[object] = true;
 		while true do
 			thePause.pause(1);
-			if arg5 then
-				if not(arg5()) then
+			if value then
+				if not(value()) then
 					break;
 				end;
 			end;
@@ -15402,13 +15402,13 @@ local function bSpeed(arg, env)
 	local math = env[8];
 	local convert2 = env[9];
 	local theShots = env[10];
-	return function(arg2, arg3, arg4, part)
+	return function(arg2, camera, arg3, part)
 		if slot1:isLoadingTarget(part) then
 			return false, 0;
 		end;
 		if slot2 then
 			if slot3 then
-				if not(arg3) then
+				if not(camera) then
 					return false, 0;
 				end;
 			else
@@ -15429,7 +15429,7 @@ local function bSpeed(arg, env)
 		else
 			return false, 0;
 		end;
-		local v2 = callback2(arg2, arg4, n);
+		local v2 = callback2(arg2, arg3, n);
 		if not v2 then
 			return false, 0;
 		end;
@@ -15442,18 +15442,18 @@ local function bSpeed(arg, env)
 			return false, 0;
 		end;
 		local n2 = n / magnitude2;
-		local v3, v4, v5, v6 = convert(arg3);
+		local v3, v4, v5, v6 = convert(camera);
 		local tbl = {};
-		tbl.FireRate = arg3.FireRate;
-		tbl.BSpeed = arg3.BSpeed;
-		tbl.Magnitude = arg3.Magnitude;
-		tbl.Distance = arg3.Distance;
-		tbl.MaxSpread = arg3.MaxSpread;
-		tbl.MaxRecoilPower = arg3.MaxRecoilPower;
-		tbl.Mode = arg3.Mode;
+		tbl.FireRate = camera.FireRate;
+		tbl.BSpeed = camera.BSpeed;
+		tbl.Magnitude = camera.Magnitude;
+		tbl.Distance = camera.Distance;
+		tbl.MaxSpread = camera.MaxSpread;
+		tbl.MaxRecoilPower = camera.MaxRecoilPower;
+		tbl.Mode = camera.Mode;
 		local v7 = table.create(v4, n2);
 		local ok, tbl2, n3 = pcall(function()
-			slot2:FireServer(v7, arg2, arg4, v2, false);
+			slot2:FireServer(v7, arg2, arg3, v2, false);
 		end), {v2, n2, 0}, 0;
 		for i = 1, v4, 1 do
 			local v8, tbl3 = math.min(3, magnitude2 * 0.5), {};
@@ -16513,10 +16513,10 @@ local function fireServer(arg, arg2, arg3, env, arg4)
 	local math = env[8];
 	local theShots = env[9];
 	local table = env[7];
-	return function(arg5, arg6, arg7, object, arg8)
+	return function(arg5, camera, arg6, object, arg7)
 		if slot1 then
 			if slot2 then
-				if arg6 then
+				if camera then
 					if object then
 						if not(object.Parent) then
 							return false;
@@ -16534,33 +16534,33 @@ local function fireServer(arg, arg2, arg3, env, arg4)
 			return false;
 		end;
 		local v, n = callback();
-		local v2 = n and (callback2(arg5, arg7, n));
+		local v2 = n and (callback2(arg5, arg6, n));
 		if not v2 then
 			return false;
 		end;
-		local v3, v4 = callback3(object, v2, arg8);
+		local v3, v4 = callback3(object, v2, arg7);
 		n = v3 - v2;
-		arg8 = n.Magnitude;
-		if arg8 < 1 then
+		arg7 = n.Magnitude;
+		if arg7 < 1 then
 			return false;
-		elseif arg8 ~= arg8 then
+		elseif arg7 ~= arg7 then
 			return false;
 		end;
-		local n2 = n / arg8;
-		local v5, v6 = convert(arg6);
+		local n2 = n / arg7;
+		local v5, v6 = convert(camera);
 		local tbl = {};
-		tbl.FireRate = arg6.FireRate;
-		tbl.BSpeed = arg6.BSpeed;
-		tbl.Magnitude = arg6.Magnitude;
-		tbl.Distance = arg6.Distance;
-		tbl.MaxSpread = arg6.MaxSpread;
-		tbl.MaxRecoilPower = arg6.MaxRecoilPower;
-		tbl.Mode = arg6.Mode;
+		tbl.FireRate = camera.FireRate;
+		tbl.BSpeed = camera.BSpeed;
+		tbl.Magnitude = camera.Magnitude;
+		tbl.Distance = camera.Distance;
+		tbl.MaxSpread = camera.MaxSpread;
+		tbl.MaxRecoilPower = camera.MaxRecoilPower;
+		tbl.Mode = camera.Mode;
 		local ok, tbl2, tbl3 = pcall(function()
-			slot1:FireServer(table.create(v6, n2), arg5, arg7, v2, false);
+			slot1:FireServer(table.create(v6, n2), arg5, arg6, v2, false);
 		end), {v2, n2, 0}, {};
 		n = math.min;
-		H:Wm(tbl3, 0, v3 - n2 * n(3, arg8 * 0.5), n2, arg8);
+		H:Wm(tbl3, 0, v3 - n2 * n(3, arg7 * 0.5), n2, arg7);
 		n = 0;
 		for i = 1, v6, 1 do
 			n = if pcall(function()
@@ -19085,11 +19085,11 @@ local function fn46(arg, env)
 	local slot1 = env[1];
 	local convert = env[2];
 	local math = env[3];
-	return function(arg2, arg3, arg4, arg5)
-		local v = slot1[arg2] and convert(slot1[arg2].Value) or arg3;
-		v = if v then if v ~= v then arg3 else v else arg3;
-		arg3 = math.clamp;
-		return arg3(v, arg4, arg5);
+	return function(arg2, value, arg3, arg4)
+		local v = slot1[arg2] and convert(slot1[arg2].Value) or value;
+		v = if v then if v ~= v then value else v else value;
+		value = math.clamp;
+		return value(v, arg3, arg4);
 	end;
 end
 
@@ -20740,7 +20740,7 @@ local function touch(arg, arg2, arg3, env, arg4, arg5)
 	local vector32 = env[7];
 	local theHeartbeat = env[8];
 	local slot9 = env[9];
-	return function(ctx, object, arg6, arg7, arg8, arg9, arg10)
+	return function(ctx, object, arg6, value, arg7, arg8, arg9)
 		local v2, v3 = callback();
 		if v2 then
 			if object then
@@ -20753,27 +20753,27 @@ local function touch(arg, arg2, arg3, env, arg4, arg5)
 		else
 			return false;
 		end;
-		local rotation = ctx.diagnostics.jobs[arg9 or "cash"];
+		local rotation = ctx.diagnostics.jobs[arg8 or "cash"];
 		if rotation then
 			if rotation.target ~= object then
-				ctx:diagnosticTarget(arg9, object, "Touch");
+				ctx:diagnosticTarget(arg8, object, "Touch");
 			end;
 		else
-			ctx:diagnosticTarget(arg9, object, "Touch");
+			ctx:diagnosticTarget(arg8, object, "Touch");
 		end;
-		local generation2, n, v4 = ctx.generation, v.clock() + arg8, callback2(object);
+		local generation2, n, v4 = ctx.generation, v.clock() + arg7, callback2(object);
 		if not(v4) then
 			return false;
 		end;
 		local n2, PadRetryInterval, n3, n4 = arg6 - v4, getSetting("PadRetryInterval", 0.12, 0.05, 0.5), 0, 0;
 		while true do
-			if not(ctx:valid(arg9, v2, generation2)) then
+			if not(ctx:valid(arg8, v2, generation2)) then
 				return false;
 			end;
-			if arg7() then
+			if value() then
 				return true;
 			end;
-			if not(theEnsureOnFoot.ensureOnFoot(arg9)) then
+			if not(theEnsureOnFoot.ensureOnFoot(arg8)) then
 				return false;
 			end;
 			v4 = callback2(object);
@@ -20785,27 +20785,27 @@ local function touch(arg, arg2, arg3, env, arg4, arg5)
 				return false;
 			end;
 			arg6 = v4 + n2;
-			if if arg10 then (v3.Position - arg6).Magnitude > 1 else not arg10 then
+			if if arg9 then (v3.Position - arg6).Magnitude > 1 else not arg9 then
 				v3.AssemblyLinearVelocity, v3.AssemblyAngularVelocity = vector3.zero, vector3.zero;
 				v3.CFrame = vector32.new(arg6) * v3.CFrame.Rotation;
 			end;
 			if v.clock() >= n3 then
 				n4 += 1;
 				n3 = v.clock() + PadRetryInterval;
-				if arg10 then
+				if arg9 then
 					if n4 >= 2 then
 						rotation = v3.CFrame.Rotation;
 						v3.AssemblyLinearVelocity, v3.AssemblyAngularVelocity = vector3.zero, vector3.zero;
 						v3.CFrame = vector32.new(arg6 + vector3.new(0, 3.5, 0)) * rotation;
 						theHeartbeat.Heartbeat:Wait();
-						if not(ctx:valid(arg9, v2, generation2)) then
+						if not(ctx:valid(arg8, v2, generation2)) then
 							return false;
 						end;
-						if arg7() then
+						if value() then
 							return true;
 						end;
-						arg8 = callback2(object);
-						if arg8 then
+						arg7 = callback2(object);
+						if arg7 then
 							if v3.Anchored then
 								return false;
 							end;
@@ -20814,26 +20814,26 @@ local function touch(arg, arg2, arg3, env, arg4, arg5)
 						end;
 						v3.AssemblyAngularVelocity = vector3.zero;
 						v3.AssemblyLinearVelocity = vector3.new(0, -18, 0);
-						v3.CFrame = vector32.new(arg8.X, arg8.Y + 1.4, arg8.Z) * rotation;
+						v3.CFrame = vector32.new(arg7.X, arg7.Y + 1.4, arg7.Z) * rotation;
 					end;
 				end;
-				ctx:touch(object, arg10);
-				if not(ctx:valid(arg9, v2, generation2)) then
+				ctx:touch(object, arg9);
+				if not(ctx:valid(arg8, v2, generation2)) then
 					return false;
 				end;
-				if arg7() then
+				if value() then
 					return true;
 				end;
 			else
 			end;
-			slot9:Touch(arg9);
+			slot9:Touch(arg8);
 			theHeartbeat.Heartbeat:Wait();
 			local v5 = v.clock();
 			if v5 >= n then
 				break;
 			end;
 		end;
-		return ctx:valid(arg9, v2, generation2) and arg7() == true;
+		return ctx:valid(arg8, v2, generation2) and value() == true;
 	end;
 end
 
@@ -22699,17 +22699,17 @@ local function set(env)
 	local slot8 = env[8];
 	local convert2 = env[9];
 	local theSet = env[10];
-	return function(arg, arg2, object)
-		local function fn63(arg3, arg4, arg5)
-			if arg2[arg3] == nil then
+	return function(arg, weapon, object)
+		local function fn63(arg2, arg3, arg4)
+			if weapon[arg2] == nil then
 				return;
 			end;
-			local v = arg:base(arg2, arg3, "weapons");
-			arg:write(arg2, arg3, arg4 and arg5 or v, "weapons");
+			local v = arg:base(weapon, arg2, "weapons");
+			arg:write(weapon, arg2, arg3 and arg4 or v, "weapons");
 		end;
-		local v = callback(object, arg2, arg.vehicle);
-		if type(arg2.FireRate) == "number" then
-			local v2 = arg:base(arg2, "FireRate", "weapons");
+		local v = callback(object, weapon, arg.vehicle);
+		if type(weapon.FireRate) == "number" then
+			local v2 = arg:base(weapon, "FireRate", "weapons");
 			fn63("FireRate", getSetting("VehicleGunRapidFire"), callback2(v2, getSetting2("VehicleGunFireRateMult", 3, 1, 20)));
 		end;
 		fn63("BulletSpread", getSetting("VehicleGunNoSpread"), 0);
@@ -22728,7 +22728,7 @@ local function set(env)
 				if v2 then
 					convert2(object);
 				end;
-				theSet.set(object, arg2, fn63 and theSet.supports(v));
+				theSet.set(object, weapon, fn63 and theSet.supports(v));
 			end;
 		end;
 	end;
@@ -23727,11 +23727,11 @@ local function maxRecoilPower(arg, env, arg2, arg3)
 	local convert = env[10];
 	local theLastDamage = env[11];
 	local theTeleportHit = env[9];
-	return function(arg4, arg5, arg6, part, arg7)
+	return function(arg4, camera, arg5, part, arg6)
 		if slot1:isLoadingTarget(part) then
 			return false, 0;
 		end;
-		arg7 = arg7 or {};
+		arg6 = arg6 or {};
 		local n = callback();
 		local humanoidRootPart2 = n and (n:FindFirstChild("HumanoidRootPart"));
 		if humanoidRootPart2 then
@@ -23752,7 +23752,7 @@ local function maxRecoilPower(arg, env, arg2, arg3)
 		else
 			return false, 0;
 		end;
-		local v = callback2(arg4, arg6, n, humanoidRootPart2);
+		local v = callback2(arg4, arg5, n, humanoidRootPart2);
 		if not v then
 			return false, 0;
 		end;
@@ -23767,22 +23767,22 @@ local function maxRecoilPower(arg, env, arg2, arg3)
 			return false, 0;
 		end;
 		local n2 = n / humanoidRootPart2;
-		n = callback3(arg4, arg5);
+		n = callback3(arg4, camera);
 		local pellets2 = n.pellets;
-		pellets2 = if arg7.pelletOverride then math.max(1, math.floor(arg7.pelletOverride)) else pellets2;
+		pellets2 = if arg6.pelletOverride then math.max(1, math.floor(arg6.pelletOverride)) else pellets2;
 		local tbl = {};
-		tbl.FireRate = arg5.FireRate;
-		tbl.BSpeed = arg5.BSpeed;
-		tbl.Magnitude = arg5.Magnitude;
-		tbl.Distance = arg5.Distance;
-		tbl.MaxSpread = arg5.MaxSpread;
-		tbl.MaxRecoilPower = arg5.MaxRecoilPower;
-		tbl.Mode = arg5.Mode;
+		tbl.FireRate = camera.FireRate;
+		tbl.BSpeed = camera.BSpeed;
+		tbl.Magnitude = camera.Magnitude;
+		tbl.Distance = camera.Distance;
+		tbl.MaxSpread = camera.MaxSpread;
+		tbl.MaxRecoilPower = camera.MaxRecoilPower;
+		tbl.Mode = camera.Mode;
 		local v2 = table.create(pellets2, n2);
-		arg5 = pcall(function()
-			slot3:FireServer(v2, arg4, arg6, v, false);
+		camera = pcall(function()
+			slot3:FireServer(v2, arg4, arg5, v, false);
 		end);
-		if not arg5 then
+		if not camera then
 			return false, 0;
 		end;
 		local tbl2, n3 = {v, n2, humanoidRootPart2}, 0;
@@ -23799,7 +23799,7 @@ local function maxRecoilPower(arg, env, arg2, arg3)
 		end;
 		humanoidRootPart2 = n.perBullet * convert(part) * n3;
 		theLastDamage.LastDamage = humanoidRootPart2;
-		return arg5 and n3 > 0, humanoidRootPart2;
+		return camera and n3 > 0, humanoidRootPart2;
 	end;
 end
 
@@ -27608,28 +27608,28 @@ local function closest(arg, env, arg2)
 	local getSetting = env[1];
 	local getSetting2 = env[2];
 	local math = env[3];
-	return function(arg3, humanoid, arg4, arg5)
+	return function(value, humanoid, arg3, arg4)
 		local TKRampagePriority = getSetting("TKRampagePriority", "Closest");
 		if TKRampagePriority == "Lowest Health" then
 			return humanoid and humanoid.Health or 100000;
 		end;
 		if TKRampagePriority == "Most Kills" then
-			humanoid = getSetting2(arg3, "Kills");
+			humanoid = getSetting2(value, "Kills");
 			return-humanoid;
 		end;
 		if TKRampagePriority == "Richest" then
-			humanoid = getSetting2(arg3, "Cash");
+			humanoid = getSetting2(value, "Cash");
 			return-humanoid;
 		end;
 		if TKRampagePriority == "Random" then
-			arg3 = math.random;
-			return arg3();
+			value = math.random;
+			return value();
 		end;
-		arg3 = arg4 and arg5 and (arg4 - arg5).Magnitude or 4096;
+		value = arg3 and arg4 and (arg3 - arg4).Magnitude or 4096;
 		if TKRampagePriority == "Farthest" then
-			return-arg3;
+			return-value;
 		end;
-		return arg3;
+		return value;
 	end;
 end
 
@@ -30988,11 +30988,11 @@ local function fn100(arg, env, arg2, arg3, arg4)
 	local slot1 = env[1];
 	local convert = env[2];
 	local math = env[3];
-	return function(arg5, arg6, arg7, arg8)
-		local v = slot1[arg5] and convert(slot1[arg5].Value) or arg6;
-		v = if v then if v ~= v then arg6 else v else arg6;
-		arg5 = math.clamp;
-		return arg5(v, arg7, arg8);
+	return function(value, arg5, arg6, arg7)
+		local v = slot1[value] and convert(slot1[value].Value) or arg5;
+		v = if v then if v ~= v then arg5 else v else arg5;
+		value = math.clamp;
+		return value(v, arg6, arg7);
 	end;
 end
 
@@ -32559,8 +32559,8 @@ local function alignTarget(arg, env, arg2)
 	local math = env[5];
 	local v = env[6];
 	local theHeartbeat = env[7];
-	return function(object, arg3, arg4, arg5)
-		local tbl = arg5 or {};
+	return function(object, arg3, value, arg4)
+		local tbl = arg4 or {};
 		local v2, v3, promptConnection2 = callback();
 		if not v2 or not object then
 			return false;
@@ -32577,7 +32577,7 @@ local function alignTarget(arg, env, arg2)
 			local alignTarget2, parent2, v4 = theAlignTarget.alignTarget, object.Parent, math.min(2, object.MaxActivationDistance * 0.5);
 			return alignTarget2(parent2, side, v2, generation2, v4, tbl.shouldRun);
 		end;
-		if arg4 and (arg4()) then
+		if value and (value()) then
 			return true;
 		end;
 		if object.Enabled then
@@ -32597,17 +32597,17 @@ local function alignTarget(arg, env, arg2)
 		ok = pcall(function()
 			object:InputHoldBegin();
 			local n = v.clock() + math.max(object.HoldDuration, 0.05) + 0.35;
-			local n2 = n + (arg4 and (tbl.confirmTimeout or 3) or 0);
+			local n2 = n + (value and (tbl.confirmTimeout or 3) or 0);
 			while true do
-				if arg4 then
-					if arg4() then
+				if value then
+					if value() then
 						return;
-					elseif not(arg4) then
+					elseif not(value) then
 						if flag2 then
 							return;
 						end;
 					end;
-				elseif not(arg4) then
+				elseif not(value) then
 					if flag2 then
 						return;
 					end;
@@ -32647,7 +32647,7 @@ local function alignTarget(arg, env, arg2)
 		if ctx.prompt == object then
 			ctx.prompt = nil;
 		end;
-		promptConnection2 = ok and ctx:valid(side, v2, generation2) and (arg4 and arg4() == true or not arg4 and flag2);
+		promptConnection2 = ok and ctx:valid(side, v2, generation2) and (value and value() == true or not value and flag2);
 		return promptConnection2;
 	end;
 end
