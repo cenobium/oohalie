@@ -86,7 +86,7 @@ local function PrepareGlobals()
         root.table = setmetatable({
             create = function(size, value)
                 createSeen = "table.create " .. type(size) .. " " .. tostring(size)
-                if type(size) ~= "number" or size ~= size or size < 0 or size > 1000000 then size = 0 end
+                if type(size) ~= "number" or size ~= size or size < 0 or size > 8388608 then size = 0 end
                 return realTable.create(size, value)
             end,
         }, { __index = realTable })
@@ -97,7 +97,7 @@ local function PrepareGlobals()
         root.buffer = setmetatable({
             create = function(size)
                 createSeen = "buffer.create " .. type(size) .. " " .. tostring(size)
-                if type(size) ~= "number" or size ~= size or size < 0 or size > 1000000 then size = 0 end
+                if type(size) ~= "number" or size ~= size or size < 0 or size > 67108864 then size = 0 end
                 return realBuffer.create(size)
             end,
         }, { __index = realBuffer })
