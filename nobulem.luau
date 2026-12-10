@@ -34,11 +34,13 @@ g2e6MACJpz+Hw0qIv0+Jvz+J0T6Dp1L1UIG0VoiBUInsKYLMH4iyDIiES4ioCIfbSoHke4KnIIHwWIGR
 
 local firstMissingGlobal = nil
 
-local function BuildScriptEnv()
+local function BuildScriptEnv(original)
     local root = getgenv()
+    if type(original) ~= "table" then original = _G end
     return setmetatable({}, {
         __index = function(_, key)
             local value = root[key]
+            if value == nil then value = original[key] end
             if value == nil then value = _G[key] end
             if value == nil and type(key) == "string" then
                 firstMissingGlobal = key
@@ -47,6 +49,7 @@ local function BuildScriptEnv()
         end,
         __newindex = function(_, key, value)
             root[key] = value
+            original[key] = value
         end,
     })
 end
@@ -67,6 +70,51 @@ local function PrepareGlobals()
     if type(root.getrenv) ~= "function" then
         root.getrenv = function() return _G end
     end
+    if type(root.math_floor_precision) ~= "function" then
+        root.math_floor_precision = function(value, precision)
+            local factor = 10 ^ (precision or 0)
+            return math.floor(value * factor) / factor
+        end
+        _G.math_floor_precision = root.math_floor_precision
+    end
+end
+
+local function GuiRoots()
+    local roots = {}
+    local ok, core = pcall(function()
+        return gethui and gethui() or game:GetService("CoreGui")
+    end)
+    if ok and core then roots[#roots + 1] = core end
+    local ok2, gui = pcall(function()
+        local player = game:GetService("Players").LocalPlayer
+        return player and player:FindFirstChild("PlayerGui")
+    end)
+    if ok2 and gui then roots[#roots + 1] = gui end
+    return roots
+end
+
+local function SnapshotGui()
+    local set = {}
+    for _, root in ipairs(GuiRoots()) do
+        local ok, kids = pcall(function() return root:GetChildren() end)
+        if ok then
+            for _, child in ipairs(kids) do set[child] = true end
+        end
+    end
+    return set
+end
+
+local function ClearNewGui(before)
+    for _, root in ipairs(GuiRoots()) do
+        local ok, kids = pcall(function() return root:GetChildren() end)
+        if ok then
+            for _, child in ipairs(kids) do
+                if not before[child] and (child:IsA("ScreenGui") or child:IsA("BillboardGui")) then
+                    pcall(function() child:Destroy() end)
+                end
+            end
+        end
+    end
 end
 
 local function RunMain()
@@ -74,9 +122,13 @@ local function RunMain()
     local loader = loadstring or load
     local chunk, err = loader(MAIN_SCRIPT)
     if not chunk then error("main script: " .. tostring(err), 0) end
-    local root = getgenv()
-    if setfenv and type(root) == "table" and root.string == string and root.math == math then
-        local ok = pcall(setfenv, chunk, BuildScriptEnv())
+    local original = nil
+    if getfenv then
+        local ok, env = pcall(getfenv, chunk)
+        if ok and type(env) == "table" then original = env end
+    end
+    if setfenv then
+        local ok = pcall(setfenv, chunk, BuildScriptEnv(original))
         if not ok then firstMissingGlobal = nil end
     end
     local data = buffer and buffer.fromstring and buffer.fromstring(MAIN_BUFFER) or MAIN_BUFFER
@@ -84,8 +136,10 @@ local function RunMain()
     if type(entry) ~= "function" then
         return entry
     end
+    local before = SnapshotGui()
     local ok, result = pcall(entry)
     if not ok then
+        ClearNewGui(before)
         local hint = firstMissingGlobal and (" (missing: " .. tostring(firstMissingGlobal) .. ")") or ""
         error(tostring(result) .. hint, 0)
     end
