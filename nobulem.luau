@@ -119,6 +119,17 @@ local function PrepareGlobals()
             end,
         }, { __index = bit32 })
     end
+    if type(root.loadstring) == "function" and not rawget(root, "NobulemLoadHook") then
+        root.NobulemLoadHook = true
+        local realLoad = loadstring
+        srcLog = ""
+        root.loadstring = function(source, chunkname)
+            local text = type(source) == "string" and source or ""
+            srcLog = srcLog .. " load:" .. #text
+            return realLoad(source, chunkname)
+        end
+        _G.loadstring = root.loadstring
+    end
 end
 
 local function GuiRoots()
@@ -209,10 +220,16 @@ local function RunMain()
             parts[#parts + 1] = "nil: " .. table.concat(nilReads, ",")
         end
         if xorTrace then parts[#parts + 1] = xorTrace end
+        if srcLog then parts[#parts + 1] = srcLog end
         if createSeen then
             parts[#parts + 1] = "create got " .. createSeen
         end
-        local hint = #parts > 0 and (" [" .. table.concat(parts, " | ") .. "]") or ""
+        local flat = {}
+        for index = 1, #parts do
+            local part = parts[index]
+            flat[index] = type(part) == "string" and part or ("<" .. type(part) .. ">")
+        end
+        local hint = #flat > 0 and (" [" .. table.concat(flat, " | ") .. "]") or ""
         error(tostring(result) .. hint, 0)
     end
     return result
