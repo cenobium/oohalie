@@ -102,6 +102,23 @@ local function PrepareGlobals()
             end,
         }, { __index = realBuffer })
     end
+    if type(bit32) == "table" and type(bit32.bxor) == "function" and not rawget(root, "NobulemBitCompat") then
+        root.NobulemBitCompat = true
+        local realBxor = bit32.bxor
+        root.bit32 = setmetatable({
+            bxor = function(...)
+                local total = select("#", ...)
+                for index = 1, total do
+                    local value = select(index, ...)
+                    if type(value) ~= "number" then
+                        xorTrace = ("bxor arg " .. index .. " " .. type(value) .. " " .. tostring(value) .. debug.traceback()):sub(1, 1200)
+                        break
+                    end
+                end
+                return realBxor(...)
+            end,
+        }, { __index = bit32 })
+    end
 end
 
 local function GuiRoots()
@@ -184,13 +201,14 @@ local function RunMain()
     local before = SnapshotGui()
     nilReads = {}
     createSeen = nil
-    local ok, result = pcall(entry)
+    local ok, result = xpcall(entry, function(e) return tostring(e) .. " TRACE:" .. debug.traceback("", 2) end)
     if not ok then
         ClearNewGui(before)
         local parts = {}
         if #nilReads > 0 then
             parts[#parts + 1] = "nil: " .. table.concat(nilReads, ",")
         end
+        if xorTrace then parts[#parts + 1] = xorTrace end
         if createSeen then
             parts[#parts + 1] = "create got " .. createSeen
         end
