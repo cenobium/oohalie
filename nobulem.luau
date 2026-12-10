@@ -117,6 +117,25 @@ local function ClearNewGui(before)
     end
 end
 
+local function StubFor(err)
+    local text = tostring(err or "")
+    if text:find("attempt to call", 1, true) then
+        return function(...) return ... end
+    end
+    if text:find("attempt to index", 1, true) then
+        return setmetatable({}, { __index = function() return 0 end })
+    end
+    if text:find("size out of range", 1, true)
+        or text:find("number expected", 1, true)
+        or text:find("arithmetic", 1, true) then
+        return 0
+    end
+    if text:find("string expected", 1, true) then
+        return ""
+    end
+    return function(...) return ... end
+end
+
 local function RunMain()
     PrepareGlobals()
     local loader = loadstring or load
@@ -127,8 +146,9 @@ local function RunMain()
         local ok, env = pcall(getfenv, chunk)
         if ok and type(env) == "table" then original = env end
     end
+    local env = BuildScriptEnv(original)
     if setfenv then
-        local ok = pcall(setfenv, chunk, BuildScriptEnv(original))
+        local ok = pcall(setfenv, chunk, env)
         if not ok then firstMissingGlobal = nil end
     end
     local data = buffer and buffer.fromstring and buffer.fromstring(MAIN_BUFFER) or MAIN_BUFFER
@@ -137,13 +157,25 @@ local function RunMain()
         return entry
     end
     local before = SnapshotGui()
-    local ok, result = pcall(entry)
-    if not ok then
+    local filled = {}
+    local lastErr = nil
+    for _ = 1, 4 do
+        firstMissingGlobal = nil
+        local ok, result = pcall(entry)
+        if ok then return result end
+        lastErr = result
+        local name = firstMissingGlobal
+        if type(name) ~= "string" or filled[name] then break end
+        filled[name] = true
+        rawset(env, name, StubFor(result))
         ClearNewGui(before)
-        local hint = firstMissingGlobal and (" (missing: " .. tostring(firstMissingGlobal) .. ")") or ""
-        error(tostring(result) .. hint, 0)
     end
-    return result
+    ClearNewGui(before)
+    local names = {}
+    for name in pairs(filled) do names[#names + 1] = name end
+    table.sort(names)
+    local hint = #names > 0 and (" (filled: " .. table.concat(names, ", ") .. ")") or ""
+    error(tostring(lastErr) .. hint, 0)
 end
 
 repeat task.wait() until game:IsLoaded()
