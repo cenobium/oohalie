@@ -158,6 +158,7 @@ local function RunMain()
     end
     local before = SnapshotGui()
     local filled = {}
+    local patchedCreate = false
     local lastErr = nil
     for _ = 1, 4 do
         firstMissingGlobal = nil
@@ -165,9 +166,34 @@ local function RunMain()
         if ok then return result end
         lastErr = result
         local name = firstMissingGlobal
+        if name == nil then
+            if not patchedCreate and tostring(result):find("size out of range", 1, true) then
+                patchedCreate = true
+                pcall(function()
+                    local realTable = table.create
+                    table.create = function(size, value)
+                        if type(size) ~= "number" or size ~= size or size < 0 or size > 1000000 then size = 0 end
+                        return realTable(size, value)
+                    end
+                    if buffer and buffer.create then
+                        local realBuffer = buffer.create
+                        buffer.create = function(size)
+                            if type(size) ~= "number" or size ~= size or size < 0 or size > 1000000 then size = 0 end
+                            return realBuffer(size)
+                        end
+                    end
+                end)
+                ClearNewGui(before)
+                continue
+            end
+            break
+        end
         if type(name) ~= "string" or filled[name] then break end
         filled[name] = true
-        rawset(env, name, StubFor(result))
+        local value = StubFor(result)
+        rawset(env, name, value)
+        getgenv()[name] = value
+        _G[name] = value
         ClearNewGui(before)
     end
     ClearNewGui(before)
